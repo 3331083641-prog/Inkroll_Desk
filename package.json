@@ -1,0 +1,29 @@
+{
+  "name": "inkroll-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《滚墨惊案》(Inkroll Desk) — 东方宋明文房微缩 3D 物理平衡互动 H5 游戏（第21届中国好创意大赛 · 百度S5 AI互动内容专项赛）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.175.0",
+    "tone": "^15.0.4",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.175.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}

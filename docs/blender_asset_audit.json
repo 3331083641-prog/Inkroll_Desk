@@ -1,0 +1,538 @@
+{
+  "blender_version": "5.2.2 LTS",
+  "draco_level": 6,
+  "model_count": 19,
+  "total_glb_kb": 645.52,
+  "total_glb_mb": 0.63,
+  "all_within_budget": true,
+  "models": [
+    {
+      "name": "hero_ink_ball",
+      "glb": "public/models/hero_ink_ball.glb",
+      "meshes": [
+        "Hero_InkBall"
+      ],
+      "tris": 320,
+      "budget_tris": 1500,
+      "within_budget": true,
+      "verts": 162,
+      "size_kb": 30.42,
+      "bbox_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bbox_min_m": [
+        -0.515,
+        -0.488,
+        -0.497
+      ],
+      "bbox_max_m": [
+        0.485,
+        0.512,
+        0.503
+      ]
+    },
+    {
+      "name": "hero_paper_cat",
+      "glb": "public/models/hero_paper_cat.glb",
+      "meshes": [
+        "Cat_Body",
+        "Cat_Head",
+        "Cat_FaceInk",
+        "Cat_Tail",
+        "Cat_Scarf"
+      ],
+      "tris": 674,
+      "budget_tris": 3000,
+      "within_budget": true,
+      "verts": 380,
+      "size_kb": 37.52,
+      "bbox_m": [
+        0.356,
+        0.799,
+        0.715
+      ],
+      "bbox_min_m": [
+        -0.175,
+        -0.446,
+        0.0
+      ],
+      "bbox_max_m": [
+        0.181,
+        0.353,
+        0.715
+      ]
+    },
+    {
+      "name": "landmark_brush_rack",
+      "glb": "public/models/landmark_brush_rack.glb",
+      "meshes": [
+        "Landmark_BrushRack"
+      ],
+      "tris": 776,
+      "budget_tris": 2500,
+      "within_budget": true,
+      "verts": 424,
+      "size_kb": 59.62,
+      "bbox_m": [
+        5.04,
+        0.92,
+        1.8
+      ],
+      "bbox_min_m": [
+        -2.52,
+        -0.46,
+        0.0
+      ],
+      "bbox_max_m": [
+        2.52,
+        0.46,
+        1.8
+      ]
+    },
+    {
+      "name": "landmark_censer",
+      "glb": "public/models/landmark_censer.glb",
+      "meshes": [
+        "Censer_BronzeBody",
+        "Censer_EmberCore"
+      ],
+      "tris": 580,
+      "budget_tris": 2500,
+      "within_budget": true,
+      "verts": 324,
+      "size_kb": 9.84,
+      "bbox_m": [
+        1.64,
+        1.64,
+        2.42
+      ],
+      "bbox_min_m": [
+        -0.82,
+        -0.82,
+        0.0
+      ],
+      "bbox_max_m": [
+        0.82,
+        0.82,
+        2.42
+      ]
+    },
+    {
+      "name": "landmark_inkstone",
+      "glb": "public/models/landmark_inkstone.glb",
+      "meshes": [
+        "Inkstone_Body",
+        "Inkstone_Pool"
+      ],
+      "tris": 452,
+      "budget_tris": 2500,
+      "within_budget": true,
+      "verts": 230,
+      "size_kb": 33.14,
+      "bbox_m": [
+        4.285,
+        3.254,
+        0.578
+      ],
+      "bbox_min_m": [
+        -2.14,
+        -1.627,
+        0.0
+      ],
+      "bbox_max_m": [
+        2.145,
+        1.627,
+        0.578
+      ]
+    },
+    {
+      "name": "landmark_jade_seal",
+      "glb": "public/models/landmark_jade_seal.glb",
+      "meshes": [
+        "JadeSeal_Dais",
+        "JadeSeal_CinnabarPad",
+        "JadeSeal_Jade"
+      ],
+      "tris": 320,
+      "budget_tris": 2500,
+      "within_budget": true,
+      "verts": 174,
+      "size_kb": 60.6,
+      "bbox_m": [
+        3.2,
+        3.2,
+        2.171
+      ],
+      "bbox_min_m": [
+        -1.6,
+        -1.6,
+        0.0
+      ],
+      "bbox_max_m": [
+        1.6,
+        1.6,
+        2.171
+      ]
+    },
+    {
+      "name": "mech_bronze_bell",
+      "glb": "public/models/mech_bronze_bell.glb",
+      "meshes": [
+        "Mech_BronzeBell"
+      ],
+      "tris": 528,
+      "budget_tris": 1500,
+      "within_budget": true,
+      "verts": 268,
+      "size_kb": 5.4,
+      "bbox_m": [
+        0.8,
+        0.8,
+        0.99
+      ],
+      "bbox_min_m": [
+        -0.4,
+        -0.4,
+        -0.99
+      ],
+      "bbox_max_m": [
+        0.4,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "mech_cutter_blade",
+      "glb": "public/models/mech_cutter_blade.glb",
+      "meshes": [
+        "Cutter_Arm",
+        "Cutter_SteelBlade"
+      ],
+      "tris": 194,
+      "budget_tris": 1500,
+      "within_budget": true,
+      "verts": 105,
+      "size_kb": 57.66,
+      "bbox_m": [
+        1.36,
+        0.44,
+        4.06
+      ],
+      "bbox_min_m": [
+        -0.68,
+        -0.22,
+        -3.84
+      ],
+      "bbox_max_m": [
+        0.68,
+        0.22,
+        0.22
+      ]
+    },
+    {
+      "name": "prop_bamboo_stick",
+      "glb": "public/models/prop_bamboo_stick.glb",
+      "meshes": [
+        "Prop_BambooStick"
+      ],
+      "tris": 220,
+      "budget_tris": 500,
+      "within_budget": true,
+      "verts": 112,
+      "size_kb": 2.98,
+      "bbox_m": [
+        0.65,
+        0.086,
+        0.064
+      ],
+      "bbox_min_m": [
+        -0.325,
+        -0.043,
+        -0.032
+      ],
+      "bbox_max_m": [
+        0.325,
+        0.043,
+        0.032
+      ]
+    },
+    {
+      "name": "prop_book_platform",
+      "glb": "public/models/prop_book_platform.glb",
+      "meshes": [
+        "Book_IndigoCover",
+        "Book_XuanPages",
+        "Book_SilkStitch"
+      ],
+      "tris": 1100,
+      "budget_tris": 2000,
+      "within_budget": true,
+      "verts": 600,
+      "size_kb": 31.35,
+      "bbox_m": [
+        5.12,
+        4.0,
+        1.22
+      ],
+      "bbox_min_m": [
+        -2.57,
+        -2.0,
+        -0.005
+      ],
+      "bbox_max_m": [
+        2.55,
+        2.0,
+        1.215
+      ]
+    },
+    {
+      "name": "prop_bronze_ruler",
+      "glb": "public/models/prop_bronze_ruler.glb",
+      "meshes": [
+        "BronzeRuler_Body",
+        "BronzeRuler_Ticks"
+      ],
+      "tris": 880,
+      "budget_tris": 1500,
+      "within_budget": true,
+      "verts": 480,
+      "size_kb": 7.89,
+      "bbox_m": [
+        1.35,
+        9.0,
+        0.205
+      ],
+      "bbox_min_m": [
+        -0.675,
+        -4.5,
+        -0.09
+      ],
+      "bbox_max_m": [
+        0.675,
+        4.5,
+        0.115
+      ]
+    },
+    {
+      "name": "prop_brush_rail",
+      "glb": "public/models/prop_brush_rail.glb",
+      "meshes": [
+        "BrushRail_Shaft",
+        "BrushRail_HairTip"
+      ],
+      "tris": 312,
+      "budget_tris": 1500,
+      "within_budget": true,
+      "verts": 160,
+      "size_kb": 84.67,
+      "bbox_m": [
+        0.5,
+        8.15,
+        0.487
+      ],
+      "bbox_min_m": [
+        -0.25,
+        -4.0,
+        -0.244
+      ],
+      "bbox_max_m": [
+        0.25,
+        4.15,
+        0.244
+      ]
+    },
+    {
+      "name": "prop_celadon_bead",
+      "glb": "public/models/prop_celadon_bead.glb",
+      "meshes": [
+        "Prop_CeladonBead"
+      ],
+      "tris": 396,
+      "budget_tris": 500,
+      "within_budget": true,
+      "verts": 200,
+      "size_kb": 54.07,
+      "bbox_m": [
+        0.256,
+        0.26,
+        0.21
+      ],
+      "bbox_min_m": [
+        -0.128,
+        -0.13,
+        -0.105
+      ],
+      "bbox_max_m": [
+        0.128,
+        0.13,
+        0.105
+      ]
+    },
+    {
+      "name": "prop_cinnabar",
+      "glb": "public/models/prop_cinnabar.glb",
+      "meshes": [
+        "Prop_Cinnabar"
+      ],
+      "tris": 108,
+      "budget_tris": 500,
+      "within_budget": true,
+      "verts": 56,
+      "size_kb": 2.41,
+      "bbox_m": [
+        0.285,
+        0.237,
+        0.217
+      ],
+      "bbox_min_m": [
+        -0.14,
+        -0.118,
+        -0.109
+      ],
+      "bbox_max_m": [
+        0.146,
+        0.118,
+        0.109
+      ]
+    },
+    {
+      "name": "prop_coin",
+      "glb": "public/models/prop_coin.glb",
+      "meshes": [
+        "Prop_Coin"
+      ],
+      "tris": 448,
+      "budget_tris": 500,
+      "within_budget": true,
+      "verts": 224,
+      "size_kb": 4.66,
+      "bbox_m": [
+        0.32,
+        0.32,
+        0.055
+      ],
+      "bbox_min_m": [
+        -0.16,
+        -0.16,
+        -0.027
+      ],
+      "bbox_max_m": [
+        0.16,
+        0.16,
+        0.027
+      ]
+    },
+    {
+      "name": "prop_magnet_shard",
+      "glb": "public/models/prop_magnet_shard.glb",
+      "meshes": [
+        "Prop_MagnetShard"
+      ],
+      "tris": 116,
+      "budget_tris": 500,
+      "within_budget": true,
+      "verts": 60,
+      "size_kb": 3.39,
+      "bbox_m": [
+        0.281,
+        0.217,
+        0.188
+      ],
+      "bbox_min_m": [
+        -0.131,
+        -0.098,
+        -0.089
+      ],
+      "bbox_max_m": [
+        0.151,
+        0.12,
+        0.099
+      ]
+    },
+    {
+      "name": "prop_paper_crane",
+      "glb": "public/models/prop_paper_crane.glb",
+      "meshes": [
+        "Prop_PaperCrane"
+      ],
+      "tris": 68,
+      "budget_tris": 500,
+      "within_budget": true,
+      "verts": 44,
+      "size_kb": 24.11,
+      "bbox_m": [
+        0.424,
+        0.41,
+        0.21
+      ],
+      "bbox_min_m": [
+        -0.212,
+        -0.202,
+        -0.112
+      ],
+      "bbox_max_m": [
+        0.212,
+        0.208,
+        0.098
+      ]
+    },
+    {
+      "name": "prop_scroll_roller",
+      "glb": "public/models/prop_scroll_roller.glb",
+      "meshes": [
+        "ScrollRoller_Paper",
+        "ScrollRoller_Caps"
+      ],
+      "tris": 148,
+      "budget_tris": 1000,
+      "within_budget": true,
+      "verts": 80,
+      "size_kb": 78.36,
+      "bbox_m": [
+        5.42,
+        0.68,
+        0.68
+      ],
+      "bbox_min_m": [
+        -2.71,
+        -0.34,
+        -0.34
+      ],
+      "bbox_max_m": [
+        2.71,
+        0.34,
+        0.34
+      ]
+    },
+    {
+      "name": "prop_tea_tray",
+      "glb": "public/models/prop_tea_tray.glb",
+      "meshes": [
+        "TeaTray_Wood",
+        "TeaTray_BronzeTrim"
+      ],
+      "tris": 308,
+      "budget_tris": 1500,
+      "within_budget": true,
+      "verts": 168,
+      "size_kb": 57.44,
+      "bbox_m": [
+        4.94,
+        10.05,
+        0.65
+      ],
+      "bbox_min_m": [
+        -2.47,
+        -5.025,
+        -0.24
+      ],
+      "bbox_max_m": [
+        2.47,
+        5.025,
+        0.41
+      ]
+    }
+  ]
+}
