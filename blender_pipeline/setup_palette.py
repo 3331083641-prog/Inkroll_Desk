@@ -143,9 +143,17 @@ def main():
     make_mat("Mat_LanternGlow", "#FFF1D0", roughness=0.45, emission_hex="#FFC978", emission_strength=2.1)
     make_mat("Mat_WaterInk", "#5F7A7E", roughness=0.08, coat=0.95, alpha=0.84)
 
+    # v4 Song-Ming Artisanal Materials (carved lattice rosewood, gold-filigree vermilion lacquer, silk screen painting)
+    make_mat("Mat_CarvedLattice", "#46231A", roughness=0.32, coat=0.30, coat_rough=0.16,
+             albedo_file="song_lattice_albedo.jpg", normal_file="song_lattice_normal.jpg", normal_strength=0.52)
+    make_mat("Mat_LacquerFiligree", "#C53A26", roughness=0.30, coat=0.42, coat_rough=0.12, metallic=0.14,
+             albedo_file="lacquer_filigree_albedo.jpg", normal_file="lacquer_filigree_normal.jpg", normal_strength=0.45)
+    make_mat("Mat_ScreenLandscape", "#EBDDC0", roughness=0.72, sheen=0.42,
+             albedo_file="screen_landscape_silk.jpg", normal_file="xuan_paper_normal.jpg", normal_strength=0.20)
+
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
-    print(f"[PALETTE v2] Saved shared material library: {OUT_BLEND} ({len(bpy.data.materials)} materials)")
+    print(f"[PALETTE v4] Saved shared material library: {OUT_BLEND} ({len(bpy.data.materials)} materials)")
 
 
 if __name__ == "__main__":

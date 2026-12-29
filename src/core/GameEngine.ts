@@ -18,7 +18,15 @@ import { SoundEngine } from '../audio/SoundEngine';
 import { AnlingCommentator } from '../ai/anlingCommentator';
 import { generateArtifactPoster } from '../ai/posterGenerator';
 import { useGameStore } from '../store/gameStore';
-import type { LevelConfig, SurfaceType, TrackSegmentSpec } from '../levels/schema';
+import { buildProceduralMiniature } from '../ai/proceduralPropFactory';
+import {
+  DEFAULT_ATMOSPHERES,
+  type CustomPropSpawnSpec,
+  type LevelAtmosphereSpec,
+  type LevelConfig,
+  type SurfaceType,
+  type TrackSegmentSpec,
+} from '../levels/schema';
 
 import level01Json from '../levels/level_01.json';
 import level02Json from '../levels/level_02.json';
@@ -62,6 +70,14 @@ const MODEL_PATHS = [
   './models/env_tea_set.glb',
   './models/env_porcelain_vase.glb',
   './models/env_scholar_scroll_prop.glb',
+  './models/mech_seesaw_scale.glb',
+  './models/mech_windmill_sweeper.glb',
+  './models/mech_shuttle_raft.glb',
+  './models/mech_seal_piston.glb',
+  './models/env_grand_screen.glb',
+  './models/env_arch_bridge.glb',
+  './models/env_curio_shelf.glb',
+  './models/env_pagoda_censer.glb',
 ];
 
 interface InkSmudgeNode {
@@ -76,7 +92,15 @@ export class GameEngine {
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private cameraRig: CameraRig;
+  private hemiLight!: THREE.HemisphereLight;
   private dirLight!: THREE.DirectionalLight;
+  private rimLight!: THREE.DirectionalLight;
+  private sunkenFloorMat!: THREE.MeshStandardMaterial;
+  private bambooRunnerMat!: THREE.MeshStandardMaterial;
+  private deskWingMat!: THREE.MeshStandardMaterial;
+  private paperPaneMat!: THREE.MeshBasicMaterial;
+  private sunbeamMats: THREE.MeshBasicMaterial[] = [];
+  private dustMat!: THREE.PointsMaterial;
   private dustParticles!: THREE.Points;
   private pmremGenerator!: THREE.PMREMGenerator;
   private studyEnvRT: THREE.WebGLRenderTarget | null = null;
@@ -141,6 +165,7 @@ export class GameEngine {
   private comboAttachCount = 0;
   private lastComboAttachSec = -10;
   private lastReverseBrakePopupSec = -10;
+  private lastSurfaceImpactSec = -10;
   private disposed = false;
 
   private onResizeBound: () => void;
@@ -273,16 +298,16 @@ export class GameEngine {
   }
 
   private setupLightingAndStudyBackdrop(): void {
-    const hemi = new THREE.HemisphereLight(0xd4e6ea, 0x7d5336, 1.25);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0xd4e6ea, 0x7d5336, 1.25);
+    this.scene.add(this.hemiLight);
 
     this.dirLight = new THREE.DirectionalLight(0xfff1d4, 2.75);
     this.dirLight.position.set(18, 26, 12);
     this.dirLight.castShadow = true;
     this.dirLight.shadow.mapSize.set(2048, 2048);
     this.dirLight.shadow.camera.near = 2;
-    this.dirLight.shadow.camera.far = 92;
-    const d = 26;
+    this.dirLight.shadow.camera.far = 110;
+    const d = 32;
     this.dirLight.shadow.camera.left = -d;
     this.dirLight.shadow.camera.right = d;
     this.dirLight.shadow.camera.top = d;
@@ -291,9 +316,9 @@ export class GameEngine {
     this.scene.add(this.dirLight);
     this.scene.add(this.dirLight.target);
 
-    const rim = new THREE.DirectionalLight(0xffd9a2, 0.72);
-    rim.position.set(-16, 11, -24);
-    this.scene.add(rim);
+    this.rimLight = new THREE.DirectionalLight(0xffd9a2, 0.72);
+    this.rimLight.position.set(-16, 11, -24);
+    this.scene.add(this.rimLight);
 
     const texLoader = new THREE.TextureLoader();
     const loadRepTex = (url: string, rx: number, ry: number, srgb = true) => {
@@ -310,8 +335,8 @@ export class GameEngine {
     const scrollLandscapeMap = loadRepTex('./textures/scroll_landscape_albedo.jpg', 1, 2.2);
     const paperMap = loadRepTex('./textures/xuan_paper_albedo.jpg', 1.5, 4);
     const paperNorm = loadRepTex('./textures/xuan_paper_normal.jpg', 1.5, 4, false);
-    const bambooMatMap = loadRepTex('./textures/bamboo_mat_albedo.jpg', 6, 16);
-    const bambooMatNorm = loadRepTex('./textures/bamboo_mat_normal.jpg', 6, 16, false);
+    const bambooMatMap = loadRepTex('./textures/bamboo_mat_albedo.jpg', 12, 22);
+    const bambooMatNorm = loadRepTex('./textures/bamboo_mat_normal.jpg', 12, 22, false);
 
     this.rosewoodTrimMat = new THREE.MeshStandardMaterial({
       map: woodMap,
@@ -372,10 +397,11 @@ export class GameEngine {
       }),
     };
 
-    // 1. Grand Lower Huali Scholar's Tabletop & Woven Song Bamboo Desk Mat (y = -8.6m)
-    const deskMapWide = loadRepTex('./textures/wood_huali_albedo.jpg', 8, 16);
-    const deskNormWide = loadRepTex('./textures/wood_huali_normal.jpg', 8, 16, false);
-    const deskWingMat = new THREE.MeshStandardMaterial({
+    // 1. Grand Expanded 260m x 240m Huali Scholar's Tabletop & Woven Song Bamboo Mat (y = -8.6m)
+    // Keeps X in [-45, +45] and Z in [+15, -170] 100% open & unobstructed for multi-tier Ballance courses!
+    const deskMapWide = loadRepTex('./textures/wood_huali_albedo.jpg', 14, 18);
+    const deskNormWide = loadRepTex('./textures/wood_huali_normal.jpg', 14, 18, false);
+    this.deskWingMat = new THREE.MeshStandardMaterial({
       map: deskMapWide,
       normalMap: deskNormWide,
       normalScale: new THREE.Vector2(0.4, 0.4),
@@ -383,137 +409,220 @@ export class GameEngine {
       roughness: 0.46,
     });
 
+    this.sunkenFloorMat = new THREE.MeshStandardMaterial({
+      map: deskMapWide,
+      color: 0x563825,
+      roughness: 0.56,
+    });
+
     const sunkenFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(180, 240),
-      new THREE.MeshStandardMaterial({
-        map: deskMapWide,
-        color: 0x523624,
-        roughness: 0.58,
-      })
+      new THREE.PlaneGeometry(260, 240),
+      this.sunkenFloorMat
     );
     sunkenFloor.rotation.x = -Math.PI / 2;
-    sunkenFloor.position.set(0, -8.6, -28);
+    sunkenFloor.position.set(0, -8.6, -72);
     sunkenFloor.receiveShadow = true;
     this.scene.add(sunkenFloor);
 
-    // Central Woven Song Bamboo Desk Runner Mat laid across the lower desktop!
+    // Expansive Woven Song Bamboo Desk Runner Mat laid cleanly across the central study floor!
+    this.bambooRunnerMat = new THREE.MeshStandardMaterial({
+      map: bambooMatMap,
+      normalMap: bambooMatNorm,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      color: 0xd8c39a,
+      roughness: 0.62,
+    });
     const bambooRunner = new THREE.Mesh(
-      new THREE.PlaneGeometry(14.0, 118.0),
-      new THREE.MeshStandardMaterial({
-        map: bambooMatMap,
-        normalMap: bambooMatNorm,
-        normalScale: new THREE.Vector2(0.55, 0.55),
-        color: 0xd8c39a,
-        roughness: 0.62,
-      })
+      new THREE.PlaneGeometry(66.0, 198.0),
+      this.bambooRunnerMat
     );
     bambooRunner.rotation.x = -Math.PI / 2;
-    bambooRunner.position.set(0, -8.54, -28);
+    bambooRunner.position.set(0, -8.54, -74);
     bambooRunner.receiveShadow = true;
     this.scene.add(bambooRunner);
 
-    // 2. Sculpted Left & Right Giant Huali Scholar's Curio Shelves (y = -1.75m, |x| >= 7.2m)
+    // Subtle inlaid rosewood & brass floor border framing the bamboo mat at |x| = 33.2m
     for (const side of [-1, 1]) {
-      const wingCenterX = side * 19.2;
-      const wingW = 24.0;
-      const wingL = 110.0;
-      const wingSlab = new THREE.Mesh(new THREE.BoxGeometry(wingW, 1.4, wingL), deskWingMat);
-      wingSlab.position.set(wingCenterX, -2.45, -28);
+      const borderBar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 198.0), this.rosewoodTrimMat);
+      borderBar.position.set(side * 33.3, -8.50, -74);
+      borderBar.receiveShadow = true;
+      this.scene.add(borderBar);
+
+      const brassLine = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, 198.0), this.bronzeTrimMat);
+      brassLine.position.set(side * 32.85, -8.49, -74);
+      this.scene.add(brassLine);
+    }
+
+    // 2. Distant Grand Perimeter Scholar Shelves (pushed cleanly beyond |x| >= 46m so zero track clipping!)
+    for (const side of [-1, 1]) {
+      const wingCenterX = side * 62.0;
+      const wingW = 30.0;
+      const wingL = 220.0;
+      const wingSlab = new THREE.Mesh(new THREE.BoxGeometry(wingW, 2.2, wingL), this.deskWingMat);
+      wingSlab.position.set(wingCenterX, -7.5, -72);
       wingSlab.receiveShadow = true;
       this.scene.add(wingSlab);
 
-      // Inlaid bamboo mat strip along each side curio wing
-      const wingMatStrip = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.6, wingL - 8),
-        new THREE.MeshStandardMaterial({
-          map: bambooMatMap,
-          normalMap: bambooMatNorm,
-          color: 0xd2bc92,
-          roughness: 0.64,
-        })
-      );
-      wingMatStrip.rotation.x = -Math.PI / 2;
-      wingMatStrip.position.set(side * 10.4, -1.74, -28);
-      wingMatStrip.receiveShadow = true;
-      this.scene.add(wingMatStrip);
-
-      const innerEdgeX = side * 7.25;
-      const moulding = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, wingL), this.rosewoodTrimMat);
-      moulding.position.set(innerEdgeX, -1.66, -28);
-      moulding.castShadow = true;
+      const innerEdgeX = side * 47.0;
+      const moulding = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.52, wingL), this.rosewoodTrimMat);
+      moulding.position.set(innerEdgeX, -6.28, -72);
       moulding.receiveShadow = true;
       this.scene.add(moulding);
-
-      const brassInlay = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, wingL), this.bronzeTrimMat);
-      brassInlay.position.set(innerEdgeX - side * 0.16, -1.47, -28);
-      this.scene.add(brassInlay);
     }
 
-    const backWing = new THREE.Mesh(new THREE.BoxGeometry(62, 1.4, 14), deskWingMat);
-    backWing.position.set(0, -2.45, 13.5);
+    // Rear balustrade deck behind spawn (Z >= +16m)
+    const backWing = new THREE.Mesh(new THREE.BoxGeometry(110, 2.2, 18), this.deskWingMat);
+    backWing.position.set(0, -7.5, 25.0);
     backWing.receiveShadow = true;
     this.scene.add(backWing);
 
-    // 3. Sunlit Song Dynasty Lattice Window Wall & Volumetric Golden Sunbeam Shafts
+    // 3. Expansive Sunlit Song Dynasty Lattice Window Wall & Volumetric Golden Sunbeam Shafts (X = +48m)
     const windowWallGroup = new THREE.Group();
-    const paperPaneMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
-    for (let wz = 4; wz >= -56; wz -= 15) {
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 9.5), paperPaneMat);
-      pane.position.set(27.5, 6.2, wz);
+    this.paperPaneMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
+    this.sunbeamMats = [];
+    for (let wz = 8; wz >= -158; wz -= 22) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(15.0, 14.0), this.paperPaneMat);
+      pane.position.set(48.5, 4.5, wz);
       pane.rotation.y = -Math.PI / 2;
       windowWallGroup.add(pane);
 
-      for (let gx = -5; gx <= 5; gx += 2.0) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 9.8, 0.16), this.rosewoodTrimMat);
-        bar.position.set(27.35, 6.2, wz + gx);
+      for (let gx = -6; gx <= 6; gx += 3.0) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 14.4, 0.22), this.rosewoodTrimMat);
+        bar.position.set(48.2, 4.5, wz + gx);
         windowWallGroup.add(bar);
       }
-      for (const gy of [1.4, 4.6, 7.8, 10.9]) {
-        const hbar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.20, 12.0), this.rosewoodTrimMat);
-        hbar.position.set(27.35, gy, wz);
+      for (const gy of [-1.8, 2.4, 6.6, 10.8]) {
+        const hbar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 15.6), this.rosewoodTrimMat);
+        hbar.position.set(48.2, gy, wz);
         windowWallGroup.add(hbar);
       }
 
-      const beamGeo = new THREE.CylinderGeometry(2.2, 4.8, 32, 14, 1, true);
+      const beamGeo = new THREE.CylinderGeometry(2.8, 6.4, 48, 14, 1, true);
       const beamMat = new THREE.MeshBasicMaterial({
         color: 0xffe4a0,
         transparent: true,
-        opacity: 0.048,
+        opacity: 0.044,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
         depthWrite: false,
       });
+      this.sunbeamMats.push(beamMat);
       const beam = new THREE.Mesh(beamGeo, beamMat);
-      beam.position.set(14.0, 4.5, wz - 1.5);
-      beam.rotation.z = 0.86;
-      beam.rotation.x = 0.12;
+      beam.position.set(28.0, 3.8, wz - 2.0);
+      beam.rotation.z = 0.88;
+      beam.rotation.x = 0.10;
       windowWallGroup.add(beam);
     }
     this.scene.add(windowWallGroup);
 
-    // 4. Soft Bokeh Floating Golden Dust Motes
-    const moteCount = 180;
+    // 4. Soft Bokeh Floating Golden Dust Motes spanning the entire grand study hall
+    const moteCount = 260;
     const motePos = new Float32Array(moteCount * 3);
     for (let i = 0; i < moteCount; i++) {
-      motePos[i * 3] = (Math.random() - 0.5) * 44;
-      motePos[i * 3 + 1] = Math.random() * 12 - 1.2;
-      motePos[i * 3 + 2] = -Math.random() * 72 + 10;
+      motePos[i * 3] = (Math.random() - 0.5) * 86;
+      motePos[i * 3 + 1] = Math.random() * 18 - 4.0;
+      motePos[i * 3 + 2] = -Math.random() * 175 + 14;
     }
     const moteGeo = new THREE.BufferGeometry();
     moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    this.dustParticles = new THREE.Points(
-      moteGeo,
-      new THREE.PointsMaterial({
-        map: getSoftGlowSpriteTexture(),
-        color: 0xffe8b5,
-        size: 0.34,
-        transparent: true,
-        opacity: 0.58,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
-    );
+    this.dustMat = new THREE.PointsMaterial({
+      map: getSoftGlowSpriteTexture(),
+      color: 0xffe8b5,
+      size: 0.42,
+      transparent: true,
+      opacity: 0.56,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.dustParticles = new THREE.Points(moteGeo, this.dustMat);
     this.scene.add(this.dustParticles);
+  }
+
+  private applyLevelAtmosphere(atmosphere?: LevelAtmosphereSpec): void {
+    const atm = atmosphere ?? DEFAULT_ATMOSPHERES.song_noon;
+    this.scene.background = new THREE.Color(atm.skyColor);
+    this.scene.fog = new THREE.FogExp2(atm.fogColor, atm.fogDensity);
+    this.dirLight.color.set(atm.sunColor);
+    this.dirLight.intensity = atm.sunIntensity;
+    this.hemiLight.color.set(atm.ambientTint);
+    this.rimLight.color.set(atm.ambientTint);
+    this.surfaceMaterials.wood.color.set(atm.deskTint);
+
+    // Preserve exact default warm sunlit Song noon look on built-in levels, while dramatically shifting
+    // lighting, environment IBL, central bamboo mat, window panes, sunbeams & dust for custom atmospheres!
+    if (atm.preset === 'song_noon' && !atmosphere) {
+      this.scene.environmentIntensity = 0.92;
+      this.hemiLight.groundColor.setHex(0x7d5336);
+      this.hemiLight.intensity = 1.25;
+      this.rimLight.intensity = 0.72;
+      this.renderer.toneMappingExposure = 1.18;
+      this.sunkenFloorMat.color.setHex(0x563825);
+      this.bambooRunnerMat.color.setHex(0xd8c39a);
+      this.deskWingMat.color.setHex(0x9c7356);
+      this.surfaceMaterials.paper.color.setHex(0xfbf5e8);
+      this.paperPaneMat.color.setHex(0xfff0c8);
+      for (const bm of this.sunbeamMats) {
+        bm.color.setHex(0xffe4a0);
+        bm.opacity = 0.044;
+      }
+      this.dustMat.color.setHex(0xffe8b5);
+    } else {
+      const skyC = new THREE.Color(atm.skyColor);
+      const deskC = new THREE.Color(atm.deskTint);
+      const sunC = new THREE.Color(atm.sunColor);
+      const ambC = new THREE.Color(atm.ambientTint);
+
+      const envScaleByPreset: Record<string, number> = {
+        moonlit_lantern: 0.36,
+        misty_rain: 0.62,
+        snow_plum: 0.78,
+        cinnabar_dream: 0.64,
+        imperial_gold: 1.05,
+        song_noon: 0.92,
+      };
+      const hemiScaleByPreset: Record<string, number> = {
+        moonlit_lantern: 0.58,
+        misty_rain: 0.92,
+        snow_plum: 1.15,
+        cinnabar_dream: 0.95,
+        imperial_gold: 1.32,
+        song_noon: 1.25,
+      };
+      const expByPreset: Record<string, number> = {
+        moonlit_lantern: 0.92,
+        misty_rain: 1.04,
+        snow_plum: 1.14,
+        cinnabar_dream: 1.08,
+        imperial_gold: 1.24,
+        song_noon: 1.18,
+      };
+
+      this.scene.environmentIntensity = envScaleByPreset[atm.preset] ?? 0.75;
+      this.hemiLight.intensity = hemiScaleByPreset[atm.preset] ?? 1.0;
+      this.hemiLight.groundColor.copy(skyC).lerp(deskC, 0.38);
+      this.rimLight.intensity = atm.preset === 'moonlit_lantern' ? 1.15 : 0.85;
+      this.renderer.toneMappingExposure = expByPreset[atm.preset] ?? 1.12;
+
+      // Deeply harmonize the 66m x 198m bamboo runner mat & tabletop with the custom mood!
+      const isNight = atm.preset === 'moonlit_lantern';
+      const isSnow = atm.preset === 'snow_plum';
+      const isMist = atm.preset === 'misty_rain';
+      const isCinnabar = atm.preset === 'cinnabar_dream';
+
+      this.sunkenFloorMat.color.copy(deskC).lerp(skyC, isNight ? 0.65 : 0.42).multiplyScalar(isNight ? 0.42 : 0.62);
+      this.bambooRunnerMat.color.copy(deskC).lerp(isSnow ? new THREE.Color(0xdce9f7) : skyC, isNight ? 0.62 : isSnow ? 0.55 : isMist ? 0.38 : 0.28);
+      this.deskWingMat.color.copy(deskC).lerp(skyC, isNight ? 0.55 : 0.25).multiplyScalar(isNight ? 0.55 : 0.82);
+      this.surfaceMaterials.paper.color.setHex(0xfbf5e8).lerp(ambC, isSnow ? 0.28 : isCinnabar ? 0.22 : isNight ? 0.24 : 0.14);
+
+      this.paperPaneMat.color.copy(isNight ? new THREE.Color(0x5274a8) : sunC);
+      for (const bm of this.sunbeamMats) {
+        bm.color.copy(isNight ? new THREE.Color(0x7ca6e8) : isCinnabar ? new THREE.Color(0xff9f82) : sunC);
+        bm.opacity = isNight ? 0.032 : isSnow ? 0.038 : 0.046;
+      }
+      this.dustMat.color.copy(isSnow ? new THREE.Color(0xeef6ff) : isNight ? new THREE.Color(0xffc97a) : sunC);
+    }
+
+    useGameStore.getState().setActiveAtmosphereLabel(atm.label);
   }
 
   private initInkSmudgePool(): void {
@@ -582,32 +691,58 @@ export class GameEngine {
     while (this.ambientStudyGroup.children.length > 0) {
       this.ambientStudyGroup.remove(this.ambientStudyGroup.children[0]);
     }
-    const yBase = -1.75;
+    const yFloor = -8.6;
+    const yShelf = -6.4;
     const placements: { model: string; pos: [number, number, number]; rotY?: number; scale?: number }[] = [
-      // Left scholar's curio wing vignettes
-      { model: './models/env_hanging_brush_stand.glb', pos: [-9.8, yBase, -4.2], rotY: 0.38, scale: 1.15 },
-      { model: './models/env_porcelain_vase.glb', pos: [-9.0, yBase, -9.0], rotY: 0.5, scale: 1.05 },
-      { model: './models/env_celadon_washer.glb', pos: [-9.4, yBase, -13.6], rotY: 0.6, scale: 1.05 },
-      { model: './models/env_desk_lantern.glb', pos: [-8.4, yBase, -17.2], rotY: 0.2, scale: 1.15 },
-      { model: './models/env_mini_bonsai.glb', pos: [-10.4, yBase, -23.5], rotY: 0.45, scale: 1.2 },
-      { model: './models/env_scholar_scroll_prop.glb', pos: [-9.6, yBase, -28.5], rotY: 0.25, scale: 0.95 },
-      { model: './models/prop_book_platform.glb', pos: [-11.5, yBase, -34.0], rotY: 0.18, scale: 0.9 },
-      { model: './models/env_tea_set.glb', pos: [-9.4, yBase, -41.5], rotY: -0.4, scale: 1.15 },
-      { model: './models/env_paper_mountains.glb', pos: [-9.0, yBase, -49.0], rotY: 0.5, scale: 1.2 },
+      // Left Grand Study Perimeter: Tall 4-panel Carved Folding Screens & Multi-Tier Song Bogu-jia Curio Shelves (X ~ -38 ~ -44m)
+      { model: './models/env_grand_screen.glb', pos: [-39.5, yFloor, -12], rotY: Math.PI * 0.48, scale: 1.35 },
+      { model: './models/env_curio_shelf.glb', pos: [-41.0, yFloor, -38], rotY: Math.PI * 0.5, scale: 1.3 },
+      { model: './models/env_grand_screen.glb', pos: [-39.5, yFloor, -68], rotY: Math.PI * 0.52, scale: 1.35 },
+      { model: './models/env_curio_shelf.glb', pos: [-41.0, yFloor, -98], rotY: Math.PI * 0.5, scale: 1.3 },
+      { model: './models/env_grand_screen.glb', pos: [-39.5, yFloor, -128], rotY: Math.PI * 0.48, scale: 1.35 },
+      { model: './models/env_curio_shelf.glb', pos: [-41.0, yFloor, -154], rotY: Math.PI * 0.5, scale: 1.3 },
 
-      // Right scholar's curio wing vignettes (bathed in slanted golden window sunbeams!)
-      { model: './models/env_mini_bonsai.glb', pos: [10.2, yBase, -5.0], rotY: -2.4, scale: 1.2 },
-      { model: './models/env_scholar_scroll_prop.glb', pos: [9.4, yBase, -9.6], rotY: -0.35, scale: 0.95 },
-      { model: './models/env_paper_mountains.glb', pos: [9.0, yBase, -14.2], rotY: -0.45, scale: 1.15 },
-      { model: './models/env_tea_set.glb', pos: [9.6, yBase, -21.0], rotY: 0.55, scale: 1.15 },
-      { model: './models/env_desk_lantern.glb', pos: [8.4, yBase, -26.2], rotY: -0.3, scale: 1.15 },
-      { model: './models/env_porcelain_vase.glb', pos: [9.5, yBase, -31.8], rotY: -0.8, scale: 1.1 },
-      { model: './models/env_hanging_brush_stand.glb', pos: [10.6, yBase, -41.0], rotY: -0.42, scale: 1.15 },
-      { model: './models/prop_book_platform.glb', pos: [11.4, yBase, -50.5], rotY: -0.22, scale: 0.9 },
+      // Right Grand Study Perimeter (beneath sunlit lattice windows, X ~ +36 ~ +44m)
+      { model: './models/env_curio_shelf.glb', pos: [41.5, yFloor, -14], rotY: -Math.PI * 0.5, scale: 1.25 },
+      { model: './models/env_pagoda_censer.glb', pos: [34.5, yFloor, -44], rotY: -0.4, scale: 1.45 },
+      { model: './models/env_curio_shelf.glb', pos: [41.5, yFloor, -76], rotY: -Math.PI * 0.5, scale: 1.25 },
+      { model: './models/env_pagoda_censer.glb', pos: [34.5, yFloor, -112], rotY: 0.35, scale: 1.45 },
+      { model: './models/env_grand_screen.glb', pos: [40.5, yFloor, -144], rotY: -Math.PI * 0.52, scale: 1.3 },
+
+      // Distant Horizon Skyline (Z ~ -168m): Triple Grand Screens + Ceremonial Twin Incense Pagoda Towers!
+      { model: './models/env_grand_screen.glb', pos: [-22, yFloor, -169], rotY: 0.14, scale: 1.45 },
+      { model: './models/env_grand_screen.glb', pos: [0, yFloor, -172], rotY: 0.0, scale: 1.55 },
+      { model: './models/env_grand_screen.glb', pos: [22, yFloor, -169], rotY: -0.14, scale: 1.45 },
+      { model: './models/env_pagoda_censer.glb', pos: [-27, yFloor, -156], rotY: 0.5, scale: 1.65 },
+      { model: './models/env_pagoda_censer.glb', pos: [27, yFloor, -156], rotY: -0.5, scale: 1.65 },
+
+      // Lower Tabletop Scenic Vignettes (graceful arched desk bridges, bonsai, porcelain, lanterns resting on y = -8.6m below track!)
+      { model: './models/env_arch_bridge.glb', pos: [-16.5, yFloor, -16], rotY: 0.32, scale: 1.35 },
+      { model: './models/env_arch_bridge.glb', pos: [14.5, yFloor, -34], rotY: -0.45, scale: 1.35 },
+      { model: './models/env_pagoda_censer.glb', pos: [-24.0, yFloor, -52], rotY: 0.25, scale: 1.35 },
+      { model: './models/env_arch_bridge.glb', pos: [-10.0, yFloor, -94], rotY: 1.35, scale: 1.45 },
+      { model: './models/env_arch_bridge.glb', pos: [12.5, yFloor, -124], rotY: -0.35, scale: 1.4 },
+
+      // Mid-perimeter Curio Accents on side platforms & floor margins (zero clipping with tracks!)
+      { model: './models/env_hanging_brush_stand.glb', pos: [-30.0, yFloor, -8], rotY: 0.42, scale: 2.2 },
+      { model: './models/env_porcelain_vase.glb', pos: [28.0, yFloor, -6], rotY: -0.5, scale: 2.2 },
+      { model: './models/env_mini_bonsai.glb', pos: [-28.5, yFloor, -28], rotY: 0.45, scale: 2.3 },
+      { model: './models/env_tea_set.glb', pos: [29.0, yFloor, -26], rotY: -0.55, scale: 2.3 },
+      { model: './models/env_paper_mountains.glb', pos: [-31.0, yFloor, -82], rotY: 0.65, scale: 2.4 },
+      { model: './models/env_paper_mountains.glb', pos: [31.0, yFloor, -88], rotY: -0.65, scale: 2.4 },
+      { model: './models/env_desk_lantern.glb', pos: [-26.0, yFloor, -18], rotY: 0.2, scale: 2.4 },
+      { model: './models/env_desk_lantern.glb', pos: [26.0, yFloor, -62], rotY: -0.3, scale: 2.4 },
+      { model: './models/env_desk_lantern.glb', pos: [-26.0, yFloor, -118], rotY: 0.4, scale: 2.4 },
+      { model: './models/env_desk_lantern.glb', pos: [26.0, yFloor, -138], rotY: -0.4, scale: 2.4 },
+      { model: './models/env_celadon_washer.glb', pos: [-49.0, yShelf, -24], rotY: 0.6, scale: 2.4 },
+      { model: './models/env_scholar_scroll_prop.glb', pos: [49.0, yShelf, -52], rotY: -0.4, scale: 2.2 },
     ];
 
     for (const item of placements) {
-      const m = this.cloneAsset(item.model);
+      // Only place GLB models that loaded cleanly (skip fallback boxes for perimeter props if still loading)
+      const cached = this.gltfCache.get(item.model);
+      if (!cached) continue;
+      const m = cached.clone(true);
       m.position.set(...item.pos);
       if (item.rotY) m.rotation.y = item.rotY;
       if (item.scale) m.scale.setScalar(item.scale);
@@ -666,6 +801,11 @@ export class GameEngine {
     m.castShadow = true;
     m.receiveShadow = true;
     return m;
+  }
+
+  private cloneOptionalAsset(path: string): THREE.Object3D | null {
+    const cached = this.gltfCache.get(path);
+    return cached ? cached.clone(true) : null;
   }
 
   private clonePropMesh(type: PropType): THREE.Object3D {
@@ -841,6 +981,9 @@ export class GameEngine {
     store.resetRunStats();
     store.clearDanmaku();
     store.setLevelMeta(levelIndex, level.title, level.subtitle);
+    const customNames = Array.from(new Set((level.customProps ?? []).map((cp) => cp.name)));
+    store.setCustomPropNames(customNames);
+    this.applyLevelAtmosphere(level.atmosphere);
     if (level.initialHint) {
       store.updateTelemetry({ hintBanner: level.initialHint });
     }
@@ -947,12 +1090,61 @@ export class GameEngine {
       this.levelGroup.add(m);
     }
 
-    // 3. Mechanisms
+    // 2B. AI Procedural Custom Roadside Sculptures (`level.customDecor`)
+    for (const cd of level.customDecor ?? []) {
+      const mesh = buildProceduralMiniature(cd.archetype, cd.primaryColor, cd.accentColor, cd.scale ?? 2.4);
+      mesh.position.set(...cd.position);
+      if (cd.rotation) mesh.rotation.set(cd.rotation[0], cd.rotation[1], cd.rotation[2]);
+      this.levelGroup.add(mesh);
+    }
+
+    // 3. Mechanisms (Classic + 4 New Ballance Dynamic Mechanisms!)
     for (const wz of level.windZones ?? []) {
       this.mechanisms.addWindZone(wz.id, wz.kind, wz.center, wz.halfSize, wz.force, wz.gustPeriod);
     }
     for (const mz of level.magneticZones ?? []) {
       this.mechanisms.addMagneticZone(mz.id, mz.center, mz.halfSize);
+    }
+    for (const sw of level.sweepers ?? []) {
+      const swMesh = this.cloneOptionalAsset('./models/mech_windmill_sweeper.glb');
+      this.mechanisms.addSweeper(sw.id, sw.pivot, {
+        armLength: sw.armLength,
+        armCount: sw.armCount ?? 4,
+        speed: sw.speed,
+        phase: sw.phase ?? 0,
+        axis: sw.axis ?? 'y',
+        mesh: swMesh,
+      });
+    }
+    for (const ss of level.seesaws ?? []) {
+      const ssMesh = this.cloneOptionalAsset('./models/mech_seesaw_scale.glb');
+      this.mechanisms.addSeesaw(ss.id, ss.pivot, ss.size, {
+        maxTiltRad: ss.maxTiltRad,
+        axis: ss.axis ?? 'x',
+        period: ss.period ?? 5.6,
+        phase: ss.phase ?? 0,
+        mesh: ssMesh,
+        plankMat: this.surfaceMaterials.wood,
+      });
+    }
+    for (const sh of level.shuttles ?? []) {
+      const shMesh = this.cloneOptionalAsset('./models/mech_shuttle_raft.glb');
+      this.mechanisms.addShuttle(sh.id, sh.start, sh.end, sh.size, {
+        speed: sh.speed,
+        pauseSec: sh.pauseSec ?? 1.5,
+        phase: sh.phase ?? 0,
+        mesh: shMesh,
+        xuanMat: this.surfaceMaterials.bridge,
+      });
+    }
+    for (const pt of level.pistons ?? []) {
+      const ptMesh = this.cloneOptionalAsset('./models/mech_seal_piston.glb');
+      this.mechanisms.addPiston(pt.id, pt.base, pt.size, pt.travelY, {
+        speed: pt.speed,
+        phase: pt.phase ?? 0,
+        mode: pt.mode,
+        mesh: ptMesh,
+      });
     }
     for (const pend of level.pendulums ?? []) {
       const bladeMesh = this.cloneAsset('./models/mech_cutter_blade.glb', 0xc0c8d0);
@@ -1043,6 +1235,10 @@ export class GameEngine {
     for (const sp of level.props) {
       this.spawnWorldProp(sp.id, sp.type, sp.position);
     }
+    // 5B. Spawn AI-Synthesized Custom Procedural Sticky 3D Mini-Props (full sticky/weld/fling/zero-leak lifecycle!)
+    for (const cp of level.customProps ?? []) {
+      this.spawnCustomWorldProp(cp);
+    }
 
     // 6. Spawn Hero Compound Ink Ball (using active selected mount!) + Articulated Origami Paper Cat
     const mountDef = MOUNT_CATALOG[store.activeMountId];
@@ -1114,6 +1310,34 @@ export class GameEngine {
     });
   }
 
+  private spawnCustomWorldProp(spec: CustomPropSpawnSpec): void {
+    if (!this.physics) return;
+    const spawnPos = new THREE.Vector3(...spec.position);
+    const { body, collider } = this.createRestingPropBodyAndCollider(spec.id, spec.basePhysicsType, spawnPos);
+
+    const baseScale = spec.scale ?? 1.0;
+    const mesh = buildProceduralMiniature(spec.archetype, spec.primaryColor, spec.accentColor, baseScale);
+    mesh.position.copy(spawnPos);
+    this.scene.add(mesh);
+
+    this.worldProps.set(spec.id, {
+      id: spec.id,
+      type: spec.basePhysicsType,
+      customName: spec.name,
+      customColorHex: spec.primaryColor,
+      customScale: 1.0, // buildProceduralMiniature already baked spec.scale into child geometry!
+      body,
+      collider,
+      mesh,
+      spawnPos,
+      attached: false,
+      isProjectile: false,
+      projectileAge: 0,
+      immunityTimer: 0,
+      reattachCooldown: 0,
+    });
+  }
+
   /**
    * Restores a flung or shattered WorldPropEntity cleanly back to its resting spawn position,
    * preserving strict 1-to-1 collider ownership (activeColliders === baselineColliderCount)!
@@ -1133,7 +1357,7 @@ export class GameEngine {
     wp.reattachCooldown = cooldownSec;
     wp.mesh.position.copy(wp.spawnPos);
     wp.mesh.rotation.set(0, 0, 0);
-    wp.mesh.scale.setScalar(1.0);
+    wp.mesh.scale.setScalar(wp.customScale ?? 1.0);
     if (wp.mesh.parent !== this.scene) {
       this.scene.add(wp.mesh);
     }
@@ -1181,7 +1405,7 @@ export class GameEngine {
     wp.reattachCooldown = FLING_CONFIG.reattachCooldownSec;
 
     wp.mesh.position.copy(spawnPos);
-    wp.mesh.scale.setScalar(1.0);
+    wp.mesh.scale.setScalar(wp.customScale ?? 1.0);
     if (wp.mesh.parent !== this.scene) {
       this.scene.add(wp.mesh);
     }
@@ -1392,16 +1616,25 @@ export class GameEngine {
           this.comboAttachCount = 1;
         }
         this.lastComboAttachSec = this.runTime;
+        const displayName = wp.customName ?? PROP_CATALOG[wp.type].name;
         if (this.comboAttachCount >= 3) {
           store.pushSkillPopup(
             '连粘',
             `席卷书案 ×${this.comboAttachCount}`,
-            `贴地顺滑粘入${PROP_CATALOG[wp.type].name}`
+            `贴地顺滑粘入${displayName}`
+          );
+        } else if (wp.customName) {
+          store.pushSkillPopup(
+            '奇珍',
+            `粘得定制小物 · ${wp.customName}`,
+            PROP_CATALOG[wp.type].traitBadge
           );
         }
 
         const counts = this.ball.getPropCounts();
-        if (wp.type === 'bamboo') {
+        if (wp.customName) {
+          store.pushDanmaku(`妙哉！墨团把定制的「${wp.customName}」也卷上身啦！`, 'hype');
+        } else if (wp.type === 'bamboo') {
           this.commentator.trigger('bamboo_clown', '沾上竹算筹，开始拄拐颠簸', store.aiConfig, store.pushDanmaku);
         } else if (wp.type === 'celadon') {
           this.commentator.trigger('celadon_smooth', '沾上天青瓷珠，修圆提速', store.aiConfig, store.pushDanmaku);
@@ -1457,6 +1690,36 @@ export class GameEngine {
           hintBanner: '铛——！！青铜大铃余韵绕梁，熟宣纸吊桥已放下，冲向白玉玉玺终台！',
         });
         this.commentator.trigger('bell_hit', '离心甩出铜钱命中悬空青铜大铃，吊桥降落', store.aiConfig, store.pushDanmaku, true);
+      }
+      return;
+    }
+
+    // Distinct tactile landing feedback across Song desk surfaces (bronze clink, brush wood tap, book/stone thud, paper rustle)
+    const trackTag = pair.find((t) => t.kind === 'track');
+    if (trackTag && trackTag.kind === 'track' && pair.some((t) => isPlayer(t.kind))) {
+      const lv = this.ball.getLinearVelocity(new THREE.Vector3());
+      const impactVy = Math.abs(lv.y);
+      if (impactVy > 2.2 && this.runTime - this.lastSurfaceImpactSec > 0.22) {
+        this.lastSurfaceImpactSec = this.runTime;
+        switch (trackTag.surface) {
+          case 'bronze':
+            this.sound.playAttach('coin');
+            this.cameraRig.triggerShake(Math.min(0.16, impactVy * 0.022), 0.12);
+            break;
+          case 'brush':
+          case 'wood':
+            this.sound.playAttach('bamboo');
+            break;
+          case 'paper':
+          case 'bridge':
+            this.sound.playAttach('paper');
+            break;
+          case 'book':
+          case 'stone':
+            this.sound.playGateBonk();
+            this.cameraRig.triggerShake(Math.min(0.14, impactVy * 0.018), 0.11);
+            break;
+        }
       }
     }
   }
@@ -1666,6 +1929,18 @@ export class GameEngine {
     });
   }
 
+  /** Wait by elapsed simulated seconds (refresh-rate agnostic across 60Hz-240Hz monitors!) */
+  private async waitSimSeconds(durationSec: number, onTick?: () => boolean | void): Promise<void> {
+    const t0 = this.runTime;
+    const maxFrames = Math.max(20, Math.ceil(durationSec * 320));
+    for (let f = 0; f < maxFrames; f++) {
+      await this.waitAnimFrames(1);
+      if (this.disposed) return;
+      if (onTick && onTick() === true) return;
+      if (this.runTime - t0 >= durationSec) return;
+    }
+  }
+
   public async runPhysicsRegressionSuite(
     mode: 'all' | 't1' | 't2' | 't3' | 't4' = 'all'
   ): Promise<string> {
@@ -1682,19 +1957,18 @@ export class GameEngine {
       if (mode === 'all' || mode === 't1') {
         this.startBuiltinLevel(0);
         this.setCameraYaw(0);
-        await this.waitAnimFrames(6);
+        await this.waitSimSeconds(0.10);
         // Place cleanly on the flat Xuan scroll runway right ahead of the 4-coin dense cluster
         this.ball?.teleportTo([0, 0.69, -3.2]);
-        await this.waitAnimFrames(8);
+        await this.waitSimSeconds(0.14);
 
         let maxY = -999;
         let minY = 999;
         let maxUpVelY = -999;
         this.setSyntheticInput(0, -1);
 
-        for (let f = 0; f < 95; f++) {
-          await this.waitAnimFrames(1);
-          if (!this.ball) break;
+        await this.waitSimSeconds(2.1, () => {
+          if (!this.ball) return true;
           const p = this.ball.getPosition(new THREE.Vector3());
           const v = this.ball.getLinearVelocity(new THREE.Vector3());
           if (p.z <= -4.5 && p.z >= -7.7) {
@@ -1702,11 +1976,11 @@ export class GameEngine {
             minY = Math.min(minY, p.y);
             maxUpVelY = Math.max(maxUpVelY, v.y);
           }
-          // Stop right after clearing the 4-coin dense cluster (z = -5.8 .. -6.85) before the bamboo stick at z = -9.4!
-          if (p.z <= -7.55) break;
-        }
+          // Stop cleanly right after clearing the 4-coin dense cluster (z = -5.8 .. -6.85)
+          if (p.z <= -7.55) return true;
+        });
         this.clearSyntheticInput();
-        await this.waitAnimFrames(4);
+        await this.waitSimSeconds(0.08);
 
         const snap1 = this.getDebugSnapshot();
         const coinCnt = (snap1.attachedTypes as string[]).filter((t) => t === 'coin').length;
@@ -1720,15 +1994,15 @@ export class GameEngine {
       if (mode === 'all' || mode === 't2') {
         this.startBuiltinLevel(0);
         this.setCameraYaw(0);
-        await this.waitAnimFrames(8);
-        this.ball?.teleportTo([0, 0.70, -28.0]);
-        await this.waitAnimFrames(4);
+        await this.waitSimSeconds(0.14);
+        this.ball?.teleportTo([0, 0.70, -62.5]);
+        await this.waitSimSeconds(0.08);
 
         this.attachPropByIdOnSide('l1_c1', [1.0, 0.12, 0.10]);
         this.attachPropByIdOnSide('l1_c2', [0.96, -0.14, 0.18]);
         this.attachPropByIdOnSide('l1_c3', [0.94, 0.08, -0.18]);
         this.attachPropByIdOnSide('l1_b1', [1.0, 0.0, 0.0]);
-        await this.waitAnimFrames(8);
+        await this.waitSimSeconds(0.14);
 
         const preSnap = this.getDebugSnapshot();
         const eccPct = Math.round((preSnap.eccentricity as number) * 100);
@@ -1743,9 +2017,8 @@ export class GameEngine {
         let climbSec = 3.5;
 
         this.setSyntheticInput(0, -1);
-        for (let f = 0; f < 210; f++) {
-          await this.waitAnimFrames(1);
-          if (!this.ball) break;
+        await this.waitSimSeconds(3.45, () => {
+          if (!this.ball) return true;
           const p = this.ball.getPosition(new THREE.Vector3());
           const v = this.ball.getLinearVelocity(new THREE.Vector3());
           minX = Math.min(minX, p.x);
@@ -1753,13 +2026,12 @@ export class GameEngine {
           peakSpeed = Math.max(peakSpeed, Math.hypot(v.x, v.z));
           maxUnstick = Math.max(maxUnstick, this.ball.unstickMultiplier);
 
-          if (p.z <= -34.7 && p.y >= 2.15) {
+          if (p.z <= -69.2 && p.y >= 2.15) {
             reachedTop = true;
             climbSec = Math.max(0.1, this.runTime - tStart);
-            break;
+            return true;
           }
-          if (this.runTime - tStart > 3.4) break;
-        }
+        });
         this.clearSyntheticInput();
 
         const wobbleSpanCm = Math.round((maxX - minX) * 100);
@@ -1774,58 +2046,54 @@ export class GameEngine {
         // Part 3A: Level 2 narrow brush twin-rails 0.7s charge brake
         this.startBuiltinLevel(1);
         this.setCameraYaw(0);
-        await this.waitAnimFrames(8);
+        await this.waitSimSeconds(0.14);
         this.attachPropByIdOnSide('l2_c1', [1, 0, 0]);
         this.attachPropByIdOnSide('l2_c2', [-1, 0, 0]);
         this.ball?.teleportTo([0, 0.84, -10.2]);
-        await this.waitAnimFrames(6);
+        await this.waitSimSeconds(0.10);
 
         this.setSyntheticInput(0, -1);
-        await this.waitAnimFrames(6);
+        await this.waitSimSeconds(0.10);
         this.clearSyntheticInput();
-        await this.waitAnimFrames(2);
+        await this.waitSimSeconds(0.04);
 
         this.startCharge();
-        await this.waitAnimFrames(2);
+        await this.waitSimSeconds(0.04);
         const pRailStart = this.ball!.getPosition(new THREE.Vector3()).clone();
         let chargeDamping = 0;
-        for (let f = 0; f < 44; f++) {
-          await this.waitAnimFrames(1);
+        await this.waitSimSeconds(0.72, () => {
           chargeDamping = this.ball?.body.linearDamping() ?? 0;
-        }
+        });
         const pRailCharged = this.ball!.getPosition(new THREE.Vector3()).clone();
         const railDriftM = Math.hypot(pRailCharged.x - pRailStart.x, pRailCharged.z - pRailStart.z);
         this.releaseFling();
-        await this.waitAnimFrames(14);
+        await this.waitSimSeconds(0.24);
         const pRailAfter = this.ball!.getPosition(new THREE.Vector3()).clone();
         const railRecoilM = Math.hypot(pRailAfter.x - pRailCharged.x, pRailAfter.z - pRailCharged.z);
         const railSafe = pRailAfter.y > 0.58 && this.falls === 0;
 
         // Part 3B: Level 3 cliff-edge 0.7s charge brake + 10°-15° aim-assisted Bronze Bell hit
         this.startBuiltinLevel(2);
-        await this.waitAnimFrames(8);
-        this.attachPropByIdOnSide('l3_c1', [1, 0, 0]);
-        this.attachPropByIdOnSide('l3_c2', [-1, 0, 0]);
-        this.ball?.teleportTo([0.20, 1.06, -41.5]);
+        await this.waitSimSeconds(0.14);
+        this.attachPropByIdOnSide('l3_c6', [1, 0, 0]);
+        this.attachPropByIdOnSide('l3_c7', [-1, 0, 0]);
+        this.ball?.teleportTo([0.20, 4.69, -137.4]);
         // Intentional 6.5° yaw offset to validate 10°-15° invisible bell magnetism!
         this.setCameraYaw(0.113);
-        await this.waitAnimFrames(8);
+        await this.waitSimSeconds(0.14);
 
         const pCliffStart = this.ball!.getPosition(new THREE.Vector3()).clone();
         this.startCharge();
-        for (let f = 0; f < 45; f++) {
-          await this.waitAnimFrames(1);
-        }
+        await this.waitSimSeconds(0.74);
         const pCliffCharged = this.ball!.getPosition(new THREE.Vector3()).clone();
         const cliffDriftM = Math.hypot(pCliffCharged.x - pCliffStart.x, pCliffCharged.z - pCliffStart.z);
         this.releaseFling();
 
-        // Measure immediate launch recoil right after firing (180ms window)
+        // Measure immediate launch recoil right after firing (160ms window)
         let bellHit = false;
-        for (let f = 0; f < 8; f++) {
-          await this.waitAnimFrames(1);
-          if (this.mechanisms?.bellBridges.some((b) => b.rung)) bellHit = true;
-        }
+        await this.waitSimSeconds(0.16, () => {
+          if (this.mechanisms?.bellBridges.some((b) => b.id === 'bell_finale' && b.rung)) bellHit = true;
+        });
         const pCliffPostLaunch = this.ball!.getPosition(new THREE.Vector3()).clone();
         const cliffRecoilM = Math.hypot(
           pCliffPostLaunch.x - pCliffCharged.x,
@@ -1833,14 +2101,15 @@ export class GameEngine {
         );
 
         // Wait for projectile to finish crossing the chasm and ring the Hanging Bronze Bell
-        for (let f = 0; f < 45 && !bellHit; f++) {
-          await this.waitAnimFrames(1);
-          if (this.mechanisms?.bellBridges.some((b) => b.rung)) {
-            bellHit = true;
-            break;
-          }
+        if (!bellHit) {
+          await this.waitSimSeconds(1.0, () => {
+            if (this.mechanisms?.bellBridges.some((b) => b.id === 'bell_finale' && b.rung)) {
+              bellHit = true;
+              return true;
+            }
+          });
         }
-        await this.waitAnimFrames(6);
+        await this.waitSimSeconds(0.10);
         const pass3 = railSafe && chargeDamping >= 3.9 && cliffDriftM < 0.08 && cliffRecoilM < 0.09 && bellHit && this.falls === 0;
         lines.push(
           `[Test 3 窄轨定身&击铃] ${pass3 ? 'PASS' : 'FAIL'} | 蓄力阻尼=${chargeDamping.toFixed(1)} | 毛笔轨漂移=${railDriftM.toFixed(3)}m/反冲=${railRecoilM.toFixed(3)}m | 崖边漂移=${cliffDriftM.toFixed(3)}m/反冲=${cliffRecoilM.toFixed(3)}m | 命中铜铃=${bellHit ? 'YES' : 'NO'}`
@@ -1850,7 +2119,7 @@ export class GameEngine {
       // ---------------- TEST 4: 20 轮循环零泄漏测试 (20 cycles of attach -> fling -> fall reset) ----------------
       if (mode === 'all' || mode === 't4') {
         this.startBuiltinLevel(0);
-        await this.waitAnimFrames(8);
+        await this.waitSimSeconds(0.12);
         const baseCols = this.baselineColliderCount;
         const fpsSamples: number[] = [];
 
@@ -1866,11 +2135,11 @@ export class GameEngine {
           await this.waitAnimFrames(2);
 
           // Trigger fall shatter & checkpoint respawn through main physics loop
-          this.ball?.teleportTo([0, -7.2, -5.0]);
+          this.ball?.teleportTo([0, this.activeLevel.fallY - 1.2, -5.0]);
           await this.waitAnimFrames(3);
           fpsSamples.push(this.currentFps);
         }
-        await this.waitAnimFrames(6);
+        await this.waitSimSeconds(0.12);
 
         const finalCols = this.physics?.getActiveColliderCount() ?? -1;
         const leakDiff = finalCols - baseCols;
@@ -1989,6 +2258,24 @@ export class GameEngine {
       },
       onBouncePad: () => {
         this.sound.playBounce();
+      },
+      onSweeperHit: (impactSpeed: number) => {
+        this.sound.playGateBonk();
+        const shake = Math.min(0.28, 0.12 + impactSpeed * 0.028);
+        this.cameraRig.triggerShake(shake, 0.18);
+        store.pushSkillPopup('风扫', '竹宣风车 · 扫臂震荡', '贴臂切向撞击，借稳控躲开旋风！');
+      },
+      onSeesawCreak: () => {
+        this.sound.playAttach('bamboo');
+      },
+      onCrusherSlam: (distToBall: number) => {
+        const k = Math.max(0.04, (1 - distToBall / 14.0) * 0.16);
+        this.cameraRig.triggerShake(k, 0.12);
+        if (distToBall < 8.5) this.sound.playGateBonk();
+      },
+      onCrusherHit: () => {
+        this.sound.playGateBonk();
+        this.cameraRig.triggerShake(0.26, 0.20);
       },
     });
 
@@ -2123,7 +2410,7 @@ export class GameEngine {
         attachedProps: this.ball.attached.map((a) => ({
           id: a.id,
           type: a.type,
-          label: PROP_CATALOG[a.type].shortName,
+          label: a.customName ?? PROP_CATALOG[a.type].shortName,
         })),
         propCounts: counts,
         activeEffects: {

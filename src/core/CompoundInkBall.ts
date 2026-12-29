@@ -20,6 +20,9 @@ export { MIN_INK_RADIUS };
 export interface WorldPropEntity {
   id: string;
   type: PropType;
+  customName?: string;
+  customColorHex?: string;
+  customScale?: number;
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
   mesh: THREE.Object3D;
@@ -34,6 +37,8 @@ export interface WorldPropEntity {
 export interface AttachedPropNode {
   id: string;
   type: PropType;
+  customName?: string;
+  customColorHex?: string;
   localPos: THREE.Vector3;
   localQuat: THREE.Quaternion;
   subColliderQuat: THREE.Quaternion;
@@ -473,11 +478,11 @@ export class CompoundInkBall {
     }
 
     // Account for flat cylinder chord curvature sqrt((d+h)^2 + r^2) so the coin's outer bronze rim
-    // protrudes smoothly by ~3.2cm outside coreRadius (tactile coin bump without pole-vault launching!),
+    // protrudes gently (~1.4cm) outside coreRadius without pole-vault launching at full roll speed,
     // while keeping the visual embossed coin face proudly legible on the soft-ink surface.
     let colliderRadialDist =
       prop.type === 'coin'
-        ? Math.max(0.20, this.coreRadius - 0.015)
+        ? Math.max(0.20, this.coreRadius - 0.038)
         : Math.max(0.22, this.coreRadius + def.embedRadius * (1.0 - INK_BODY_CONFIG.embedRatio));
     const visualRadialDist =
       prop.type === 'coin'
@@ -521,10 +526,11 @@ export class CompoundInkBall {
           inkPos.z += support.normal.z * penDelta;
           this.body.setTranslation({ x: inkPos.x, y: inkPos.y, z: inkPos.z }, true);
 
-          // Prevent downward velocity from immediately re-compressing the lifted contact
+          // Clamp both downward re-compression and sudden upward pop spikes right after welding
           const lv = this.body.linvel();
-          if (lv.y < 0) {
-            this.body.setLinvel({ x: lv.x, y: 0, z: lv.z }, true);
+          const clampedVy = THREE.MathUtils.clamp(lv.y, 0, 0.85);
+          if (lv.y !== clampedVy) {
+            this.body.setLinvel({ x: lv.x, y: clampedVy, z: lv.z }, true);
           }
         }
       }
@@ -551,12 +557,14 @@ export class CompoundInkBall {
     // Mount visual mesh onto spinGroup so visual charge-spin rotates all stuck props together!
     prop.mesh.position.copy(visualLocalPos);
     prop.mesh.quaternion.copy(localQuat);
-    prop.mesh.scale.setScalar(1.0);
+    prop.mesh.scale.setScalar(prop.customScale ?? 1.0);
     this.spinGroup.add(prop.mesh);
 
     this.attached.push({
       id: prop.id,
       type: prop.type,
+      customName: prop.customName,
+      customColorHex: prop.customColorHex,
       localPos,
       localQuat,
       subColliderQuat,
@@ -567,7 +575,11 @@ export class CompoundInkBall {
 
     this.recomputePhysicalProperties();
     this.triggerSquash(-1.8);
-    this.spawnSplashBurst(inkPos.clone().add(localPos.clone().applyQuaternion(inkQuat)), def.colorHex, 7);
+    this.spawnSplashBurst(
+      inkPos.clone().add(localPos.clone().applyQuaternion(inkQuat)),
+      prop.customColorHex ?? def.colorHex,
+      7
+    );
     return true;
   }
 
@@ -990,7 +1002,11 @@ export class CompoundInkBall {
     );
 
     this.triggerSquash(isCannon ? 2.6 : -1.6);
-    this.spawnSplashBurst(spawnPos, PROP_CATALOG[chosen.type].colorHex, isCannon ? 10 : 6);
+    this.spawnSplashBurst(
+      spawnPos,
+      chosen.customColorHex ?? PROP_CATALOG[chosen.type].colorHex,
+      isCannon ? 10 : 6
+    );
 
     return {
       mode: isCannon ? 'cannon' : 'slim',

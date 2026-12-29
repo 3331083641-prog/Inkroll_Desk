@@ -189,7 +189,125 @@ def build_woven_bamboo_mat(size=512):
     save_rgb_array(np.clip(norm * 255.0, 0, 255).astype(np.uint8), os.path.join(PUB_TEX_DIR, "bamboo_mat_normal.jpg"), quality=82)
 
 
+def _norm_from_height(height, sx=2.2, sy=2.2):
+    gx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * sx
+    gy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * sy
+    nx, ny, nz = -gx, -gy, np.ones_like(height)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-6
+    return np.stack([(nx / ln) * 0.5 + 0.5, (ny / ln) * 0.5 + 0.5, (nz / ln) * 0.5 + 0.5], axis=-1)
+
+
+def build_song_carved_lattice(size=512):
+    """
+    Synthesizes seamless 512x512 Song Carved Rosewood Lattice & Cloud-Fretwork (宋式紫檀雕花冰裂锦纹)
+    albedo + normal maps for folding screens, Bogu-jia shelves, bridge rails, and seesaw joinery.
+    """
+    u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+
+    # Periodic Song geometric double-key lattice (万字不到头 / 冰裂锦纹) + fine wood grain
+    cell_u = (u * 8.0) % 1.0
+    cell_v = (v * 8.0) % 1.0
+    bar_main = ((cell_u < 0.12) | (cell_u > 0.88) | (cell_v < 0.12) | (cell_v > 0.88)).astype(np.float32)
+    # Inner stepped diamond key fret
+    du = np.abs(cell_u - 0.5)
+    dv = np.abs(cell_v - 0.5)
+    diamond = (np.abs((du + dv) - 0.34) < 0.055).astype(np.float32)
+    center_dot = ((du < 0.09) & (dv < 0.09)).astype(np.float32)
+    relief = np.clip(bar_main * 0.92 + diamond * 0.78 + center_dot * 0.85, 0.0, 1.0)
+
+    # Fine dark rosewood cathedral grain along V
+    grain = 0.5 + 0.32 * np.sin(u * 2 * math.pi * 18.0 + 1.4 * np.sin(v * 2 * math.pi * 3.0)) + 0.18 * np.cos(u * 2 * math.pi * 43.0 + v * 2 * math.pi * 5.0)
+    rgb = np.zeros((size, size, 3), dtype=np.float32)
+    # Rich lacquered Zitan rosewood recessed recess (#2D1611) to warm carved ridge (#593024)
+    rgb[:, :, 0] = 44.0 + relief * 46.0 + grain * 14.0
+    rgb[:, :, 1] = 22.0 + relief * 26.0 + grain * 8.0
+    rgb[:, :, 2] = 18.0 + relief * 19.0 + grain * 6.0
+
+    # Soft bevel height for crisp normal catchlights
+    h_smooth = 0.25 * (relief + np.roll(relief, 1, 0) + np.roll(relief, 1, 1) + np.roll(np.roll(relief, 1, 0), 1, 1))
+    norm = _norm_from_height(h_smooth + grain * 0.08, sx=2.6, sy=2.6)
+
+    save_rgb_array(np.clip(rgb, 0, 255).astype(np.uint8), os.path.join(PUB_TEX_DIR, "song_lattice_albedo.jpg"), quality=80)
+    save_rgb_array(np.clip(norm * 255.0, 0, 255).astype(np.uint8), os.path.join(PUB_TEX_DIR, "song_lattice_normal.jpg"), quality=78)
+
+
+def build_lacquer_gold_filigree(size=512):
+    """
+    Synthesizes seamless 512x512 Aged Cinnabar Lacquer with Gold Cloud Filigree (朱漆描金云雷纹)
+    albedo + normal maps for imperial seal piston collars, decorative plaques & palace trim.
+    """
+    u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+
+    # Periodic cloud-scroll filigree (如意云雷纹) wave interference
+    w1 = np.sin(u * 2 * math.pi * 6.0) * np.cos(v * 2 * math.pi * 6.0)
+    w2 = np.cos((u + v) * 2 * math.pi * 6.0) * np.sin((u - v) * 2 * math.pi * 6.0)
+    filigree = np.exp(-(((w1 + 0.55 * w2) / 0.14) ** 2))
+    # Subtle antique border fret every quarter tile
+    cu = (u * 4.0) % 1.0
+    cv = (v * 4.0) % 1.0
+    frame_line = (((np.abs(cu - 0.06) < 0.015) | (np.abs(cv - 0.06) < 0.015)) * 0.72).astype(np.float32)
+    gold_mask = np.clip(np.maximum(filigree * 0.85, frame_line), 0.0, 1.0)
+
+    # Subtle aged lacquer patina mottling
+    patina = 0.5 + 0.25 * np.sin(u * 2 * math.pi * 3.0 + 0.7) * np.cos(v * 2 * math.pi * 4.0) + 0.25 * np.sin((u * 9.0 - v * 7.0) * math.pi)
+    cinnabar = np.zeros((size, size, 3), dtype=np.float32)
+    cinnabar[:, :, 0] = 178.0 + patina * 26.0
+    cinnabar[:, :, 1] = 48.0 + patina * 14.0
+    cinnabar[:, :, 2] = 34.0 + patina * 10.0
+
+    gold_col = np.array([218.0, 178.0, 96.0], dtype=np.float32)[None, None, :]
+    rgb = cinnabar * (1.0 - gold_mask[:, :, None] * 0.78) + gold_col * (gold_mask[:, :, None] * 0.78)
+    norm = _norm_from_height(gold_mask * 0.65 + patina * 0.12, sx=2.0, sy=2.0)
+
+    save_rgb_array(np.clip(rgb, 0, 255).astype(np.uint8), os.path.join(PUB_TEX_DIR, "lacquer_filigree_albedo.jpg"), quality=80)
+    save_rgb_array(np.clip(norm * 255.0, 0, 255).astype(np.uint8), os.path.join(PUB_TEX_DIR, "lacquer_filigree_normal.jpg"), quality=78)
+
+
+def build_screen_landscape_silk(size=512):
+    """
+    Synthesizes a dedicated 512x512 Song Misty Blue-Green Mountain Silk Screen Painting (宋代青绿山水屏风绢画)
+    with warm antique silk weave, layered ink-and-malachite peaks, pine silhouettes, and a red seal stamp.
+    """
+    u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+
+    # Warm antique Song silk backdrop (#EADEC2) with subtle woven crosshatch
+    weave = 0.5 + 0.25 * np.sin(u * 2 * math.pi * 96.0) + 0.25 * np.sin(v * 2 * math.pi * 96.0)
+    canvas = np.zeros((size, size, 3), dtype=np.float32)
+    canvas[:, :, 0] = 232.0 - v * 16.0 + weave * 5.0
+    canvas[:, :, 1] = 219.0 - v * 18.0 + weave * 4.5
+    canvas[:, :, 2] = 188.0 - v * 20.0 + weave * 4.0
+
+    # 3 layered misty mountain ridges (v=0 top sky -> v=1 bottom foreground!)
+    layers = [
+        (0.42 + 0.12 * np.sin(u * 2 * math.pi + 0.5) + 0.06 * np.sin(u * 4 * math.pi - 0.8), [118.0, 146.0, 142.0], 0.42),
+        (0.60 + 0.10 * np.cos(u * 2 * math.pi - 0.3) + 0.07 * np.sin(u * 6 * math.pi + 1.1), [76.0, 108.0, 102.0], 0.58),
+        (0.76 + 0.08 * np.sin(u * 4 * math.pi + 1.9) + 0.04 * np.cos(u * 8 * math.pi),        [52.0, 62.0, 60.0],  0.72),
+    ]
+    for ridge_v, col_rgb, alpha_max in layers:
+        depth = v - ridge_v
+        mask = (depth > 0.0).astype(np.float32) * np.exp(-np.maximum(0.0, depth) * 4.2) * alpha_max
+        col = np.array(col_rgb, dtype=np.float32)[None, None, :]
+        canvas = canvas * (1.0 - mask[:, :, None]) + col * mask[:, :, None]
+
+    # Soft misty river valley cloud band across lower-mid screen
+    mist = np.exp(-(((v - 0.68) / 0.07) ** 2)) * 0.42
+    mist_col = np.array([242.0, 234.0, 214.0], dtype=np.float32)[None, None, :]
+    canvas = canvas * (1.0 - mist[:, :, None]) + mist_col * mist[:, :, None]
+
+    # Small collector vermilion chop in upper-right corner
+    sy, sx = int(size * 0.16), int(size * 0.80)
+    canvas[sy : sy + 22, sx : sx + 22] = canvas[sy : sy + 22, sx : sx + 22] * 0.38 + np.array([196.0, 56.0, 40.0]) * 0.62
+
+    save_rgb_array(np.clip(canvas, 0, 255).astype(np.uint8), os.path.join(PUB_TEX_DIR, "screen_landscape_silk.jpg"), quality=82)
+
+
 if __name__ == "__main__":
     build_song_scroll_landscape(512, 1024)
     build_woven_bamboo_mat(512)
-    print("[V3-TEX] Song scroll & bamboo mat textures generated.")
+    build_song_carved_lattice(512)
+    build_lacquer_gold_filigree(512)
+    build_screen_landscape_silk(512)
+    print("[V4-TEX] Song scroll, bamboo mat, carved lattice, lacquer filigree & silk landscape textures generated.")

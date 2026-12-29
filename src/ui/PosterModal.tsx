@@ -8,7 +8,7 @@ interface PosterModalProps {
 }
 
 export const PosterModal: React.FC<PosterModalProps> = ({ engineRef, onOpenWorkshop }) => {
-  const { poster, currentLevelIndex } = useGameStore();
+  const { poster, currentLevelIndex, setPhase } = useGameStore();
   if (!poster) return null;
 
   const hasNextLevel = currentLevelIndex >= 0 && currentLevelIndex < 2;
@@ -23,61 +23,76 @@ export const PosterModal: React.FC<PosterModalProps> = ({ engineRef, onOpenWorks
   };
 
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="通关文房奇物志">
       <div className="poster-modal">
         <div className="poster-preview-col">
           <img src={poster.imageDataUrl} alt={`文房奇物志：${poster.title}`} className="poster-img" />
         </div>
 
         <div className="poster-actions-col">
-          <div className="poster-badge">白玉玉玺通关 · AI 文物鉴定</div>
-          <h2 className="poster-title">《{poster.title}》</h2>
-          <p className="poster-poem">{poster.poem}</p>
-
-          <div className="poster-stat-grid">
+          <div className="poster-head-row">
+            <span className="seal-chop small" aria-hidden="true">
+              {poster.sealText || '玉玺'}
+            </span>
             <div>
-              <span>评定品级</span>
-              <strong>{poster.grade}</strong>
-            </div>
-            <div>
-              <span>通关耗时</span>
-              <strong>{poster.elapsedTime.toFixed(1)}s</strong>
-            </div>
-            <div>
-              <span>跌落次数</span>
-              <strong>{poster.falls}</strong>
-            </div>
-            <div>
-              <span>最高偏心</span>
-              <strong>{Math.round(poster.eccentricityPeak * 100)}%</strong>
+              <h2 className="poster-title">《{poster.title}》</h2>
+              <p className="poster-sub">白玉玉玺通关 · AI 文房奇物鉴定</p>
             </div>
           </div>
 
+          <p className="poster-poem">{poster.poem}</p>
+
+          <dl className="poster-stat-grid">
+            <div>
+              <dt>评定品级</dt>
+              <dd>{poster.grade}</dd>
+            </div>
+            <div>
+              <dt>通关耗时</dt>
+              <dd className="tabular">{poster.elapsedTime.toFixed(1)}s</dd>
+            </div>
+            <div>
+              <dt>跌落次数</dt>
+              <dd className="tabular">{poster.falls}</dd>
+            </div>
+            <div>
+              <dt>最高偏心</dt>
+              <dd className="tabular">{Math.round(poster.eccentricityPeak * 100)}%</dd>
+            </div>
+          </dl>
+
           <div className="poster-btn-stack">
-            <button type="button" className="scroll-cta primary" onClick={handleDownload}>
-              一键下载《文房奇物志》PNG 海报
+            <button type="button" className="btn-lacquer-primary" onClick={handleDownload}>
+              下载《文房奇物志》PNG 海报
             </button>
             {hasNextLevel && (
               <button
                 type="button"
-                className="scroll-cta gold"
+                className="btn-lacquer-gold"
                 onClick={() => engineRef.current?.startBuiltinLevel(currentLevelIndex + 1)}
               >
-                挑战下一回 →
+                进入下一回
               </button>
             )}
             <div className="poster-btn-row">
               <button
                 type="button"
-                className="scroll-cta ghost"
+                className="btn-lacquer-ghost"
                 onClick={() => engineRef.current?.restartCurrentLevel()}
               >
                 重滚本回
               </button>
-              <button type="button" className="scroll-cta ghost" onClick={onOpenWorkshop}>
+              <button type="button" className="btn-lacquer-ghost" onClick={onOpenWorkshop}>
                 AI 一句话造案
               </button>
             </div>
+            <button
+              type="button"
+              className="btn-text-subtle"
+              onClick={() => setPhase('title')}
+            >
+              返回书案总卷
+            </button>
           </div>
         </div>
       </div>

@@ -42,19 +42,20 @@
 
 - **AI 案灵实时毒舌评书官（朱批弹幕）**：内置 `72` 条按 13 种实时遥测状态（偏心爆表、竹签拄拐、卡门嘲讽、百步打铃、案边救球等）精准分桶的宋代话本 × 现代幽默朱批词库，并支持一键开启 OpenAI 兼容大模型 API 增强。
 - **通关《文房奇物志》AI 藏品海报**：冲入白玉玉玺瞬间，对玩家滚出的独一无二复合墨团执行 Three.js 离屏 3D 定妆拍摄，自动赐名、撰写宋风打油诗、加盖定制朱砂篆印并合成 720×1280 竖版 PNG 海报，支持一键下载分享。
-- **AI“一句话造案”迷你工坊**：输入自然语言描述（如“狂风很大、全是铜钱和断桥铜铃的地狱书案”），经大模型或本地关键词规则引擎输出通过运行时 Schema 校验的 JSON 赛道配置，一键铺宣开滚。
+- **AI“一句话造案”迷你工坊（32 种实时程序化 3D 微缩造物 + 6 大光影氛围）**：输入任意自然语言灵感（如“月夜红灯笼古桥，满桌青铜剑与风车跷跷板”或“雪落寒梅御书房，桂花糕太湖石配移动纸筏与热风”），边打字边实时预览氛围/定制小物/沿途微缩景致与机关配比；支持大模型 API 与零报错本地语义空间引擎双轨输出，实时雕琢 32 种可粘附 3D 定制小物与 12+ 重多层盘旋 3D 机关书案。
+- **v4 全屏宋韵极简 UI × 97.7% 无遮挡局内画布 × 经典 *Ballance* 10–12 重立体关卡**：彻底摒弃遮挡场景的居中大弹窗，开屏全屏透亮呈现暖阳宋明大书房与竖排水墨题字；局内 HUD 收纳至左上 `☰ 案卷` 折叠抽屉（默认零常驻 F2 标签与空道具栏，3D 画布裸露率达 **97.7%**）；三大主线关卡全面扩充为 **10 / 11 / 12 重多层立体机关**（新增**重力反馈跷跷板、竹宣旋风车、天青宣纸摆渡筏、白玉御印升降/捣柱** 4 大经典平衡球机制与高空立交跨轨）。
 
 ---
 
 ## 二、实机运行截图展示
 
-| 书案总卷与第一回《初出砚池》 | 第二回《博山熏风》 |
+| v4 极简全屏宋韵主界面 | v4 97.7% 无遮挡局内 HUD |
 | :---: | :---: |
-| ![Level 1](docs/screenshots/02_level1_gameplay.png) | ![Level 2](docs/screenshots/03_level2_censer.png) |
-| **第三回《惊案大逃亡》** | **通关《文房奇物志》3D 定妆文物海报** |
-| ![Level 3](docs/screenshots/04_level3_escape.png) | ![Poster](docs/screenshots/05_victory_poster.png) |
-| **AI“一句话造案”实时生成书案** | **移动端竖屏双拇指触控适配 (`390×844`)** |
-| ![AI Level](docs/screenshots/06_ai_workshop_level.png) | <img src="docs/screenshots/07_mobile_portrait.png" width="240" alt="Mobile Portrait" /> |
+| ![Title Minimal](docs/screenshots/11_v4_title_minimal.png) | ![HUD Clean](docs/screenshots/12_v4_hud_clean.png) |
+| **v4 经典 *Ballance* 旋风车 × 宣纸渡筏机关** | **AI 造案：月夜红灯青铜剑书案** |
+| ![Ballance Mechanisms](docs/screenshots/13_v4_ballance_mechanisms.png) | ![AI Moonlit](docs/screenshots/14_v4_ai_moonlit_sword.png) |
+| **AI 造案：雪落寒梅桂花糕书案** | **移动端竖屏适配 (`390×844` 零重叠)** |
+| ![AI Snow Plum](docs/screenshots/15_v4_ai_snow_plum.png) | <img src="docs/screenshots/16_v4_mobile_title.png" width="240" alt="Mobile Title" /> |
 
 ---
 
@@ -64,20 +65,20 @@
 flowchart LR
   subgraph Pipeline["离线资产管线 (Nano Banana 3 + Blender 5.2.2)"]
     NB["概念图 / 三视图 / 材质板"] --> TEX["512px 无缝贴图 & 法线"]
-    TEX --> MAT["materials_library.blend (29 PBR材质)"]
-    MAT --> BL["Blender 5.2.2 自动化多材质精模脚本"]
-    BL --> DRACO["Draco Level 6 GLB (31模型 / 1.66MB)"]
+    TEX --> MAT["materials_library.blend (32 PBR材质)"]
+    MAT --> BL["Blender 5.2.2 白膜核验 → PBR贴图精模脚本"]
+    BL --> DRACO["Draco Level 6 GLB (39模型 / 2.525MB)"]
   end
 
   subgraph Runtime["H5 前端运行时 (Vite 6 + React 19 + TS)"]
-    THREE["Three.js 渲染 + PMREM 宋室光环境 + 离屏3D摄影棚"]
+    THREE["Three.js 渲染 + 6大动态氛围光影 + 离屏3D摄影棚"]
     RAPIER["@dimforge/rapier3d-compat (60Hz 复合刚体)"]
     CAT["PaperCatController (二阶弹簧阻尼)"]
-    MECH["Mechanisms (风场/热气流/磁轨/摆锤/铜铃吊桥)"]
-    TONE["Tone.js 程序化材质音效 + 139KB 古风BGM"]
+    MECH["Mechanisms (跷跷板/风车/渡筏/印柱/风场/磁轨/摆锤/铜铃)"]
+    TONE["Tone.js 程序化材质音效 + 古风BGM"]
     ZUSTAND["Zustand 节流状态桥 (12Hz HUD遥测)"]
-    AI["三大AI系统 (案灵评书 / 文物海报 / 一句话造案)"]
-    UI["东方卷轴 HUD + 移动端摇杆/滑屏触控"]
+    AI["三大AI系统 (案灵评书 / 文物海报 / 32原型一句话造案)"]
+    UI["v4 极简全屏宋韵 UI + 97.7% 无遮挡 HUD + 移动端触控"]
   end
 
   DRACO --> THREE
@@ -116,8 +117,9 @@ $BLENDER = "D:\Codex\blender-5.2.2\blender-5.2.2-windows-x64\blender.exe"
 & $BLENDER --background --python blender_pipeline/export_glb_draco.py
 ```
 
-- **面数与体积审计报告**：详见 [docs/blender_asset_audit.json](docs/blender_asset_audit.json)（**31 个 Draco GLB** 100% 通过单件面数预算，涵盖关节化双臂双足纸艺小狸奴、4 款可换乘座驾、多材质浮雕开元通宝、雕匣端砚、双耳活环博山炉、蟠龙白玉玺、紫檀青铜龙门悬架、汝窑红梅胆瓶、半展千里江山手卷、青绿叠嶂折纸笔山、紫砂迎客松盆景、点茶执壶盏托与暖光宣纸灯台，总计仅 **`1.664 MB`**）。
-- **物理审计与 4/4 回归测试报告**：详见 [docs/04_physics_audit_and_fix.md](docs/04_physics_audit_and_fix.md)。
+- **面数与体积审计报告**：详见 [docs/blender_asset_audit.json](docs/blender_asset_audit.json)（**39 个 Draco Level-6 GLB** 100% 通过单件面数预算，新增 4 大 *Ballance* 机关模型与 4 大宏大书房建筑模型并全面升级主角与地标细节，总计仅 **`2.525 MB`**）。
+- **v4 *Ballance* 多层立体关卡与美术规格书**：详见 [docs/05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)（第一回 10 机关 / 第二回 11 机关 / 第三回 12 机关，60Hz 实机回归 **4/4 PASS**，20 轮循环 `0` 碰撞体泄漏）。
+- **物理审计与回归测试报告**：详见 [docs/04_physics_audit_and_fix.md](docs/04_physics_audit_and_fix.md)。
 
 ---
 
@@ -148,13 +150,13 @@ npm run preview
 
 ### 百度 S5 H5 合规交付包
 - 成品压缩包路径：`dist_submission/Inkroll_Desk_BaiduS5_H5.zip`
-- 最终压缩体积：**`3.11 MB`**（含全部 31 件 Draco 3D 精模、无缝贴图法线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
+- 最终压缩体积：**`4.00 MB`**（含全部 39 件 Draco Level-6 3D 精模、512px 无缝贴图法线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
 
 ---
 
 ## 六、目录索引
 
-- `docs/`：技术与引擎选型报告（[01_tech_engine_research.md](docs/01_tech_engine_research.md)）、美术与数值圣经（[02_art_bible_and_specs.md](docs/02_art_bible_and_specs.md)）、关卡与物理规格（[03_level_and_physics_spec.md](docs/03_level_and_physics_spec.md)）、参赛核验清单（[04_submission_checklist.md](docs/04_submission_checklist.md)）及实机截图
+- `docs/`：技术与引擎选型报告（[01_tech_engine_research.md](docs/01_tech_engine_research.md)）、美术与数值圣经（[02_art_bible_and_specs.md](docs/02_art_bible_and_specs.md)）、关卡与物理规格（[03_level_and_physics_spec.md](docs/03_level_and_physics_spec.md)）、参赛核验清单（[04_submission_checklist.md](docs/04_submission_checklist.md)）、v4 *Ballance* 关卡与美术定稿（[05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)）及实机截图
 - `assets/concept_art/`：12 张概念图、正交三视图、无缝 PBR 材质板与 UI 稿
 - `assets/submission/`：百度 S5 1:1 图标与 9:16 竖版封面
 - `assets/blender_source/`：共享材质库 `materials_library.blend` 与 19 个模型 `.blend` 源文件

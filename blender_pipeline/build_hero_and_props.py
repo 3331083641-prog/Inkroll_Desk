@@ -105,9 +105,11 @@ def build_hero_ink_ball():
 
 
 # ---------------------------------------------------------------------------
-# 2. HERO PAPER CAT (Origin at paw soles (0,0,0), height ~0.70m, articulated Arms & Pedaling Feet!)
+# 2. HERO PAPER CAT (Origin at paw soles (0,0,0), height ~0.73m, articulated Arms & Pedaling Feet!)
+#    v4 Artisan Upgrade: crisp origami chest diamond, 3-toe folded paws, calligraphic smile,
+#    ink-dipped origami tail tip, and gold-trimmed pleated vermilion scarf!
 # ---------------------------------------------------------------------------
-def build_articulated_limb_mesh(name, mats, joints, radii, has_pink_pad=True):
+def build_articulated_limb_mesh(name, mats, joints, radii, has_pink_pad=True, add_toes=True):
     """Creates an independent pivoted origami limb mesh (local origin at (0,0,0) = shoulder/hip joint)."""
     bm = bmesh.new()
     sides = 6
@@ -134,6 +136,20 @@ def build_articulated_limb_mesh(name, mats, joints, radii, has_pink_pad=True):
     f_top.material_index = 0
     f_bot = bm.faces.new(ring_verts[-1])
     f_bot.material_index = 1 if has_pink_pad else 0
+
+    # 3 crisp folded origami toes at paw front (+Y) matching ortho_cat_hero.png!
+    if add_toes:
+        paw_pt = joints[-1]
+        paw_r = radii[-1]
+        for tx_off in (-0.018, 0.0, 0.018):
+            add_box_to_bm(
+                bm,
+                (0.015, 0.024, 0.016),
+                (paw_pt.x + tx_off, paw_pt.y + paw_r * 0.95, paw_pt.z + 0.009),
+                rot=(0.15, 0, tx_off * 6.0),
+                mat_idx=0,
+            )
+
     mat_list = [mats["Mat_XuanPaper"], mats["Mat_CatInnerEar"]] if has_pink_pad else [mats["Mat_XuanPaper"]]
     return finalize_multi_mesh(name, bm, mat_list, smooth=False, uv_scale=2.6)
 
@@ -143,7 +159,7 @@ def build_hero_paper_cat():
     root = bpy.data.objects.new("CatRoot", None)
     bpy.context.scene.collection.objects.link(root)
 
-    # --- A. Cat_Body (Plump cute pear-shaped origami torso inspired by Rolly silhouette!) ---
+    # --- A. Cat_Body (Plump faceted origami torso with folded chest diamond & haunch pleats!) ---
     bm_body = bmesh.new()
     torso_profile = [
         (-0.22, 0.205, 0.068, 0.062),
@@ -173,13 +189,17 @@ def build_hero_paper_cat():
     bm_body.faces.new(rings[0][::-1])
     bm_body.faces.new(rings[-1])
 
-    # Folded paper dorsal spine ridge accent
-    add_box_to_bm(bm_body, (0.022, 0.30, 0.026), (0.0, -0.02, 0.395), rot=(0.12, 0, 0))
+    # Folded paper dorsal spine ridge + crisp origami chest diamond pleat + haunch fold facets
+    add_box_to_bm(bm_body, (0.024, 0.31, 0.028), (0.0, -0.02, 0.398), rot=(0.14, 0, 0))
+    add_box_to_bm(bm_body, (0.115, 0.042, 0.125), (0.0, 0.165, 0.285), rot=(-0.28, 0.0, math.pi / 4))
+    for sx in (-1.0, 1.0):
+        add_box_to_bm(bm_body, (0.045, 0.145, 0.125), (sx * 0.138, -0.095, 0.232), rot=(0.18, sx * 0.26, sx * 0.16))
+        add_box_to_bm(bm_body, (0.036, 0.115, 0.098), (sx * 0.128, 0.085, 0.318), rot=(-0.12, -sx * 0.22, -sx * 0.12))
 
     body_obj = finalize_mesh("Cat_Body", bm_body, mats["Mat_XuanPaper"], smooth=False, uv_scale=2.2)
     body_obj.parent = root
 
-    # --- A2. Cat_ArmL & Cat_ArmR (Shoulder-pivoted balancing arms for tightrope balance flailing!) ---
+    # --- A2. Cat_ArmL & Cat_ArmR (Shoulder-pivoted balancing arms with 3 folded origami toes!) ---
     for side, suffix in [(-1.0, "L"), (1.0, "R")]:
         arm_joints = [
             Vector((0.0, 0.0, 0.0)),
@@ -193,11 +213,12 @@ def build_hero_paper_cat():
             arm_joints,
             [0.046, 0.039, 0.036, 0.041],
             has_pink_pad=True,
+            add_toes=True,
         )
         arm_obj.location = (side * 0.112, 0.095, 0.315)
         arm_obj.parent = root
 
-    # --- A3. Cat_FootL & Cat_FootR (Hip-pivoted hind paws grounded strictly at world z=0.0 for alternating pedaling!) ---
+    # --- A3. Cat_FootL & Cat_FootR (Hip-pivoted hind paws grounded strictly at world z=0.0!) ---
     for side, suffix in [(-1.0, "L"), (1.0, "R")]:
         hip_z = 0.205
         foot_joints = [
@@ -212,6 +233,7 @@ def build_hero_paper_cat():
             foot_joints,
             [0.058, 0.046, 0.040, 0.048],
             has_pink_pad=True,
+            add_toes=True,
         )
         foot_obj.location = (side * 0.096, -0.075, hip_z)
         foot_obj.parent = root
@@ -220,35 +242,36 @@ def build_hero_paper_cat():
     bm_head = bmesh.new()
     bmesh.ops.create_icosphere(bm_head, subdivisions=2, radius=0.148)
     for v in bm_head.verts:
-        # Expressive origami feline cheek points & cute snout
-        cheek_flare = 1.24 if (-0.03 < v.co.z < 0.04 and abs(v.co.x) > 0.08) else 1.14
+        cheek_flare = 1.25 if (-0.03 < v.co.z < 0.04 and abs(v.co.x) > 0.08) else 1.14
         v.co.x *= cheek_flare
         v.co.y *= 1.03
         v.co.z *= 0.93
         if v.co.y > 0.065 and v.co.z < 0.025:
-            v.co.y += 0.052 * max(0.0, 1.0 - abs(v.co.x) / 0.115)
+            v.co.y += 0.054 * max(0.0, 1.0 - abs(v.co.x) / 0.115)
             v.co.z -= 0.012
         v.co.z += 0.112
 
     for f in bm_head.faces:
         f.material_index = 0
 
-    # Tall crisp origami ears with recessed pink-blush inner ear pocket (mat_idx = 1)
+    # Sculpted origami cheek-tuft folds & forehead diamond crease
+    add_box_to_bm(bm_head, (0.044, 0.028, 0.052), (0.0, 0.142, 0.155), rot=(-0.22, 0.0, math.pi / 4), mat_idx=0)
     for side in (-1.0, 1.0):
-        bo = bm_head.verts.new((side * 0.142, -0.005, 0.188))
-        bi = bm_head.verts.new((side * 0.042,  0.020, 0.222))
-        bb = bm_head.verts.new((side * 0.095, -0.082, 0.186))
-        tip = bm_head.verts.new((side * 0.136, 0.018, 0.352))
-        # Recessed inner ear fold vertex
-        pocket = bm_head.verts.new((side * 0.096, 0.028, 0.236))
-        p_in = bm_head.verts.new((side * 0.062, 0.036, 0.228))
-        p_out = bm_head.verts.new((side * 0.122, 0.022, 0.215))
+        add_box_to_bm(bm_head, (0.052, 0.046, 0.034), (side * 0.162, 0.042, 0.086), rot=(0.0, side * 0.24, side * -0.35), mat_idx=0)
 
-        # Outer paper shell
+    # Tall crisp origami ears with double-folded rim & recessed pink-blush inner ear pocket (mat_idx = 1)
+    for side in (-1.0, 1.0):
+        bo = bm_head.verts.new((side * 0.144, -0.005, 0.188))
+        bi = bm_head.verts.new((side * 0.042,  0.022, 0.222))
+        bb = bm_head.verts.new((side * 0.095, -0.084, 0.186))
+        tip = bm_head.verts.new((side * 0.138, 0.020, 0.358))
+        pocket = bm_head.verts.new((side * 0.096, 0.028, 0.238))
+        p_in = bm_head.verts.new((side * 0.062, 0.038, 0.228))
+        p_out = bm_head.verts.new((side * 0.124, 0.024, 0.215))
+
         for tri in [(bi, bb, tip), (bb, bo, tip), (bo, p_out, tip), (p_in, bi, tip), (bo, bb, bi, p_in, p_out)]:
             f = bm_head.faces.new(tri)
             f.material_index = 0
-        # Warm blush inner ear triangles
         for tri in [(p_out, pocket, tip), (pocket, p_in, tip), (p_out, p_in, pocket)]:
             f = bm_head.faces.new(tri)
             f.material_index = 1
@@ -263,28 +286,32 @@ def build_hero_paper_cat():
     head_obj.location = (0.0, 0.16, 0.38)
     head_obj.parent = root
 
-    # Eyes (with white paper catchlights!), Nose & 6 Crisp Ink-Brush Whiskers
+    # Eyes (with white catchlights!), Calligraphic Brow Dashes, Nose, Cat-Mouth 'w' & 6 Ink Whiskers
     bm_feat = bmesh.new()
     for side in (-1.0, 1.0):
-        ret = bmesh.ops.create_icosphere(bm_feat, subdivisions=2, radius=0.023)
+        ret = bmesh.ops.create_icosphere(bm_feat, subdivisions=2, radius=0.024)
         for v in ret["verts"]:
             v.co.y *= 0.65
-        bmesh.ops.translate(bm_feat, verts=ret["verts"], vec=(side * 0.068, 0.150, 0.120))
+        bmesh.ops.translate(bm_feat, verts=ret["verts"], vec=(side * 0.068, 0.151, 0.120))
         for f in bm_feat.faces:
             if f.material_index == 0:
                 f.material_index = 0
 
         # Tiny white catchlight diamond on upper-outer eye
-        ret_hl = bmesh.ops.create_icosphere(bm_feat, subdivisions=0, radius=0.0065)
-        bmesh.ops.translate(bm_feat, verts=ret_hl["verts"], vec=(side * 0.075, 0.164, 0.128))
+        ret_hl = bmesh.ops.create_icosphere(bm_feat, subdivisions=0, radius=0.0068)
+        bmesh.ops.translate(bm_feat, verts=ret_hl["verts"], vec=(side * 0.075, 0.165, 0.128))
         for v in ret_hl["verts"]:
             for f in v.link_faces:
                 f.material_index = 1
 
+        # Expressive tiny calligraphic brow dot & 'w' cat smile cheek strokes
+        add_box_to_bm(bm_feat, (0.024, 0.008, 0.007), (side * 0.064, 0.154, 0.156), rot=(0.0, side * -0.18, 0.0), mat_idx=0)
+        add_box_to_bm(bm_feat, (0.024, 0.009, 0.007), (side * 0.014, 0.182, 0.060), rot=(0.0, side * 0.38, 0.0), mat_idx=0)
+
         # 3 tapered ink-brush whiskers per cheek
         for dz in (-0.019, 0.0, 0.019):
             p0 = Vector((side * 0.058, 0.158, 0.074 + dz * 0.45))
-            p1 = Vector((side * 0.192, 0.132, 0.070 + dz * 1.45))
+            p1 = Vector((side * 0.194, 0.132, 0.070 + dz * 1.45))
             d = (p1 - p0).normalized()
             perp = d.cross(Vector((0, 0, 1))).normalized() * 0.0042
             upv = perp.cross(d).normalized() * 0.0042
@@ -298,10 +325,11 @@ def build_hero_paper_cat():
                 f = bm_feat.faces.new(face_vs)
                 f.material_index = 0
 
-    # Cute origami nose (terracotta-cinnabar mat 2)
+    # Cute origami nose (terracotta-cinnabar mat 2) + vertical philtrum line
+    add_box_to_bm(bm_feat, (0.006, 0.009, 0.016), (0.0, 0.184, 0.068), mat_idx=0)
     ret_n = bmesh.ops.create_cone(bm_feat, cap_ends=True, segments=4, radius1=0.019, radius2=0.004, depth=0.019)
     bmesh.ops.rotate(bm_feat, verts=ret_n["verts"], cent=(0, 0, 0), matrix=Euler((math.radians(-90), 0, math.pi / 4)).to_matrix())
-    bmesh.ops.translate(bm_feat, verts=ret_n["verts"], vec=(0.0, 0.184, 0.080))
+    bmesh.ops.translate(bm_feat, verts=ret_n["verts"], vec=(0.0, 0.185, 0.080))
     for v in ret_n["verts"]:
         for f in v.link_faces:
             f.material_index = 2
@@ -315,7 +343,7 @@ def build_hero_paper_cat():
     )
     feat_obj.parent = head_obj
 
-    # --- C. Cat_Tail (9-segment graceful S-curved folded origami tail) ---
+    # --- C. Cat_Tail (9-segment graceful S-curved folded origami tail with ink-dipped brush tip!) ---
     bm_tail = bmesh.new()
     tail_pts = [
         (Vector((0.0,  0.00, 0.00)), 0.038),
@@ -333,7 +361,7 @@ def build_hero_paper_cat():
         rv = []
         for i in range(6):
             ang = i * (2 * math.pi / 6)
-            crease = 1.12 if i % 2 == 0 else 0.90
+            crease = 1.14 if i % 2 == 0 else 0.89
             rv.append(
                 bm_tail.verts.new(
                     pt + Vector((math.cos(ang) * rad * crease, math.sin(ang) * rad * 0.68, math.sin(ang) * rad * 0.68))
@@ -342,38 +370,50 @@ def build_hero_paper_cat():
         t_rings.append(rv)
     for ri in range(len(t_rings) - 1):
         r0, r1 = t_rings[ri], t_rings[ri + 1]
+        midx = 1 if ri >= len(t_rings) - 3 else 0  # calligraphic ink-dipped tail tip!
         for i in range(6):
             ni = (i + 1) % 6
-            bm_tail.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
-    bm_tail.faces.new(t_rings[0][::-1])
-    bm_tail.faces.new(t_rings[-1])
-    tail_obj = finalize_mesh("Cat_Tail", bm_tail, mats["Mat_XuanPaper"], smooth=False, uv_scale=3.0)
+            f = bm_tail.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
+            f.material_index = midx
+    bm_tail.faces.new(t_rings[0][::-1]).material_index = 0
+    bm_tail.faces.new(t_rings[-1]).material_index = 1
+    tail_obj = finalize_multi_mesh(
+        "Cat_Tail", bm_tail, [mats["Mat_XuanPaper"], mats["Mat_InkWet"]], smooth=False, uv_scale=3.0
+    )
     tail_obj.location = (0.0, -0.22, 0.28)
     tail_obj.parent = root
 
-    # --- D. Cat_Scarf (Origami pleated vermilion neck wrap + knot + 2 dynamic zigzag fluttering streamers!) ---
+    # --- D. Cat_Scarf (Origami pleated vermilion neck wrap + front bow + gold-hemmed fluttering ribbons!) ---
     bm_scarf = bmesh.new()
     c_segs = 14
-    inner_r, outer_r, h_half = 0.090, 0.144, 0.042
+    inner_r, outer_r, h_half = 0.090, 0.146, 0.044
     ring_bi, ring_bo, ring_ti, ring_to = [], [], [], []
     for i in range(c_segs):
         ang = i * (2 * math.pi / c_segs)
         ca, sa = math.cos(ang), math.sin(ang)
         dip = -0.028 if sa > 0 else 0.016
-        pleat = 0.008 * (1 if i % 2 == 0 else -1)
+        pleat = 0.009 * (1 if i % 2 == 0 else -1)
         ring_bi.append(bm_scarf.verts.new((ca * inner_r, sa * inner_r, -h_half + dip)))
         ring_bo.append(bm_scarf.verts.new((ca * (outer_r + pleat), sa * (outer_r + pleat), -h_half + dip - 0.01)))
         ring_ti.append(bm_scarf.verts.new((ca * inner_r, sa * inner_r,  h_half + dip)))
         ring_to.append(bm_scarf.verts.new((ca * (outer_r + pleat), sa * (outer_r + pleat),  h_half + dip + 0.01)))
     for i in range(c_segs):
         ni = (i + 1) % c_segs
-        bm_scarf.faces.new((ring_bo[i], ring_bo[ni], ring_to[ni], ring_to[i]))
-        bm_scarf.faces.new((ring_to[i], ring_to[ni], ring_ti[ni], ring_ti[i]))
-        bm_scarf.faces.new((ring_ti[i], ring_ti[ni], ring_bi[ni], ring_bi[i]))
-        bm_scarf.faces.new((ring_bi[i], ring_bi[ni], ring_bo[ni], ring_bo[i]))
+        for f in [
+            bm_scarf.faces.new((ring_bo[i], ring_bo[ni], ring_to[ni], ring_to[i])),
+            bm_scarf.faces.new((ring_to[i], ring_to[ni], ring_ti[ni], ring_ti[i])),
+            bm_scarf.faces.new((ring_ti[i], ring_ti[ni], ring_bi[ni], ring_bi[i])),
+            bm_scarf.faces.new((ring_bi[i], ring_bi[ni], ring_bo[ni], ring_bo[i])),
+        ]:
+            f.material_index = 0
 
-    # Origami diamond knot at back-right of neck
-    add_box_to_bm(bm_scarf, (0.075, 0.068, 0.065), (0.015, -0.135, 0.02), rot=(0.2, 0.3, 0.4), bevel=0.008)
+    # Front chest origami bow knot + two petite front scarf lapels (matching ortho_cat_hero.png!) + back knot
+    add_box_to_bm(bm_scarf, (0.056, 0.044, 0.052), (0.0, 0.146, -0.032), rot=(0.25, 0.0, 0.0), bevel=0.006, mat_idx=0)
+    add_box_to_bm(bm_scarf, (0.048, 0.016, 0.095), (-0.042, 0.150, -0.088), rot=(0.22, -0.25, 0.42), mat_idx=0)
+    add_box_to_bm(bm_scarf, (0.048, 0.016, 0.095), ( 0.042, 0.150, -0.088), rot=(0.22,  0.25, -0.42), mat_idx=0)
+    add_box_to_bm(bm_scarf, (0.075, 0.068, 0.065), (0.015, -0.135, 0.02), rot=(0.2, 0.3, 0.4), bevel=0.008, mat_idx=0)
+    # Tiny gilded bronze bell-charm hanging at the front knot!
+    add_box_to_bm(bm_scarf, (0.026, 0.026, 0.026), (0.0, 0.168, -0.052), rot=(0.4, 0.4, 0.4), bevel=0.006, mat_idx=1)
 
     def add_origami_streamer(pts, width=0.064, thick=0.013):
         sec = []
@@ -389,13 +429,15 @@ def build_hero_paper_cat():
             sec.append((v0, v1, v2, v3))
         for k in range(len(sec) - 1):
             a, b = sec[k], sec[k + 1]
+            midx = 1 if k == len(sec) - 2 else 0  # gold brocade tail hem
             for j in range(4):
                 nj = (j + 1) % 4
-                bm_scarf.faces.new((a[j], a[nj], b[nj], b[j]))
-        bm_scarf.faces.new(sec[0][::-1])
-        bm_scarf.faces.new(sec[-1])
+                f = bm_scarf.faces.new((a[j], a[nj], b[nj], b[j]))
+                f.material_index = midx
+        bm_scarf.faces.new(sec[0][::-1]).material_index = 0
+        bm_scarf.faces.new(sec[-1]).material_index = 1
 
-    # Iconic origami zigzag fluttering ribbons (matching s5_cover_9x16.png!)
+    # Iconic origami zigzag fluttering ribbons
     add_origami_streamer([
         Vector((-0.02, -0.13, 0.02)),
         Vector((-0.08, -0.23, 0.08)),
@@ -411,7 +453,9 @@ def build_hero_paper_cat():
         Vector((0.17, -0.50, 0.03)),
     ], width=0.056)
 
-    scarf_obj = finalize_mesh("Cat_Scarf", bm_scarf, mats["Mat_Cinnabar"], smooth=False, uv_scale=3.0)
+    scarf_obj = finalize_multi_mesh(
+        "Cat_Scarf", bm_scarf, [mats["Mat_Cinnabar"], mats["Mat_AncientBronze"]], smooth=False, uv_scale=3.0
+    )
     scarf_obj.location = (0.0, 0.15, 0.36)
     scarf_obj.parent = root
 

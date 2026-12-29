@@ -173,87 +173,128 @@ def build_celadon_washer():
 
 
 # 3. SONG "QIANLI JIANGSHAN" BLUE-GREEN & KRAFT LAYERED ORIGAMI MOUNTAIN SCREEN + CLIFF PAVILION
+#    v4 Artisan Upgrade: footed stepped rosewood plinth, 3-tier mineral blue-green crags,
+#    folded Xuan-paper cloud mist ribbons, detailed cliffside pavilion & jointed bamboo!
 def build_paper_mountains():
     mats = reset_scene_with_materials()
 
-    # Carved rosewood mountain-rest base tray (紫檀山形笔格底座)
-    bm_base = make_box_bm((3.20, 1.15, 0.11), (0.0, 0.0, 0.055), bevel=0.025)
+    # Carved rosewood mountain-rest base tray (紫檀束腰山形笔格底座) with 4 corner feet
+    bm_base = bmesh.new()
+    merge_bm(bm_base, make_box_bm((3.32, 1.24, 0.10), (0.0, 0.0, 0.11), bevel=0.025))
+    merge_bm(bm_base, make_box_bm((3.10, 1.04, 0.06), (0.0, 0.0, 0.05), bevel=0.015))
+    for sx in (-1.46, 1.46):
+        for sy in (-0.48, 0.48):
+            merge_bm(bm_base, make_box_bm((0.26, 0.22, 0.08), (sx, sy, 0.04), bevel=0.015))
     finalize_mesh("Env_MountainBase", bm_base, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.8)
 
     # Warm Ochre-Kraft foreground foothills (绝不泛白)
     bm_kraft = bmesh.new()
-    for cx, cy, rx, ry, h in [(-1.12, 0.12, 0.72, 0.48, 0.72), (0.12, 0.18, 0.76, 0.46, 0.64), (1.16, 0.10, 0.68, 0.45, 0.68)]:
+    for cx, cy, rx, ry, h in [
+        (-1.14, 0.14, 0.72, 0.48, 0.76),
+        (-0.18, 0.24, 0.64, 0.42, 0.60),
+        ( 0.42, 0.18, 0.72, 0.45, 0.68),
+        ( 1.20, 0.10, 0.66, 0.44, 0.72),
+    ]:
         tmp = bmesh.new()
         bmesh.ops.create_cone(tmp, cap_ends=True, segments=6, radius1=1.0, radius2=0.05, depth=h)
         for v in tmp.verts:
             v.co.x = v.co.x * rx + cx
             v.co.y = v.co.y * ry + cy
-            v.co.z += h * 0.5 + 0.09
+            v.co.z += h * 0.5 + 0.13
         merge_bm(bm_kraft, tmp)
     finalize_mesh("Env_OrigamiFoothills", bm_kraft, mats["Mat_PaperKraft"], smooth=False, weighted_normal=False, uv_scale=0.9)
 
     # Song Blue-Green Malachite (石青石绿) main towering origami mountain peaks
     bm_cyan = bmesh.new()
-    for cx, cy, rx, ry, h in [(-0.46, -0.04, 0.92, 0.58, 1.48), (0.56, -0.06, 0.86, 0.56, 1.24)]:
+    for cx, cy, rx, ry, h in [
+        (-0.56, -0.06, 0.94, 0.58, 1.56),
+        ( 0.12, -0.14, 0.78, 0.50, 1.38),
+        ( 0.66, -0.04, 0.86, 0.56, 1.24),
+    ]:
         tmp = bmesh.new()
         bmesh.ops.create_cone(tmp, cap_ends=True, segments=6, radius1=1.0, radius2=0.04, depth=h)
         for v in tmp.verts:
             v.co.x = v.co.x * rx + cx
             v.co.y = v.co.y * ry + cy
-            v.co.z += h * 0.5 + 0.09
+            v.co.z += h * 0.5 + 0.13
         merge_bm(bm_cyan, tmp)
     finalize_mesh("Env_OrigamiBlueGreenPeaks", bm_cyan, mats["Mat_CyanJade"], smooth=False, weighted_normal=False, uv_scale=0.9)
 
-    # Miniature Vermilion Cliffside Song Pavilion (悬崖红亭) perched on right shoulder ledge!
+    # Folded Xuan-Paper Cloud Mist Ribbons drifting across the mountain waist!
+    bm_cloud = bmesh.new()
+    for cx, cy, cz, sx, sy, rotz in [
+        (-0.82, 0.34, 0.58, 0.82, 0.18, 0.08),
+        ( 0.08, 0.36, 0.72, 0.96, 0.16, -0.05),
+        ( 0.92, -0.28, 0.66, 0.74, 0.16, 0.12),
+    ]:
+        merge_bm(bm_cloud, make_box_bm((sx, sy, 0.055), (cx, cy, cz), rot=(0, 0, rotz), bevel=0.015))
+    finalize_mesh("Env_PaperClouds", bm_cloud, mats["Mat_XuanPaper"], smooth=False, weighted_normal=False, uv_scale=1.2)
+
+    # Detailed Miniature Vermilion Cliffside Song Pavilion (悬崖红亭) with terrace & tiered eaves!
     bm_pav = bmesh.new()
-    for px, py in [(0.78, 0.14), (1.02, 0.14), (0.78, 0.34), (1.02, 0.34)]:
-        merge_bm(bm_pav, make_box_bm((0.03, 0.03, 0.22), (px, py, 0.72), bevel=0.0))
-    tmp_roof = bmesh.new()
-    bmesh.ops.create_cone(tmp_roof, cap_ends=True, segments=4, radius1=0.26, radius2=0.03, depth=0.14)
-    bmesh.ops.rotate(tmp_roof, verts=tmp_roof.verts, cent=(0, 0, 0), matrix=Euler((0, 0, math.pi / 4)).to_matrix())
-    bmesh.ops.translate(tmp_roof, verts=tmp_roof.verts, vec=(0.90, 0.24, 0.88))
-    merge_bm(bm_pav, tmp_roof)
+    merge_bm(bm_pav, make_box_bm((0.38, 0.34, 0.05), (0.90, 0.24, 0.65), bevel=0.008))
+    for px, py in [(0.76, 0.12), (1.04, 0.12), (0.76, 0.36), (1.04, 0.36)]:
+        merge_bm(bm_pav, make_box_bm((0.032, 0.032, 0.24), (px, py, 0.78), bevel=0.0))
+    for rz, r1, r2, rh in [(0.92, 0.30, 0.12, 0.10), (1.02, 0.18, 0.025, 0.11)]:
+        tmp_roof = bmesh.new()
+        bmesh.ops.create_cone(tmp_roof, cap_ends=True, segments=4, radius1=r1, radius2=r2, depth=rh)
+        bmesh.ops.rotate(tmp_roof, verts=tmp_roof.verts, cent=(0, 0, 0), matrix=Euler((0, 0, math.pi / 4)).to_matrix())
+        bmesh.ops.translate(tmp_roof, verts=tmp_roof.verts, vec=(0.90, 0.24, rz))
+        merge_bm(bm_pav, tmp_roof)
     finalize_mesh("Env_CliffPavilion", bm_pav, mats["Mat_Cinnabar"], smooth=False, weighted_normal=False, uv_scale=1.2)
 
     # Crisp emerald bamboo stalks & paper leaves beside the folded hills
     bm_bam = bmesh.new()
-    for bx, by, bh, tilt in [(-1.42, 0.12, 1.18, -0.12), (-1.28, -0.10, 0.90, 0.08), (1.36, -0.06, 1.06, 0.14)]:
-        add_lathe_to_bm(bm_bam, [(0.042, 0.08), (0.036, bh * 0.5), (0.024, bh)], segs=6, center=(bx, by, 0.0), rot=(0, tilt, 0))
-        merge_bm(bm_bam, make_box_bm((0.30, 0.07, 0.015), (bx + 0.14, by, bh * 0.78), rot=(0.2, -0.35, 0.3), bevel=0.0))
-        merge_bm(bm_bam, make_box_bm((0.26, 0.06, 0.015), (bx - 0.12, by, bh * 0.92), rot=(-0.2, 0.40, -0.3), bevel=0.0))
+    for bx, by, bh, tilt in [(-1.46, 0.12, 1.24, -0.12), (-1.28, -0.10, 0.96, 0.08), (1.42, -0.06, 1.12, 0.14)]:
+        add_lathe_to_bm(bm_bam, [(0.044, 0.12), (0.038, bh * 0.5), (0.024, bh)], segs=6, center=(bx, by, 0.0), rot=(0, tilt, 0))
+        merge_bm(bm_bam, make_box_bm((0.32, 0.07, 0.015), (bx + 0.15, by, bh * 0.76), rot=(0.2, -0.35, 0.3), bevel=0.0))
+        merge_bm(bm_bam, make_box_bm((0.28, 0.06, 0.015), (bx - 0.13, by, bh * 0.92), rot=(-0.2, 0.40, -0.3), bevel=0.0))
     finalize_mesh("Env_OrigamiBamboo", bm_bam, mats["Mat_Bamboo"], smooth=False, weighted_normal=False, uv_scale=1.2)
     save_blend("env_paper_mountains.blend")
 
 
-# 4. MINIATURE ZISHA PINE & SCHOLAR ROCK BONSAI (matching scene_02_censer.png!)
+# 4. MINIATURE ZISHA PINE & SCHOLAR ROCK BONSAI (v4 Artisan Upgrade: rosewood stand, Taihu crag & 6 cloud pads!)
 def build_mini_bonsai():
     mats = reset_scene_with_materials()
-    # Rectangular Zisha clay pot with molded rim & 4 corner feet
+
+    # Carved Rosewood Low Slotted Display Plinth underneath the Zisha pot
+    bm_stand = bmesh.new()
+    merge_bm(bm_stand, make_box_bm((2.82, 2.04, 0.08), (0.0, 0.0, 0.10), bevel=0.02))
+    for sx in (-1.22, 1.22):
+        for sy in (-0.84, 0.84):
+            merge_bm(bm_stand, make_box_bm((0.26, 0.26, 0.08), (sx, sy, 0.04), bevel=0.015))
+    finalize_mesh("Bonsai_WoodStand", bm_stand, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.8)
+
+    # Rectangular Zisha clay pot with molded lip, recessed side frame trim & 4 corner feet
     bm_pot = bmesh.new()
-    merge_bm(bm_pot, make_box_bm((2.50, 1.75, 0.44), (0.0, 0.0, 0.28), bevel=0.04))
-    merge_bm(bm_pot, make_box_bm((2.68, 1.92, 0.10), (0.0, 0.0, 0.50), bevel=0.025))
+    merge_bm(bm_pot, make_box_bm((2.50, 1.75, 0.44), (0.0, 0.0, 0.38), bevel=0.04))
+    merge_bm(bm_pot, make_box_bm((2.70, 1.94, 0.10), (0.0, 0.0, 0.60), bevel=0.025))
+    merge_bm(bm_pot, make_box_bm((2.20, 1.80, 0.22), (0.0, 0.0, 0.38), bevel=0.015))
     for sx in (-1.05, 1.05):
         for sy in (-0.70, 0.70):
-            merge_bm(bm_pot, make_box_bm((0.32, 0.32, 0.10), (sx, sy, 0.05), bevel=0.015))
+            merge_bm(bm_pot, make_box_bm((0.32, 0.32, 0.08), (sx, sy, 0.15), bevel=0.015))
     finalize_mesh("Bonsai_ZishaPot", bm_pot, mats["Mat_ZishaClay"], smooth=True, weighted_normal=True, uv_scale=0.7)
 
-    # Low-poly Lingbi scholar's rock inside tray
+    # Multi-crag Taihu scholar's rock arrangement inside tray
     bm_rock = bmesh.new()
-    bmesh.ops.create_icosphere(bm_rock, subdivisions=1, radius=0.48)
-    for v in bm_rock.verts:
-        v.co.x = v.co.x * 0.85 + 0.58
-        v.co.y *= 0.72
-        v.co.z = max(0.45, v.co.z * 1.35 + 0.72)
+    for rloc, rsc in [((0.58, 0.0, 0.88), (0.42, 0.34, 0.66)), ((0.88, -0.22, 0.74), (0.28, 0.24, 0.38))]:
+        tmp = bmesh.new()
+        bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=1.0)
+        for v in tmp.verts:
+            v.co.x = v.co.x * rsc[0] + rloc[0]
+            v.co.y = v.co.y * rsc[1] + rloc[1]
+            v.co.z = max(0.55, v.co.z * rsc[2] + rloc[2])
+        merge_bm(bm_rock, tmp)
     finalize_mesh("Bonsai_ScholarRock", bm_rock, mats["Mat_InkStone"], smooth=False, weighted_normal=False, uv_scale=1.0)
 
-    # Gnarled twisted scholar's pine trunk & branches
+    # Gnarled twisted scholar's pine trunk, root buttresses & 3 forked boughs
     bm_trunk = bmesh.new()
     pts = [
-        (Vector((-0.38, 0.0, 0.48)), 0.18),
-        (Vector((-0.52, 0.06, 0.92)), 0.14),
-        (Vector((-0.24, -0.04, 1.36)), 0.11),
-        (Vector(( 0.16, 0.05, 1.72)), 0.08),
-        (Vector(( 0.52, 0.02, 1.84)), 0.05),
+        (Vector((-0.38, 0.0, 0.58)), 0.21),
+        (Vector((-0.54, 0.06, 1.02)), 0.15),
+        (Vector((-0.24, -0.04, 1.46)), 0.115),
+        (Vector(( 0.18, 0.05, 1.82)), 0.085),
+        (Vector(( 0.56, 0.02, 1.96)), 0.052),
     ]
     rings = []
     for p, r in pts:
@@ -264,17 +305,22 @@ def build_mini_bonsai():
             bm_trunk.faces.new((rings[ri][i], rings[ri][ni], rings[ri + 1][ni], rings[ri + 1][i]))
     bm_trunk.faces.new(rings[0][::-1])
     bm_trunk.faces.new(rings[-1])
-    # Side branch
-    merge_bm(bm_trunk, make_box_bm((0.68, 0.10, 0.10), (-0.64, 0.04, 1.32), rot=(0, -0.22, 0.1), bevel=0.02))
+    # Flared root buttresses & forked side branches
+    for rx, ry, rz in [(-0.56, 0.12, 0.64), (-0.22, -0.14, 0.64)]:
+        merge_bm(bm_trunk, make_box_bm((0.36, 0.12, 0.14), (rx, ry, rz), rot=(0.2, 0.4, 0.3), bevel=0.02))
+    merge_bm(bm_trunk, make_box_bm((0.72, 0.10, 0.10), (-0.68, 0.04, 1.42), rot=(0, -0.22, 0.1), bevel=0.02))
+    merge_bm(bm_trunk, make_box_bm((0.52, 0.085, 0.085), (0.04, -0.26, 1.66), rot=(0.25, 0.12, -0.6), bevel=0.015))
     finalize_mesh("Bonsai_PineTrunk", bm_trunk, mats["Mat_HualiWood"], smooth=False, weighted_normal=False, uv_scale=0.9)
 
-    # Faceted low-poly pine cloud foliage pads
+    # 6 Layered terraced pine cloud foliage pads + moss cushions
     bm_fol = bmesh.new()
     for center, sc in [
-        ((-0.88, 0.05, 1.44), (0.58, 0.48, 0.24)),
-        ((-0.18, -0.04, 1.76), (0.64, 0.54, 0.26)),
-        (( 0.56, 0.04, 1.96), (0.72, 0.58, 0.28)),
-        (( 0.10, 0.22, 0.56), (0.85, 0.55, 0.12)),  # green moss carpet in pot
+        ((-0.94, 0.05, 1.54), (0.60, 0.50, 0.23)),
+        ((-0.52, 0.14, 1.72), (0.48, 0.40, 0.20)),
+        ((-0.14, -0.06, 1.90), (0.64, 0.54, 0.25)),
+        (( 0.22, -0.44, 1.78), (0.44, 0.38, 0.18)),
+        (( 0.62, 0.04, 2.08), (0.74, 0.58, 0.27)),
+        (( 0.08, 0.20, 0.66), (0.88, 0.56, 0.12)),
     ]:
         tmp = bmesh.new()
         bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=1.0)
@@ -356,28 +402,40 @@ def build_tea_set():
     save_blend("env_tea_set.blend")
 
 
-# 8. SONG RU-WARE CELADON LONG-NECKED BOTTLE VASE WITH RED PLUM BLOSSOM BRANCH (汝窑胆瓶插红梅)
+# 8. SONG RU-WARE CELADON TUBULAR-EAR VASE WITH RED PLUM BLOSSOMS (汝窑贯耳瓶插红梅)
+#    v4 Artisan Upgrade: 5-legged openwork carved rosewood high stand, twin Song arrow-vase ears & fuller plum bough!
 def build_porcelain_vase():
     mats = reset_scene_with_materials()
     bm_stand = bmesh.new()
-    add_lathe_to_bm(bm_stand, [(0.54, 0.0), (0.58, 0.08), (0.48, 0.14), (0.0, 0.14)], segs=16)
+    # Openwork 5-legged Song rosewood circular display stand (花梨镂空五足几)
+    add_lathe_to_bm(bm_stand, [(0.52, 0.22), (0.58, 0.28), (0.50, 0.34), (0.0, 0.34)], segs=16)
+    add_lathe_to_bm(bm_stand, [(0.44, 0.05), (0.48, 0.09), (0.44, 0.11), (0.40, 0.07)], segs=16)
+    for i in range(5):
+        ang = i * (2 * math.pi / 5)
+        ca, sa = math.cos(ang), math.sin(ang)
+        merge_bm(bm_stand, make_box_bm((0.09, 0.09, 0.28), (ca * 0.48, sa * 0.48, 0.14), rot=(0.12 * sa, -0.12 * ca, ang), bevel=0.015))
     finalize_mesh("Vase_RosewoodStand", bm_stand, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.9)
 
     bm_vase = bmesh.new()
     vase_prof = [
-        (0.42, 0.14), (0.68, 0.56), (0.64, 0.98), (0.32, 1.38),
-        (0.20, 1.76), (0.25, 2.08), (0.21, 2.12), (0.15, 1.72), (0.0, 1.20),
+        (0.42, 0.34), (0.68, 0.76), (0.64, 1.18), (0.32, 1.58),
+        (0.21, 1.96), (0.26, 2.28), (0.22, 2.32), (0.16, 1.92), (0.0, 1.40),
     ]
-    add_lathe_to_bm(bm_vase, vase_prof, segs=20)
+    add_lathe_to_bm(bm_vase, vase_prof, segs=18)
+    # Classic Song Dynasty twin tubular arrow-vase ears (贯耳) flanking the slender neck!
+    for sx in (-1.0, 1.0):
+        add_lathe_to_bm(bm_vase, [(0.068, 1.84), (0.072, 2.16), (0.056, 2.16)], segs=10, center=(sx * 0.28, 0.0, 0.0))
+        merge_bm(bm_vase, make_box_bm((0.12, 0.06, 0.07), (sx * 0.21, 0.0, 2.00), bevel=0.01))
     finalize_mesh("Vase_CeladonBody", bm_vase, mats["Mat_Celadon"], smooth=True, weighted_normal=False, uv_scale=0.8)
 
     # Angular gnarled dark plum branches rising gracefully out of vase mouth
     bm_twig = bmesh.new()
     twig_segs = [
-        ((0.0, 0.0, 2.02), (-0.18, 0.08, 2.58), 0.045),
-        ((-0.18, 0.08, 2.58), (-0.58, 0.18, 3.06), 0.032),
-        ((-0.18, 0.08, 2.58), (0.34, -0.10, 3.12), 0.030),
-        ((0.34, -0.10, 3.12), (0.72, 0.05, 3.38), 0.020),
+        ((0.0, 0.0, 2.22), (-0.18, 0.08, 2.78), 0.045),
+        ((-0.18, 0.08, 2.78), (-0.60, 0.18, 3.28), 0.032),
+        ((-0.18, 0.08, 2.78), (0.36, -0.10, 3.34), 0.030),
+        ((0.36, -0.10, 3.34), (0.76, 0.05, 3.60), 0.020),
+        ((-0.18, 0.08, 2.78), (-0.08, -0.22, 3.22), 0.024),
     ]
     for p0, p1, thick in twig_segs:
         v0, v1 = Vector(p0), Vector(p1)
@@ -391,8 +449,9 @@ def build_porcelain_vase():
     bm_plum = bmesh.new()
     bm_gold = bmesh.new()
     blossom_locs = [
-        (-0.36, 0.14, 2.82), (-0.60, 0.20, 3.08), (-0.44, 0.22, 2.96),
-        (0.16, -0.04, 2.92), (0.38, -0.11, 3.15), (0.60, 0.00, 3.30), (0.74, 0.06, 3.40),
+        (-0.36, 0.14, 3.02), (-0.62, 0.20, 3.30), (-0.44, 0.22, 3.16),
+        (-0.08, -0.24, 3.24), (-0.16, -0.14, 3.06),
+        (0.16, -0.04, 3.12), (0.38, -0.11, 3.36), (0.62, 0.00, 3.52), (0.78, 0.06, 3.62),
     ]
     for bx, by, bz in blossom_locs:
         tmp = bmesh.new()

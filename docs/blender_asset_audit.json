@@ -1,11 +1,40 @@
 {
   "blender_version": "5.2.2 LTS",
   "draco_level": 6,
-  "model_count": 31,
-  "total_glb_kb": 1703.46,
-  "total_glb_mb": 1.664,
+  "model_count": 39,
+  "total_glb_kb": 2585.29,
+  "total_glb_mb": 2.525,
   "all_within_budget": true,
   "models": [
+    {
+      "name": "env_arch_bridge",
+      "glb": "public/models/env_arch_bridge.glb",
+      "meshes": [
+        "Bridge_HualiDeck",
+        "Bridge_RosewoodRails",
+        "Bridge_BronzeFinials"
+      ],
+      "tris": 1420,
+      "budget_tris": 1800,
+      "within_budget": true,
+      "verts": 788,
+      "size_kb": 65.78,
+      "bbox_m": [
+        4.19,
+        9.0,
+        1.94
+      ],
+      "bbox_min_m": [
+        -2.095,
+        -4.5,
+        0.0
+      ],
+      "bbox_max_m": [
+        2.095,
+        4.5,
+        1.94
+      ]
+    },
     {
       "name": "env_celadon_washer",
       "glb": "public/models/env_celadon_washer.glb",
@@ -37,6 +66,38 @@
       ]
     },
     {
+      "name": "env_curio_shelf",
+      "glb": "public/models/env_curio_shelf.glb",
+      "meshes": [
+        "CurioShelf_Rosewood",
+        "CurioShelf_CeladonVases",
+        "CurioShelf_JadeCurios",
+        "CurioShelf_BronzeAccents",
+        "CurioShelf_Scrolls",
+        "CurioShelf_IndigoBooks"
+      ],
+      "tris": 1104,
+      "budget_tris": 2000,
+      "within_budget": true,
+      "verts": 636,
+      "size_kb": 186.85,
+      "bbox_m": [
+        9.6,
+        2.2,
+        11.0
+      ],
+      "bbox_min_m": [
+        -4.8,
+        -1.1,
+        0.0
+      ],
+      "bbox_max_m": [
+        4.8,
+        1.1,
+        11.0
+      ]
+    },
+    {
       "name": "env_desk_lantern",
       "glb": "public/models/env_desk_lantern.glb",
       "meshes": [
@@ -62,6 +123,36 @@
         0.467,
         0.467,
         1.18
+      ]
+    },
+    {
+      "name": "env_grand_screen",
+      "glb": "public/models/env_grand_screen.glb",
+      "meshes": [
+        "Screen_RosewoodFrame",
+        "Screen_SilkBrocade",
+        "Screen_LandscapePanels",
+        "Screen_BronzeHinges"
+      ],
+      "tris": 1068,
+      "budget_tris": 1800,
+      "within_budget": true,
+      "verts": 712,
+      "size_kb": 136.22,
+      "bbox_m": [
+        16.092,
+        1.297,
+        12.0
+      ],
+      "bbox_min_m": [
+        -8.046,
+        -0.648,
+        0.0
+      ],
+      "bbox_max_m": [
+        8.046,
+        0.648,
+        12.0
       ]
     },
     {
@@ -97,30 +188,61 @@
       "name": "env_mini_bonsai",
       "glb": "public/models/env_mini_bonsai.glb",
       "meshes": [
+        "Bonsai_WoodStand",
         "Bonsai_ZishaPot",
         "Bonsai_ScholarRock",
         "Bonsai_PineTrunk",
         "Bonsai_Foliage"
       ],
-      "tris": 464,
+      "tris": 920,
       "budget_tris": 1500,
       "within_budget": true,
-      "verts": 258,
-      "size_kb": 63.34,
+      "verts": 510,
+      "size_kb": 69.2,
       "bbox_m": [
-        2.739,
-        1.92,
-        2.24
+        2.887,
+        2.04,
+        2.35
       ],
       "bbox_min_m": [
-        -1.399,
-        -0.96,
+        -1.477,
+        -1.02,
         0.0
       ],
       "bbox_max_m": [
-        1.34,
-        0.96,
-        2.24
+        1.41,
+        1.02,
+        2.35
+      ]
+    },
+    {
+      "name": "env_pagoda_censer",
+      "glb": "public/models/env_pagoda_censer.glb",
+      "meshes": [
+        "Pagoda_SumeruStoneBase",
+        "Pagoda_BronzeEaves",
+        "Pagoda_CeladonCore",
+        "Pagoda_IncenseEmber"
+      ],
+      "tris": 1076,
+      "budget_tris": 2000,
+      "within_budget": true,
+      "verts": 632,
+      "size_kb": 65.02,
+      "bbox_m": [
+        4.606,
+        4.606,
+        9.5
+      ],
+      "bbox_min_m": [
+        -2.303,
+        -2.303,
+        0.0
+      ],
+      "bbox_max_m": [
+        2.303,
+        2.303,
+        9.5
       ]
     },
     {
@@ -130,28 +252,29 @@
         "Env_MountainBase",
         "Env_OrigamiFoothills",
         "Env_OrigamiBlueGreenPeaks",
+        "Env_PaperClouds",
         "Env_CliffPavilion",
         "Env_OrigamiBamboo"
       ],
-      "tris": 372,
+      "tris": 820,
       "budget_tris": 1200,
       "within_budget": true,
-      "verts": 226,
-      "size_kb": 63.54,
+      "verts": 474,
+      "size_kb": 90.11,
       "bbox_m": [
-        3.492,
-        1.26,
-        1.57
+        3.535,
+        1.3,
+        1.69
       ],
       "bbox_min_m": [
-        -1.744,
-        -0.62,
+        -1.764,
+        -0.64,
         0.0
       ],
       "bbox_max_m": [
-        1.749,
-        0.64,
-        1.57
+        1.772,
+        0.66,
+        1.69
       ]
     },
     {
@@ -192,25 +315,25 @@
         "Vase_PlumBlossoms",
         "Vase_PlumStamens"
       ],
-      "tris": 752,
+      "tris": 1336,
       "budget_tris": 1500,
       "within_budget": true,
-      "verts": 416,
-      "size_kb": 115.84,
+      "verts": 738,
+      "size_kb": 120.96,
       "bbox_m": [
-        1.537,
-        1.36,
-        3.51
+        1.597,
+        1.339,
+        3.734
       ],
       "bbox_min_m": [
-        -0.698,
-        -0.68,
-        0.0
+        -0.718,
+        -0.67,
+        -0.004
       ],
       "bbox_max_m": [
-        0.838,
-        0.68,
-        3.51
+        0.878,
+        0.67,
+        3.73
       ]
     },
     {
@@ -336,7 +459,7 @@
       "budget_tris": 1500,
       "within_budget": true,
       "verts": 554,
-      "size_kb": 37.94,
+      "size_kb": 37.92,
       "bbox_m": [
         0.984,
         1.039,
@@ -394,25 +517,25 @@
         "Cat_Tail",
         "Cat_Scarf"
       ],
-      "tris": 1010,
+      "tris": 1422,
       "budget_tris": 3000,
       "within_budget": true,
-      "verts": 556,
-      "size_kb": 51.89,
+      "verts": 820,
+      "size_kb": 86.34,
       "bbox_m": [
         0.498,
-        0.801,
-        0.732
+        0.803,
+        0.739
       ],
       "bbox_min_m": [
         -0.249,
         -0.436,
-        0.0
+        -0.001
       ],
       "bbox_max_m": [
         0.249,
-        0.364,
-        0.732
+        0.366,
+        0.738
       ]
     },
     {
@@ -424,25 +547,25 @@
         "BrushRack_BronzeAccents",
         "BrushRack_HangingTips"
       ],
-      "tris": 1384,
+      "tris": 2012,
       "budget_tris": 2500,
       "within_budget": true,
-      "verts": 752,
-      "size_kb": 94.86,
+      "verts": 1096,
+      "size_kb": 98.98,
       "bbox_m": [
-        5.21,
-        1.12,
-        1.845
+        5.268,
+        1.18,
+        1.922
       ],
       "bbox_min_m": [
-        -2.605,
-        -0.56,
+        -2.634,
+        -0.59,
         0.0
       ],
       "bbox_max_m": [
-        2.605,
-        0.56,
-        1.845
+        2.634,
+        0.59,
+        1.922
       ]
     },
     {
@@ -453,25 +576,25 @@
         "Censer_PatinaBand",
         "Censer_EmberCore"
       ],
-      "tris": 2060,
+      "tris": 2076,
       "budget_tris": 2500,
       "within_budget": true,
-      "verts": 1102,
-      "size_kb": 26.74,
+      "verts": 1114,
+      "size_kb": 27.1,
       "bbox_m": [
-        2.1,
-        1.9,
-        2.46
+        2.14,
+        1.872,
+        2.6
       ],
       "bbox_min_m": [
-        -1.05,
-        -0.95,
+        -1.07,
+        -0.936,
         0.0
       ],
       "bbox_max_m": [
-        1.05,
-        0.95,
-        2.46
+        1.07,
+        0.936,
+        2.6
       ]
     },
     {
@@ -479,28 +602,29 @@
       "glb": "public/models/landmark_inkstone.glb",
       "meshes": [
         "Inkstone_RosewoodBase",
+        "Inkstone_BronzeMounts",
         "Inkstone_Body",
         "Inkstone_Pool"
       ],
-      "tris": 1504,
+      "tris": 1980,
       "budget_tris": 2500,
       "within_budget": true,
-      "verts": 774,
-      "size_kb": 89.39,
+      "verts": 1034,
+      "size_kb": 93.4,
       "bbox_m": [
-        4.48,
-        3.48,
-        0.598
+        4.54,
+        3.54,
+        0.661
       ],
       "bbox_min_m": [
-        -2.24,
-        -1.74,
+        -2.27,
+        -1.77,
         0.0
       ],
       "bbox_max_m": [
-        2.24,
-        1.74,
-        0.598
+        2.27,
+        1.77,
+        0.661
       ]
     },
     {
@@ -513,25 +637,25 @@
         "JadeSeal_CyanInlay",
         "JadeSeal_Jade"
       ],
-      "tris": 1564,
+      "tris": 2004,
       "budget_tris": 2500,
       "within_budget": true,
-      "verts": 848,
-      "size_kb": 71.96,
+      "verts": 1088,
+      "size_kb": 75.2,
       "bbox_m": [
-        3.44,
-        3.44,
-        2.282
+        3.48,
+        3.48,
+        2.293
       ],
       "bbox_min_m": [
-        -1.72,
-        -1.72,
-        -0.005
+        -1.74,
+        -1.74,
+        0.0
       ],
       "bbox_max_m": [
-        1.72,
-        1.72,
-        2.277
+        1.74,
+        1.74,
+        2.293
       ]
     },
     {
@@ -588,6 +712,127 @@
         0.7,
         0.234,
         0.24
+      ]
+    },
+    {
+      "name": "mech_seal_piston",
+      "glb": "public/models/mech_seal_piston.glb",
+      "meshes": [
+        "Piston_VermilionStamp",
+        "Piston_WhiteJadeColumn",
+        "Piston_CyanRelief",
+        "Piston_BronzeHardware"
+      ],
+      "tris": 1032,
+      "budget_tris": 1600,
+      "within_budget": true,
+      "verts": 568,
+      "size_kb": 88.52,
+      "bbox_m": [
+        2.78,
+        2.78,
+        3.2
+      ],
+      "bbox_min_m": [
+        -1.39,
+        -1.39,
+        -1.6
+      ],
+      "bbox_max_m": [
+        1.39,
+        1.39,
+        1.6
+      ]
+    },
+    {
+      "name": "mech_seesaw_scale",
+      "glb": "public/models/mech_seesaw_scale.glb",
+      "meshes": [
+        "Seesaw_RosewoodBeam",
+        "Seesaw_XuanTread",
+        "Seesaw_BrassHardware",
+        "Seesaw_JadeCenter"
+      ],
+      "tris": 724,
+      "budget_tris": 1400,
+      "within_budget": true,
+      "verts": 402,
+      "size_kb": 84.5,
+      "bbox_m": [
+        3.0,
+        8.0,
+        0.42
+      ],
+      "bbox_min_m": [
+        -1.5,
+        -4.0,
+        -0.22
+      ],
+      "bbox_max_m": [
+        1.5,
+        4.0,
+        0.2
+      ]
+    },
+    {
+      "name": "mech_shuttle_raft",
+      "glb": "public/models/mech_shuttle_raft.glb",
+      "meshes": [
+        "Raft_HualiHull",
+        "Raft_CeladonInlay",
+        "Raft_XuanDeck",
+        "Raft_BronzeLanterns",
+        "Raft_LanternGlow"
+      ],
+      "tris": 1280,
+      "budget_tris": 1600,
+      "within_budget": true,
+      "verts": 704,
+      "size_kb": 137.62,
+      "bbox_m": [
+        3.403,
+        3.603,
+        0.88
+      ],
+      "bbox_min_m": [
+        -1.701,
+        -1.801,
+        -0.36
+      ],
+      "bbox_max_m": [
+        1.701,
+        1.801,
+        0.52
+      ]
+    },
+    {
+      "name": "mech_windmill_sweeper",
+      "glb": "public/models/mech_windmill_sweeper.glb",
+      "meshes": [
+        "Sweeper_BronzeHub",
+        "Sweeper_BambooArms",
+        "Sweeper_XuanSails",
+        "Sweeper_CinnabarTips"
+      ],
+      "tris": 1052,
+      "budget_tris": 1600,
+      "within_budget": true,
+      "verts": 680,
+      "size_kb": 33.62,
+      "bbox_m": [
+        5.6,
+        5.6,
+        0.78
+      ],
+      "bbox_min_m": [
+        -2.8,
+        -2.8,
+        -0.34
+      ],
+      "bbox_max_m": [
+        2.8,
+        2.8,
+        0.44
       ]
     },
     {

@@ -48,6 +48,14 @@ BUDGETS = {
     "env_tea_set": 1500,
     "env_porcelain_vase": 1500,
     "env_scholar_scroll_prop": 1200,
+    "mech_seesaw_scale": 1400,
+    "mech_windmill_sweeper": 1600,
+    "mech_shuttle_raft": 1600,
+    "mech_seal_piston": 1600,
+    "env_grand_screen": 1800,
+    "env_arch_bridge": 1800,
+    "env_curio_shelf": 2000,
+    "env_pagoda_censer": 2000,
 }
 
 

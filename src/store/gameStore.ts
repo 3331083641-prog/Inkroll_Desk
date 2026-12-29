@@ -112,6 +112,9 @@ interface GameState {
   currentLevelTitle: string;
   currentLevelSubtitle: string;
   customLevel: LevelConfig | null;
+  customPropNames: string[];
+  activeAtmosphereLabel: string;
+  menuOpen: boolean;
 
   elapsedTime: number;
   falls: number;
@@ -151,6 +154,9 @@ interface GameState {
   setLoading: (progress: number, text: string) => void;
   setLevelMeta: (index: number, title: string, subtitle: string) => void;
   setCustomLevel: (level: LevelConfig | null) => void;
+  setCustomPropNames: (names: string[]) => void;
+  setActiveAtmosphereLabel: (label: string) => void;
+  setMenuOpen: (open: boolean) => void;
   updateTelemetry: (patch: Partial<Pick<
     GameState,
     | 'elapsedTime'
@@ -209,6 +215,9 @@ export const useGameStore = create<GameState>((set) => ({
   currentLevelTitle: '第一回 · 初出砚池',
   currentLevelSubtitle: '端砚启程 · 甩钱瘦身钻笔架',
   customLevel: null,
+  customPropNames: [],
+  activeAtmosphereLabel: '宋韵暖午 · 宣窗斜阳',
+  menuOpen: false,
 
   elapsedTime: 0,
   falls: 0,
@@ -256,6 +265,9 @@ export const useGameStore = create<GameState>((set) => ({
   setLevelMeta: (currentLevelIndex, currentLevelTitle, currentLevelSubtitle) =>
     set({ currentLevelIndex, currentLevelTitle, currentLevelSubtitle }),
   setCustomLevel: (customLevel) => set({ customLevel }),
+  setCustomPropNames: (customPropNames) => set({ customPropNames }),
+  setActiveAtmosphereLabel: (activeAtmosphereLabel) => set({ activeAtmosphereLabel }),
+  setMenuOpen: (menuOpen) => set({ menuOpen }),
   updateTelemetry: (patch) => set(patch),
   setActiveMountId: (activeMountId) => set({ activeMountId }),
   setLiveTuning: (patch) =>

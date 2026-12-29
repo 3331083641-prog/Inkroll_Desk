@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { PROP_CATALOG, PROP_TYPE_LIST } from '../entities/PropCatalog';
-import { MOUNT_LIST } from '../core/physicsConfig';
+import { MOUNT_CATALOG, MOUNT_LIST } from '../core/physicsConfig';
 import type { GameEngine } from '../core/GameEngine';
 import { PhysicsDebugPanel } from './PhysicsDebugPanel';
 
@@ -10,11 +10,10 @@ interface ScrollHUDProps {
   onOpenWorkshop: () => void;
 }
 
-function formatTime(sec: number): string {
+function formatClock(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
-  const cs = Math.floor((sec * 100) % 100);
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop }) => {
@@ -32,22 +31,123 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
     inWindZone,
     inMagneticField,
     hintBanner,
+    attachedProps,
     propCounts,
     activeEffects,
     activeMountId,
     danmaku,
     skillPopup,
+    physicsDebug,
     muted,
     bgmEnabled,
     toggleMute,
     toggleBgm,
+    togglePhysicsDebug,
     setPhase,
   } = useGameStore();
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [mountExpanded, setMountExpanded] = useState(false);
+
+  // Auto-fade single marginalia note after 4.2s
+  const latestDanmaku = danmaku.length > 0 ? danmaku[danmaku.length - 1] : null;
+  const [danmakuStage, setDanmakuStage] = useState<'hidden' | 'show' | 'fading'>('hidden');
+
+  useEffect(() => {
+    if (!latestDanmaku) {
+      setDanmakuStage('hidden');
+      return;
+    }
+    setDanmakuStage('show');
+    const fadeTimer = window.setTimeout(() => setDanmakuStage('fading'), 3650);
+    const hideTimer = window.setTimeout(() => setDanmakuStage('hidden'), 4200);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [latestDanmaku?.id]);
+
+  // Auto-fade opening/checkpoint hintBanner after 4.0s (active hazards stay visible while inside)
+  const [hintVisible, setHintVisible] = useState(false);
+  const [hintFading, setHintFading] = useState(false);
+
+  useEffect(() => {
+    if (!hintBanner) {
+      setHintVisible(false);
+      setHintFading(false);
+      return;
+    }
+    setHintVisible(true);
+    setHintFading(false);
+    const fadeTimer = window.setTimeout(() => setHintFading(true), 3500);
+    const hideTimer = window.setTimeout(() => {
+      setHintVisible(false);
+      setHintFading(false);
+    }, 4000);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [hintBanner, currentLevelTitle]);
+
+  // Briefly reveal mount switcher strip when pressing 1-4, then auto-collapse
+  const prevMountRef = useRef(activeMountId);
+  const mountAutoHideRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (prevMountRef.current !== activeMountId) {
+      prevMountRef.current = activeMountId;
+      setMountExpanded(true);
+      if (mountAutoHideRef.current) window.clearTimeout(mountAutoHideRef.current);
+      mountAutoHideRef.current = window.setTimeout(() => setMountExpanded(false), 2600);
+    }
+    return () => {
+      if (mountAutoHideRef.current) window.clearTimeout(mountAutoHideRef.current);
+    };
+  }, [activeMountId]);
+
+  // Build dynamic minimal trinket list (strictly ONLY attached items > 0)
+  const attachedSummary = useMemo(() => {
+    if (attachedProps.length === 0) return [];
+    const grouped = new Map<string, { label: string; colorHex: string; count: number; hint: string }>();
+    for (const item of attachedProps) {
+      const def = PROP_CATALOG[item.type];
+      const key = `${item.type}:${item.label}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        grouped.set(key, {
+          label: item.label || def.shortName,
+          colorHex: def.colorHex,
+          count: 1,
+          hint: def.traitBadge,
+        });
+      }
+    }
+    return Array.from(grouped.values());
+  }, [attachedProps]);
 
   const eccPct = Math.round(eccentricity * 100);
   const inkPct = Math.round(inkRadiusRatio * 100);
   const needleDeg = -120 + eccentricity * 240;
-  const speedlineOpacity = speed > 7.6 ? Math.min(0.78, (speed - 7.6) / 4.8) : 0;
+  const speedlineOpacity = speed > 7.8 ? Math.min(0.72, (speed - 7.8) / 4.8) : 0;
+  const activeMount = MOUNT_CATALOG[activeMountId];
+
+  const activeHazardText = nearLowGate
+    ? '前方紫檀矮门净高 1.35m · 短按 Space 轻甩瘦身钻过'
+    : inMagneticField
+      ? '玄磁吸附生效 · 稳抓青铜尺窄轨，留意裁纸刀摆锤'
+      : inWindZone
+        ? activeEffects.buoyant
+          ? '宣纸鹤乘风浮空 · 稳住方向滑翔登台'
+          : '强风区 · 侧风粘铜钱压重，香炉热风需裹纸鹤起飞'
+        : '';
+
+  const whisperText = activeHazardText || (hintVisible ? hintBanner : '');
+  const whisperIsHazard = Boolean(activeHazardText);
 
   const handleToggleMute = () => {
     toggleMute();
@@ -60,17 +160,35 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
   };
 
   const handleSelectLevel = (idx: number) => {
+    setDrawerOpen(false);
     engineRef.current?.startBuiltinLevel(idx);
+  };
+
+  const handleOpenWorkshopFromDrawer = () => {
+    setDrawerOpen(false);
+    onOpenWorkshop();
+  };
+
+  const handleToggleMountMenu = () => {
+    if (mountAutoHideRef.current) {
+      window.clearTimeout(mountAutoHideRef.current);
+      mountAutoHideRef.current = null;
+    }
+    setMountExpanded((v) => !v);
   };
 
   return (
     <div className="hud-layer">
-      {/* Dynamic Song Ink-Brush Speedlines Overlay at High Rolling / Gliding Speeds */}
+      {/* Subtle Song Ink-Brush Speedlines at High Rolling Speeds */}
       {speedlineOpacity > 0.02 && (
-        <div className="ink-speedlines-overlay" style={{ opacity: speedlineOpacity }} aria-hidden="true" />
+        <div
+          className="ink-speedlines-overlay"
+          style={{ opacity: speedlineOpacity }}
+          aria-hidden="true"
+        />
       )}
 
-      {/* Arcade Vermilion Stamp Skill Callout Pop (inspired by Rolly momentum feedback) */}
+      {/* Brief Vermilion Stamp Callout */}
       {skillPopup && (
         <div key={skillPopup.id} className="skill-stamp-popup" aria-live="polite">
           <span className="skill-stamp-seal">{skillPopup.stamp}</span>
@@ -81,145 +199,272 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
         </div>
       )}
 
-      {/* Top-Left: Song Silk Scroll Level Banner & Controls */}
+      {/* Top-Left: Single Ultra-Clean Silk Pill + Collapsible ☰ 案卷 Drawer + On-Demand F2 Debug */}
       <div className="hud-top-left">
-        <div className="scroll-banner">
-          <div className="scroll-roller" />
-          <div className="scroll-body">
-            <div className="scroll-title">{currentLevelTitle}</div>
-            <div className="scroll-metrics">
-              <span className="metric-pill">⏱ {formatTime(elapsedTime)}</span>
-              <span className="metric-pill">跌落 {falls}</span>
-              <span className="metric-pill" title="生松烟墨团核心体积">
-                墨芯 {inkPct}%
-                <span className="ink-bar">
-                  <span className="ink-bar-fill" style={{ width: `${inkPct}%` }} />
-                </span>
-              </span>
-            </div>
-          </div>
-          <div className="scroll-roller" />
-        </div>
-
-        <div className="hud-quick-bar">
-          {['一回', '二回', '三回'].map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              className={`mini-btn ${currentLevelIndex === idx ? 'active' : ''}`}
-              onClick={() => handleSelectLevel(idx)}
-            >
-              {label}
-            </button>
-          ))}
-          <button type="button" className="mini-btn accent" onClick={onOpenWorkshop}>
-            AI造案
-          </button>
+        <div className="hud-silk-pill">
+          <span className="hud-chapter-name">{currentLevelTitle}</span>
+          <span className="hud-sep" aria-hidden="true">
+            ·
+          </span>
+          <span className="hud-timer tabular" title={`通关计时 · 跌落 ${falls} 次`}>
+            {formatClock(elapsedTime)}
+          </span>
+          <span className="hud-ink-meter" title={`墨芯体积 ${inkPct}% · 跌落 ${falls} 次`}>
+            <span className="hud-ink-fill" style={{ width: `${inkPct}%` }} />
+          </span>
           <button
             type="button"
-            className="mini-btn"
-            onClick={() => engineRef.current?.respawnAtCheckpoint()}
-            title="秒回检查点 (R)"
+            className={`hud-menu-trigger ${drawerOpen ? 'is-open' : ''}`}
+            onClick={() => setDrawerOpen((v) => !v)}
+            aria-expanded={drawerOpen}
+            aria-label="打开案卷菜单"
           >
-            复位
-          </button>
-          <button type="button" className="mini-btn" onClick={handleToggleMute} title="总音效开关">
-            {muted ? '静音' : '有声'}
-          </button>
-          <button type="button" className="mini-btn" onClick={handleToggleBgm} title="古风 BGM 开关">
-            {bgmEnabled ? '乐起' : '乐止'}
-          </button>
-          <button type="button" className="mini-btn" onClick={() => setPhase('paused')} title="暂停 (Esc)">
-            暂停
+            <span aria-hidden="true">☰</span>
+            <span>案卷</span>
           </button>
         </div>
 
-        {/* Built-in Collapsible F2 Physics Debug Panel */}
+        {/* Collapsible 案卷 Drawer */}
+        {drawerOpen && (
+          <nav className="hud-drawer" aria-label="案卷菜单">
+            <div className="hud-drawer-group">
+              <div className="hud-segmented" role="tablist" aria-label="切换章节">
+                {['一回', '二回', '三回'].map((label, idx) => (
+                  <button
+                    key={label}
+                    type="button"
+                    role="tab"
+                    aria-selected={currentLevelIndex === idx}
+                    className={`hud-seg-item ${currentLevelIndex === idx ? 'is-active' : ''}`}
+                    onClick={() => handleSelectLevel(idx)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="hud-drawer-list">
+              <button
+                type="button"
+                className="hud-drawer-row is-gold"
+                onClick={handleOpenWorkshopFromDrawer}
+              >
+                <span>AI 一句话造案</span>
+                <span className="hud-row-meta">工坊</span>
+              </button>
+              <button
+                type="button"
+                className="hud-drawer-row"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  engineRef.current?.respawnAtCheckpoint();
+                }}
+              >
+                <span>复位检查点</span>
+                <span className="hud-row-meta">R</span>
+              </button>
+              <button type="button" className="hud-drawer-row" onClick={handleToggleMute}>
+                <span>游戏音效</span>
+                <span className={`hud-row-state ${!muted ? 'on' : ''}`}>
+                  {muted ? '静音' : '有声'}
+                </span>
+              </button>
+              <button type="button" className="hud-drawer-row" onClick={handleToggleBgm}>
+                <span>古风琴乐</span>
+                <span className={`hud-row-state ${bgmEnabled ? 'on' : ''}`}>
+                  {bgmEnabled ? '乐起' : '乐止'}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="hud-drawer-row"
+                onClick={() => setControlsOpen((v) => !v)}
+              >
+                <span>操控说明</span>
+                <span className="hud-row-meta">{controlsOpen ? '收起' : '展开'}</span>
+              </button>
+              {controlsOpen && (
+                <div className="hud-controls-sheet">
+                  <div>WASD 滚动 · S 倒踩急刹</div>
+                  <div>Space 短按瘦身 / 长按炮弹</div>
+                  <div>1–4 切换座驾 · Q/E/右键 旋转视角</div>
+                  <div>R 复位 · Esc 暂停 · F2/Tab 调参</div>
+                </div>
+              )}
+              <button
+                type="button"
+                className="hud-drawer-row"
+                onClick={() => {
+                  togglePhysicsDebug();
+                  setDrawerOpen(false);
+                }}
+              >
+                <span>物理调试 & 调参</span>
+                <span className={`hud-row-state ${physicsDebug ? 'on' : ''}`}>
+                  {physicsDebug ? '已开' : 'F2/Tab'}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="hud-drawer-row"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  setPhase('paused');
+                }}
+              >
+                <span>案头暂停</span>
+                <span className="hud-row-meta">Esc</span>
+              </button>
+              <button
+                type="button"
+                className="hud-drawer-row"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  setPhase('title');
+                }}
+              >
+                <span>返回书案总卷</span>
+                <span className="hud-row-meta">主页</span>
+              </button>
+            </div>
+          </nav>
+        )}
+
+        {/* Physics Debug Panel: Completely hidden by default until F2/Tab or drawer toggle */}
         <PhysicsDebugPanel engineRef={engineRef} />
       </div>
 
-      {/* Top-Right: AI Anling Cinnabar Marginalia Commentary (朱批弹幕) */}
-      <div className="hud-top-right">
-        <div className="danmaku-stack">
-          {danmaku.map((item) => (
-            <div key={item.id} className={`cinnabar-scroll mood-${item.mood}`}>
-              <div className="cinnabar-tag">案灵朱批</div>
-              <div className="cinnabar-text">{item.text}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Contextual Hint Banner */}
-      {(hintBanner || nearLowGate || inWindZone || inMagneticField) && (
-        <div className={`hud-hint-banner ${nearLowGate ? 'warn' : ''}`}>
-          {nearLowGate
-            ? '⚠ 前方紫檀矮门净高 1.35m！若卡门请短按 Space / 甩墨键瘦身钻过'
-            : inMagneticField
-              ? '🧲 玄磁吸附生效中！青铜尺窄轨稳稳抓地，注意躲避裁纸刀摆锤'
-              : inWindZone
-                ? activeEffects.buoyant
-                  ? '🌬 宣纸鹤乘风浮空生效！稳住方向滑翔登台'
-                  : '🌬 强风区域！侧风需粘铜钱压重，香炉热风需甩钱裹纸鹤起飞'
-                : hintBanner}
+      {/* Top-Right: At most ONE semi-transparent vermilion marginalia note, auto-fades after 4.2s */}
+      {latestDanmaku && danmakuStage !== 'hidden' && (
+        <div
+          key={latestDanmaku.id}
+          className={`hud-marginalia mood-${latestDanmaku.mood} ${danmakuStage === 'fading' ? 'is-fading' : ''}`}
+          aria-live="polite"
+        >
+          <span className="marginalia-label">案灵朱批</span>
+          <p className="marginalia-copy">{latestDanmaku.text}</p>
         </div>
       )}
 
-      {/* Bottom-Left: Eccentricity Compass Gauge & 6 Stationery Trinket Slots */}
+      {/* Bottom-Center: Slim 1-line translucent whisper (hazard or 4s auto-fading hint) */}
+      {whisperText && (
+        <div
+          className={`hud-whisper ${whisperIsHazard ? (nearLowGate ? 'is-warn' : 'is-hazard') : ''} ${!whisperIsHazard && hintFading ? 'is-fading' : ''}`}
+          role="status"
+        >
+          {whisperText}
+        </div>
+      )}
+
+      {/* Bottom-Left: Refined Song Compass Dial + Dynamic Attached-Only Trinket Strip */}
       <div className="hud-bottom-left">
-        <div className="compass-card" title="复合刚体偏心率仪">
-          <svg viewBox="0 0 100 100" className="compass-svg">
-            <circle cx="50" cy="50" r="45" fill="#f5edd9" stroke="#4b3222" strokeWidth="3.5" />
-            <circle cx="50" cy="50" r="39" fill="none" stroke="#8faeb2" strokeWidth="1.5" strokeDasharray="3 3" />
-            <line x1="50" y1="9" x2="50" y2="18" stroke="#4b3222" strokeWidth="2" />
-            <line x1="91" y1="50" x2="82" y2="50" stroke="#4b3222" strokeWidth="2" />
-            <line x1="9" y1="50" x2="18" y2="50" stroke="#4b3222" strokeWidth="2" />
-            <line x1="50" y1="91" x2="50" y2="82" stroke="#4b3222" strokeWidth="2" />
+        {legendOpen && (
+          <div className="compass-legend-popover" role="dialog" aria-label="六大文房奇物图鉴">
+            <div className="popover-head">
+              <strong>文房奇物特性</strong>
+              <button
+                type="button"
+                className="popover-close"
+                onClick={() => setLegendOpen(false)}
+                aria-label="关闭"
+              >
+                ✕
+              </button>
+            </div>
+            <ul>
+              {PROP_TYPE_LIST.map((type) => {
+                const def = PROP_CATALOG[type];
+                const cnt = propCounts[type];
+                return (
+                  <li key={type}>
+                    <span className="trinket-dot" style={{ backgroundColor: def.colorHex }} />
+                    <span className="popover-name">{def.name}</span>
+                    <span className="popover-trait">{def.traitBadge}</span>
+                    {cnt > 0 && <strong className="popover-cnt tabular">×{cnt}</strong>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className={`compass-dial ${eccPct > 60 ? 'is-danger' : ''}`}
+          onClick={() => setLegendOpen((v) => !v)}
+          aria-expanded={legendOpen}
+          title="偏心率罗盘（点击查看六大文房奇物说明）"
+        >
+          <svg viewBox="0 0 100 100" className="compass-svg" aria-hidden="true">
+            <circle cx="50" cy="50" r="45" fill="rgba(22,18,15,0.78)" stroke="rgba(216,162,68,0.62)" strokeWidth="2.5" />
+            <circle cx="50" cy="50" r="37" fill="none" stroke="rgba(140,176,178,0.42)" strokeWidth="1.2" strokeDasharray="3 3" />
+            <line x1="50" y1="9" x2="50" y2="17" stroke="rgba(245,239,226,0.55)" strokeWidth="1.8" />
+            <line x1="91" y1="50" x2="83" y2="50" stroke="rgba(245,239,226,0.55)" strokeWidth="1.8" />
+            <line x1="9" y1="50" x2="17" y2="50" stroke="rgba(245,239,226,0.55)" strokeWidth="1.8" />
             <g transform={`rotate(${needleDeg} 50 50)`}>
-              <polygon points="50,15 54,52 50,60 46,52" fill="#c83e2b" />
-              <circle cx="50" cy="50" r="5" fill="#2c1d14" />
+              <polygon points="50,16 53.5,52 50,59 46.5,52" fill="#d94430" />
+              <circle cx="50" cy="50" r="4.5" fill="#f5efe2" />
             </g>
           </svg>
-          <div className="compass-label">
-            <span>偏心</span>
-            <strong className={eccPct > 60 ? 'danger' : ''}>{eccPct}%</strong>
-          </div>
-        </div>
+          <span className="compass-readout tabular">
+            {eccPct}%
+          </span>
+        </button>
 
-        <div className="trinket-grid">
-          {PROP_TYPE_LIST.map((type) => {
-            const def = PROP_CATALOG[type];
-            const cnt = propCounts[type];
-            return (
-              <div
-                key={type}
-                className={`trinket-slot ${cnt > 0 ? 'has-item' : ''}`}
-                title={`${def.name}：${def.traitBadge}`}
+        {/* Dynamic Minimal Trinket Strip: ZERO empty slots when nothing is attached */}
+        {attachedSummary.length > 0 && (
+          <div className="trinket-strip" aria-label="当前粘附奇物">
+            {attachedSummary.map((item) => (
+              <span
+                key={`${item.label}-${item.colorHex}`}
+                className="trinket-pill"
+                title={`${item.label}：${item.hint}`}
               >
-                <span className="trinket-dot" style={{ backgroundColor: def.colorHex }} />
-                <span className="trinket-name">{def.shortName}</span>
-                <span className="trinket-count">{cnt}</span>
-              </div>
-            );
-          })}
-        </div>
+                <span className="trinket-dot" style={{ backgroundColor: item.colorHex }} />
+                <span>{item.label}</span>
+                <strong className="tabular">{item.count}</strong>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Bottom-Right: Switchable Rolling Mounts [1-4], Charge Fling Button & Controls Legend */}
+      {/* Bottom-Right (Desktop): Collapsible Mount Pill + Circular Ink-Brush 甩 Button */}
       <div className="hud-bottom-right desktop-only">
-        <div className="mount-switcher-bar" title="按数字键 1-4 随时切换脚下座驾（不同转向速率与碎屑特效）">
-          {MOUNT_LIST.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={`mount-chip ${activeMountId === m.id ? 'active' : ''}`}
-              onClick={() => engineRef.current?.selectMount(m.id)}
-              title={`${m.name}：${m.desc}`}
-            >
-              <span className="mount-key">{m.keyNum}</span>
-              <span>{m.shortName}</span>
-            </button>
-          ))}
+        <div className="mount-cluster">
+          {mountExpanded && (
+            <div className="mount-switcher-bar" role="radiogroup" aria-label="切换座驾">
+              {MOUNT_LIST.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={activeMountId === m.id}
+                  className={`mount-option ${activeMountId === m.id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    engineRef.current?.selectMount(m.id);
+                    setMountExpanded(false);
+                  }}
+                  title={`${m.name}：${m.desc}`}
+                >
+                  <span className="mount-key">{m.keyNum}</span>
+                  <span>{m.shortName}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            className={`mount-pill-toggle ${mountExpanded ? 'is-open' : ''}`}
+            onClick={handleToggleMountMenu}
+            aria-expanded={mountExpanded}
+            title="点击展开或按数字键 1–4 切换座驾"
+          >
+            <span className="mount-dot" style={{ backgroundColor: activeMount.crumbHex }} />
+            <span>座驾 · {activeMount.shortName}</span>
+          </button>
         </div>
 
         <button
@@ -230,32 +475,29 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
           onMouseLeave={() => {
             if (isCharging) engineRef.current?.releaseFling();
           }}
-          title="短按甩外层杂物瘦身 / 长按蓄力发射重物炮弹 (Space)"
+          title="短按甩外层杂物瘦身 / 长按蓄力发射炮弹 (Space)"
         >
-          <svg viewBox="0 0 100 100" className="charge-ring">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(242,234,216,0.28)" strokeWidth="6" />
+          <svg viewBox="0 0 100 100" className="charge-ring" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.22)" strokeWidth="5.5" />
             <circle
               cx="50"
               cy="50"
               r="44"
               fill="none"
-              stroke="#c83e2b"
-              strokeWidth="6"
+              stroke="#d94430"
+              strokeWidth="5.5"
               strokeLinecap="round"
               strokeDasharray={`${chargeRatio * 276} 276`}
               transform="rotate(-90 50 50)"
             />
           </svg>
-          <span className="ink-btn-char">{isCharging ? (chargeRatio >= 0.38 ? '炮' : '蓄') : '甩'}</span>
-          <span className="ink-btn-sub">{isCharging ? `${Math.round(chargeRatio * 100)}%` : 'SPACE'}</span>
+          <span className="ink-btn-char">
+            {isCharging ? (chargeRatio >= 0.38 ? '炮' : '蓄') : '甩'}
+          </span>
+          <span className="ink-btn-sub tabular">
+            {isCharging ? `${Math.round(chargeRatio * 100)}%` : 'Space'}
+          </span>
         </button>
-
-        <div className="pc-legend">
-          <span>WASD 滚动 · S 倒踩急刹</span>
-          <span>1-4 换座驾</span>
-          <span>Space 短甩瘦身 / 长蓄炮弹</span>
-          <span>Q/E/右键 视角 · F2/Tab 调参</span>
-        </div>
       </div>
     </div>
   );

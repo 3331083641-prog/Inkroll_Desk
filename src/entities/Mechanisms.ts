@@ -111,6 +111,82 @@ export interface BouncePadRuntime {
   cooldown: number;
 }
 
+export interface SweeperRuntime {
+  id: string;
+  pivot: THREE.Vector3;
+  armLength: number;
+  armCount: 2 | 4;
+  speed: number;
+  phase: number;
+  axis: 'y' | 'z';
+  angle: number;
+  visualGroup: THREE.Group;
+  pedestalGroup: THREE.Group;
+  armBodies: { body: RAPIER.RigidBody; collider: RAPIER.Collider; armAngleOffset: number }[];
+  hitCooldown: number;
+}
+
+export interface SeesawRuntime {
+  id: string;
+  pivot: THREE.Vector3;
+  size: [number, number, number];
+  maxTiltRad: number;
+  axis: 'x' | 'z';
+  period: number;
+  phase: number;
+  angle: number;
+  angVel: number;
+  plankGroup: THREE.Group;
+  fulcrumGroup: THREE.Group;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+  creakCooldown: number;
+}
+
+export interface ShuttleRuntime {
+  id: string;
+  start: THREE.Vector3;
+  end: THREE.Vector3;
+  size: [number, number, number];
+  speed: number;
+  pauseSec: number;
+  phase: number;
+  currentPos: THREE.Vector3;
+  prevPos: THREE.Vector3;
+  velocity: THREE.Vector3;
+  raftGroup: THREE.Group;
+  railGroup: THREE.Group;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+}
+
+export interface PistonRuntime {
+  id: string;
+  base: THREE.Vector3;
+  size: [number, number, number];
+  travelY: number;
+  speed: number;
+  phase: number;
+  mode: 'lift' | 'crusher';
+  currentTopY: number;
+  prevTopY: number;
+  prevPhaseFrac: number;
+  pillarGroup: THREE.Group;
+  collarGroup: THREE.Group;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+  hitCooldown: number;
+}
+
+export interface MechanismUpdateCallbacks {
+  onPuddleHeal: () => void;
+  onBouncePad: () => void;
+  onSweeperHit?: (impactSpeed: number) => void;
+  onSeesawCreak?: () => void;
+  onCrusherSlam?: (distToBall: number) => void;
+  onCrusherHit?: () => void;
+}
+
 export class MechanismSystem {
   public windZones: WindZoneRuntime[] = [];
   public magneticZones: MagneticZoneRuntime[] = [];
@@ -119,6 +195,10 @@ export class MechanismSystem {
   public inkPuddles: InkPuddleRuntime[] = [];
   public lowGates: LowGateRuntime[] = [];
   public bouncePads: BouncePadRuntime[] = [];
+  public sweepers: SweeperRuntime[] = [];
+  public seesaws: SeesawRuntime[] = [];
+  public shuttles: ShuttleRuntime[] = [];
+  public pistons: PistonRuntime[] = [];
 
   private scene: THREE.Scene;
   private physics: PhysicsWorld;
@@ -597,13 +677,571 @@ export class MechanismSystem {
     });
   }
 
+  /**
+   * 1. Ballance Rotating Bamboo/Paper Windmill Sweeper (`mech_windmill_sweeper.glb` or procedural fallback)
+   * Uses kinematic swept arm colliders + authentic tangential impulse v_tan = omega x r!
+   */
+  public addSweeper(
+    id: string,
+    pivot: [number, number, number],
+    opts: {
+      armLength?: number;
+      armCount?: 2 | 4;
+      speed?: number;
+      phase?: number;
+      axis?: 'y' | 'z';
+      mesh?: THREE.Object3D | null;
+    } = {}
+  ): void {
+    const armLength = opts.armLength ?? 2.6;
+    const armCount: 2 | 4 = opts.armCount === 2 ? 2 : 4;
+    const speed = opts.speed ?? 1.15;
+    const phase = opts.phase ?? 0;
+    const axis: 'y' | 'z' = opts.axis === 'z' ? 'z' : 'y';
+
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x9b7a42, roughness: 0.34, metalness: 0.84 });
+    const rosewoodMat = new THREE.MeshStandardMaterial({ color: 0x432319, roughness: 0.36, metalness: 0.08 });
+    const bambooMat = new THREE.MeshStandardMaterial({ color: 0x869e6a, roughness: 0.56 });
+    const xuanMat = new THREE.MeshStandardMaterial({ color: 0xf5ecd6, roughness: 0.82 });
+    const cinnabarMat = new THREE.MeshStandardMaterial({ color: 0xc83e2b, roughness: 0.42 });
+
+    // Static carved rosewood pedestal / mount bracket (never rotates with arms!)
+    const pedestalGroup = new THREE.Group();
+    pedestalGroup.position.set(pivot[0], pivot[1], pivot[2]);
+    if (axis === 'y') {
+      const basePlinth = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.58, 0.42, 8), rosewoodMat);
+      basePlinth.position.y = -0.28;
+      basePlinth.castShadow = true;
+      basePlinth.receiveShadow = true;
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.36, 0.14, 8), bronzeMat);
+      collar.position.y = -0.06;
+      pedestalGroup.add(basePlinth, collar);
+    } else {
+      // Overhead / side bridge support beam for vertical windmill gate
+      const hubPost = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.65, 10), bronzeMat);
+      hubPost.rotation.x = Math.PI / 2;
+      hubPost.position.z = -0.28;
+      pedestalGroup.add(hubPost);
+    }
+    this.scene.add(pedestalGroup);
+
+    // Rotating Windmill Visual Group (centered at pivot 0,0,0)
+    const visualGroup = new THREE.Group();
+    visualGroup.position.set(pivot[0], pivot[1], pivot[2]);
+
+    if (opts.mesh && armCount === 4) {
+      // Scale GLB (authored at 2.80m per arm = 5.60m span) to match requested armLength
+      const s = armLength / 2.8;
+      opts.mesh.scale.set(s, 1.0, s);
+      if (axis === 'z') {
+        // Authoring is horizontal XZ plane; tilt 90 deg around X so arms sweep XY vertical gate plane!
+        opts.mesh.rotation.x = Math.PI / 2;
+      }
+      visualGroup.add(opts.mesh);
+    } else {
+      // Crisp procedural Song-Ming octagonal bronze hub + 2 or 4 slatted bamboo-Xuan arms tipped in cinnabar
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.36, 8), bronzeMat);
+      if (axis === 'z') hub.rotation.x = Math.PI / 2;
+      hub.castShadow = true;
+      visualGroup.add(hub);
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), cinnabarMat);
+      if (axis === 'y') finial.position.y = 0.24;
+      else finial.position.z = 0.24;
+      visualGroup.add(finial);
+
+      const angleStep = (Math.PI * 2) / armCount;
+      for (let i = 0; i < armCount; i++) {
+        const armHolder = new THREE.Group();
+        if (axis === 'y') armHolder.rotation.y = i * angleStep;
+        else armHolder.rotation.z = i * angleStep;
+
+        const spar = new THREE.Mesh(new THREE.BoxGeometry(armLength, 0.14, 0.16), bambooMat);
+        spar.position.set(armLength * 0.5, 0, 0);
+        spar.castShadow = true;
+        armHolder.add(spar);
+
+        // Xuan paper lattice vane mounted along spar
+        const vane = new THREE.Mesh(new THREE.BoxGeometry(armLength * 0.72, 0.28, 0.045), xuanMat);
+        vane.position.set(armLength * 0.52, 0.06, 0.08);
+        vane.castShadow = true;
+        armHolder.add(vane);
+
+        // Cinnabar warning tip cap showing exact sweep perimeter
+        const tip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.20), cinnabarMat);
+        tip.position.set(armLength - 0.08, 0.02, 0.02);
+        tip.castShadow = true;
+        armHolder.add(tip);
+
+        visualGroup.add(armHolder);
+      }
+    }
+    this.scene.add(visualGroup);
+
+    // Kinematic swept bar colliders: 1 bar per opposing pair (armCount=2 -> 1 spanning bar, armCount=4 -> 2 orthogonal bars)
+    const barCount = armCount === 2 ? 1 : 2;
+    const armBodies: SweeperRuntime['armBodies'] = [];
+    for (let b = 0; b < barCount; b++) {
+      const offset = b * (Math.PI / 2);
+      const body = this.physics.world.createRigidBody(
+        RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(pivot[0], pivot[1], pivot[2])
+      );
+      const collider = this.physics.world.createCollider(
+        RAPIER.ColliderDesc.roundCuboid(
+          Math.max(0.4, armLength - 0.10),
+          0.14,
+          0.11,
+          0.035
+        )
+          .setFriction(0.25)
+          .setRestitution(0.45)
+          .setCollisionGroups(INTERACTION_GROUPS.MECHANISM)
+          .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+        body
+      );
+      this.physics.registerTag(collider, { kind: 'track', surface: 'wood' });
+      armBodies.push({ body, collider, armAngleOffset: offset });
+    }
+
+    const rt: SweeperRuntime = {
+      id,
+      pivot: new THREE.Vector3(...pivot),
+      armLength,
+      armCount,
+      speed,
+      phase,
+      axis,
+      angle: phase,
+      visualGroup,
+      pedestalGroup,
+      armBodies,
+      hitCooldown: 0,
+    };
+    this.syncSweeperTransform(rt);
+    this.sweepers.push(rt);
+  }
+
+  private syncSweeperTransform(sw: SweeperRuntime): void {
+    if (sw.axis === 'y') {
+      sw.visualGroup.rotation.set(0, sw.angle, 0);
+      for (const ab of sw.armBodies) {
+        ab.body.setNextKinematicTranslation({ x: sw.pivot.x, y: sw.pivot.y, z: sw.pivot.z });
+        ab.body.setNextKinematicRotation(eulerToQuat(0, sw.angle + ab.armAngleOffset, 0));
+      }
+    } else {
+      sw.visualGroup.rotation.set(0, 0, sw.angle);
+      for (const ab of sw.armBodies) {
+        ab.body.setNextKinematicTranslation({ x: sw.pivot.x, y: sw.pivot.y, z: sw.pivot.z });
+        ab.body.setNextKinematicRotation(eulerToQuat(0, 0, sw.angle + ab.armAngleOffset));
+      }
+    }
+  }
+
+  /**
+   * 2. Ballance Weight-Reactive Tilting Scholar Balance Seesaw (`mech_seesaw_scale.glb` or procedural fallback)
+   * Solves genuine 2nd-order lever torque based on live CompoundInkBall weight offset + massFactor!
+   */
+  public addSeesaw(
+    id: string,
+    pivot: [number, number, number],
+    size: [number, number, number],
+    opts: {
+      maxTiltRad?: number;
+      axis?: 'x' | 'z';
+      period?: number;
+      phase?: number;
+      mesh?: THREE.Object3D | null;
+      plankMat?: THREE.Material;
+    } = {}
+  ): void {
+    const maxTiltRad = opts.maxTiltRad ?? 0.22;
+    const axis: 'x' | 'z' = opts.axis === 'z' ? 'z' : 'x';
+    const period = opts.period ?? 5.6;
+    const phase = opts.phase ?? 0;
+
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x9b7a42, roughness: 0.32, metalness: 0.85 });
+    const rosewoodMat = new THREE.MeshStandardMaterial({ color: 0x432319, roughness: 0.34, metalness: 0.08 });
+    const deckMat =
+      opts.plankMat ??
+      new THREE.MeshStandardMaterial({ color: 0xc29a76, roughness: 0.44, metalness: 0.04 });
+
+    // Static Carved Bronze Cloud-Scroll A-Frame Fulcrum Pedestal (sits cleanly beneath the tilting plank!)
+    const fulcrumGroup = new THREE.Group();
+    fulcrumGroup.position.set(pivot[0], pivot[1], pivot[2]);
+    if (axis === 'z') fulcrumGroup.rotation.y = Math.PI / 2;
+
+    const spanWidth = axis === 'x' ? size[0] : size[2];
+    const axle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, spanWidth + 0.56, 12),
+      bronzeMat
+    );
+    axle.rotation.z = Math.PI / 2;
+    axle.position.y = -size[1] * 0.5 - 0.04;
+    axle.castShadow = true;
+    fulcrumGroup.add(axle);
+
+    const dropH = Math.max(1.4, pivot[1] + 8.55);
+    for (const sx of [-1, 1]) {
+      const sideX = sx * (spanWidth * 0.5 + 0.22);
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, 0.54), bronzeMat);
+      cheek.position.set(sideX, -0.32, 0);
+      cheek.castShadow = true;
+      fulcrumGroup.add(cheek);
+
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.26, dropH, 0.32), rosewoodMat);
+      pier.position.set(sideX, -0.45 - dropH * 0.5, 0);
+      pier.castShadow = true;
+      fulcrumGroup.add(pier);
+    }
+    this.scene.add(fulcrumGroup);
+
+    // Tilting Plank Group (origin at exact fulcrum pivot)
+    const plankGroup = new THREE.Group();
+    plankGroup.position.set(pivot[0], pivot[1], pivot[2]);
+
+    if (opts.mesh) {
+      // GLB authored at [3.00, 0.42, 8.00] with top deck at Y=+0.12 (thickness 0.24)
+      const [w, h, l] = size;
+      if (axis === 'x') {
+        opts.mesh.scale.set(w / 3.0, Math.max(0.75, h / 0.24), l / 8.0);
+      } else {
+        // Rotate 90 deg around Y so the 8m beam aligns along X axis!
+        opts.mesh.rotation.y = Math.PI / 2;
+        opts.mesh.scale.set(l / 3.0, Math.max(0.75, h / 0.24), w / 8.0);
+      }
+      plankGroup.add(opts.mesh);
+    } else {
+      const [w, h, l] = size;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), deckMat);
+      deck.castShadow = true;
+      deck.receiveShadow = true;
+      plankGroup.add(deck);
+
+      // Decorative brass end caps & subtle side guide curbs
+      const isAlongZ = axis === 'x';
+      const capW = isAlongZ ? w + 0.06 : 0.22;
+      const capL = isAlongZ ? 0.22 : l + 0.06;
+      for (const s of [-1, 1]) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(capW, h + 0.04, capL), bronzeMat);
+        if (isAlongZ) cap.position.set(0, 0.01, s * (l * 0.5 - 0.11));
+        else cap.position.set(s * (w * 0.5 - 0.11), 0.01, 0);
+        plankGroup.add(cap);
+      }
+    }
+    this.scene.add(plankGroup);
+
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(pivot[0], pivot[1], pivot[2])
+    );
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.roundCuboid(
+        Math.max(0.1, size[0] * 0.5 - 0.025),
+        Math.max(0.06, size[1] * 0.5 - 0.02),
+        Math.max(0.1, size[2] * 0.5 - 0.025),
+        0.02
+      )
+        .setFriction(0.92)
+        .setRestitution(0.08)
+        .setCollisionGroups(INTERACTION_GROUPS.WORLD)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: 'wood' });
+
+    const rt: SeesawRuntime = {
+      id,
+      pivot: new THREE.Vector3(...pivot),
+      size,
+      maxTiltRad,
+      axis,
+      period,
+      phase,
+      angle: 0,
+      angVel: 0,
+      plankGroup,
+      fulcrumGroup,
+      body,
+      collider,
+      creakCooldown: 0,
+    };
+    this.syncSeesawTransform(rt);
+    this.seesaws.push(rt);
+  }
+
+  private syncSeesawTransform(ss: SeesawRuntime): void {
+    const rx = ss.axis === 'x' ? ss.angle : 0;
+    const rz = ss.axis === 'z' ? ss.angle : 0;
+    ss.plankGroup.rotation.set(rx, 0, rz);
+    ss.body.setNextKinematicTranslation({ x: ss.pivot.x, y: ss.pivot.y, z: ss.pivot.z });
+    ss.body.setNextKinematicRotation(eulerToQuat(rx, 0, rz));
+  }
+
+  /**
+   * 3. Ballance Reciprocating Celadon-Inlaid Xuan Ferry Shuttle Raft (`mech_shuttle_raft.glb` or fallback)
+   * Smooth cubic ease-in-out motion with dock pauses + true platform velocity friction carry!
+   */
+  public addShuttle(
+    id: string,
+    start: [number, number, number],
+    end: [number, number, number],
+    size: [number, number, number],
+    opts: {
+      speed?: number;
+      pauseSec?: number;
+      phase?: number;
+      mesh?: THREE.Object3D | null;
+      xuanMat?: THREE.Material;
+    } = {}
+  ): void {
+    const speed = Math.max(0.4, opts.speed ?? 2.6);
+    const pauseSec = Math.max(0, opts.pauseSec ?? 1.5);
+    const phase = opts.phase ?? 0;
+
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x9e7d43, roughness: 0.34, metalness: 0.82 });
+    const rosewoodMat = new THREE.MeshStandardMaterial({ color: 0x452419, roughness: 0.36 });
+    const celadonMat = new THREE.MeshStandardMaterial({ color: 0x8fb2b6, roughness: 0.35, metalness: 0.08 });
+    const xuanMat =
+      opts.xuanMat ?? new THREE.MeshStandardMaterial({ color: 0xf7efd9, roughness: 0.82 });
+
+    // Subtle brass guide cable / timber rails spanning start <-> end below the ferry deck so path is immediately legible!
+    const railGroup = new THREE.Group();
+    const sVec = new THREE.Vector3(...start);
+    const eVec = new THREE.Vector3(...end);
+    const spanVec = eVec.clone().sub(sVec);
+    const spanLen = Math.max(0.5, spanVec.length());
+    const midPt = sVec.clone().add(eVec).multiplyScalar(0.5);
+    const dirNorm = spanVec.clone().normalize();
+    const perpXZ = new THREE.Vector3(-dirNorm.z, 0, dirNorm.x).normalize();
+
+    for (const side of [-0.75, 0.75]) {
+      const cable = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, spanLen + 1.4, 8),
+        bronzeMat
+      );
+      cable.position.copy(midPt).addScaledVector(perpXZ, side);
+      cable.position.y -= size[1] + 0.14;
+      cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirNorm);
+      railGroup.add(cable);
+    }
+    this.scene.add(railGroup);
+
+    // Moving Ferry Raft Visual Group (position represents top walkable deck center!)
+    const raftGroup = new THREE.Group();
+    raftGroup.position.copy(sVec);
+
+    if (opts.mesh) {
+      // GLB authored at [3.40, 0.88, 3.60] with flat walkable deck at Y = 0.0
+      opts.mesh.scale.set(size[0] / 3.4, 1.0, size[2] / 3.6);
+      raftGroup.add(opts.mesh);
+    } else {
+      const [w, h, l] = size;
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), rosewoodMat);
+      hull.position.y = -h * 0.5;
+      hull.castShadow = true;
+      hull.receiveShadow = true;
+      raftGroup.add(hull);
+
+      const celadonRim = new THREE.Mesh(new THREE.BoxGeometry(w - 0.18, 0.05, l - 0.18), celadonMat);
+      celadonRim.position.y = -0.01;
+      raftGroup.add(celadonRim);
+
+      const xuanDeck = new THREE.Mesh(new THREE.BoxGeometry(w - 0.62, 0.055, l - 0.62), xuanMat);
+      xuanDeck.position.y = -0.004;
+      xuanDeck.receiveShadow = true;
+      raftGroup.add(xuanDeck);
+
+      const lanternGlowMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.42, 6), bronzeMat);
+          post.position.set(sx * (w * 0.5 - 0.16), 0.21, sz * (l * 0.5 - 0.16));
+          const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.14), lanternGlowMat);
+          lamp.position.set(sx * (w * 0.5 - 0.16), 0.44, sz * (l * 0.5 - 0.16));
+          raftGroup.add(post, lamp);
+        }
+      }
+    }
+    this.scene.add(raftGroup);
+
+    // Collider positioned with top face strictly aligned to currentPos.y!
+    const halfH = size[1] * 0.5;
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(sVec.x, sVec.y - halfH, sVec.z)
+    );
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.roundCuboid(
+        Math.max(0.2, size[0] * 0.5 - 0.025),
+        Math.max(0.06, halfH - 0.02),
+        Math.max(0.2, size[2] * 0.5 - 0.025),
+        0.02
+      )
+        .setFriction(0.95)
+        .setRestitution(0.06)
+        .setCollisionGroups(INTERACTION_GROUPS.WORLD)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: 'paper' });
+
+    const rt: ShuttleRuntime = {
+      id,
+      start: sVec,
+      end: eVec,
+      size,
+      speed,
+      pauseSec,
+      phase,
+      currentPos: sVec.clone(),
+      prevPos: sVec.clone(),
+      velocity: new THREE.Vector3(),
+      raftGroup,
+      railGroup,
+      body,
+      collider,
+    };
+    this.shuttles.push(rt);
+  }
+
+  /**
+   * 4. Ballance Rhythmic Carved White-Jade Seal Pillar (`mech_seal_piston.glb` or procedural fallback)
+   * Supports both `mode: 'lift'` (vertical elevator with dock pauses) and `mode: 'crusher'` (rhythmic overhead stamp)!
+   */
+  public addPiston(
+    id: string,
+    base: [number, number, number],
+    size: [number, number, number],
+    travelY: number,
+    opts: {
+      speed?: number;
+      phase?: number;
+      mode?: 'lift' | 'crusher';
+      mesh?: THREE.Object3D | null;
+    } = {}
+  ): void {
+    const speed = Math.max(0.3, opts.speed ?? 1.2);
+    const phase = opts.phase ?? 0;
+    const mode: 'lift' | 'crusher' = opts.mode === 'crusher' ? 'crusher' : 'lift';
+
+    const jadeMat = new THREE.MeshStandardMaterial({ color: 0xeae5d5, roughness: 0.28, metalness: 0.06 });
+    const cinnabarMat = new THREE.MeshStandardMaterial({ color: 0xb83526, roughness: 0.42, metalness: 0.08 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x9b7a42, roughness: 0.34, metalness: 0.85 });
+
+    const visualH = mode === 'lift' ? 3.2 : Math.max(1.4, size[1]);
+
+    // Static guide collar framing the seal piston shaft
+    const collarGroup = new THREE.Group();
+    if (mode === 'lift') {
+      collarGroup.position.set(base[0], base[1] - 0.12, base[2]);
+      const rim = new THREE.Mesh(
+        new THREE.BoxGeometry(size[0] + 0.36, 0.24, size[2] + 0.36),
+        bronzeMat
+      );
+      collarGroup.add(rim);
+    } else {
+      // Overhead vermilion mechanical frame collar above the crusher stroke
+      collarGroup.position.set(base[0], base[1] + travelY + visualH * 0.55, base[2]);
+      const capFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(size[0] + 0.42, 0.34, size[2] + 0.42),
+        cinnabarMat
+      );
+      capFrame.castShadow = true;
+      collarGroup.add(capFrame);
+    }
+    this.scene.add(collarGroup);
+
+    // Moving Jade-Seal Pillar Visual Group (centered on pillar center)
+    const pillarGroup = new THREE.Group();
+    if (opts.mesh) {
+      // GLB authored at [2.80, 3.20, 2.80] centered at (0,0,0) with flat top at Y=+1.60
+      opts.mesh.scale.set(size[0] / 2.8, visualH / 3.2, size[2] / 2.8);
+      pillarGroup.add(opts.mesh);
+    } else {
+      const colMesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], visualH, size[2]), jadeMat);
+      colMesh.castShadow = true;
+      colMesh.receiveShadow = true;
+      pillarGroup.add(colMesh);
+
+      const band = new THREE.Mesh(
+        new THREE.BoxGeometry(size[0] + 0.08, 0.24, size[2] + 0.08),
+        cinnabarMat
+      );
+      band.position.y = mode === 'lift' ? visualH * 0.5 - 0.16 : -visualH * 0.5 + 0.16;
+      pillarGroup.add(band);
+
+      const bronzeTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(size[0] + 0.12, 0.10, size[2] + 0.12),
+        bronzeMat
+      );
+      bronzeTrim.position.y = mode === 'lift' ? visualH * 0.5 - 0.05 : -visualH * 0.5 + 0.05;
+      pillarGroup.add(bronzeTrim);
+    }
+    this.scene.add(pillarGroup);
+
+    const colliderH = mode === 'lift' ? Math.max(0.36, size[1]) : visualH;
+    const initCenterY = mode === 'lift' ? base[1] - colliderH * 0.5 : base[1] + colliderH * 0.5;
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(base[0], initCenterY, base[2])
+    );
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.roundCuboid(
+        Math.max(0.2, size[0] * 0.5 - 0.03),
+        Math.max(0.12, colliderH * 0.5 - 0.025),
+        Math.max(0.2, size[2] * 0.5 - 0.03),
+        0.025
+      )
+        .setFriction(mode === 'lift' ? 0.94 : 0.35)
+        .setRestitution(mode === 'lift' ? 0.06 : 0.30)
+        .setCollisionGroups(mode === 'lift' ? INTERACTION_GROUPS.WORLD : INTERACTION_GROUPS.MECHANISM)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: 'stone' });
+
+    const rt: PistonRuntime = {
+      id,
+      base: new THREE.Vector3(...base),
+      size,
+      travelY,
+      speed,
+      phase,
+      mode,
+      currentTopY: base[1],
+      prevTopY: base[1],
+      prevPhaseFrac: 0,
+      pillarGroup,
+      collarGroup,
+      body,
+      collider,
+      hitCooldown: 0,
+    };
+    this.syncPistonTransform(rt, 0);
+    this.pistons.push(rt);
+  }
+
+  private syncPistonTransform(pt: PistonRuntime, frac: number): void {
+    if (pt.mode === 'lift') {
+      const topY = pt.base.y + pt.travelY * frac;
+      pt.prevTopY = pt.currentTopY;
+      pt.currentTopY = topY;
+      const visualH = 3.2;
+      const colH = Math.max(0.36, pt.size[1]);
+      pt.pillarGroup.position.set(pt.base.x, topY - visualH * 0.5, pt.base.z);
+      pt.body.setNextKinematicTranslation({ x: pt.base.x, y: topY - colH * 0.5, z: pt.base.z });
+    } else {
+      // Crusher: base.y is lowest bottom-face Y (0.04~0.08m above deck); raises to base.y + travelY
+      const bottomY = pt.base.y + pt.travelY * frac;
+      pt.prevTopY = pt.currentTopY;
+      pt.currentTopY = bottomY;
+      const visualH = Math.max(1.4, pt.size[1]);
+      const centerY = bottomY + visualH * 0.5;
+      pt.pillarGroup.position.set(pt.base.x, centerY, pt.base.z);
+      pt.body.setNextKinematicTranslation({ x: pt.base.x, y: centerY, z: pt.base.z });
+    }
+  }
+
   public update(
     dt: number,
     ball: CompoundInkBall,
-    callbacks: {
-      onPuddleHeal: () => void;
-      onBouncePad: () => void;
-    }
+    callbacks: MechanismUpdateCallbacks
   ): { inWind: boolean; inMagnetic: boolean; nearLowGate: boolean; windVec: THREE.Vector3 } {
     this.time += dt;
     const ballPos = ball.getPosition(new THREE.Vector3());
@@ -819,6 +1457,293 @@ export class MechanismSystem {
       }
     }
 
+    // 8. Rotating Bamboo/Xuan Windmill Sweepers — authentic tangential impulse v_tan = omega x r!
+    for (const sw of this.sweepers) {
+      sw.angle += sw.speed * dt;
+      this.syncSweeperTransform(sw);
+      if (sw.hitCooldown > 0) sw.hitCooldown -= dt;
+
+      if (sw.hitCooldown <= 0) {
+        const dx = ballPos.x - sw.pivot.x;
+        const dy = ballPos.y - sw.pivot.y;
+        const dz = ballPos.z - sw.pivot.z;
+        const hitRadius = ball.coreRadius + 0.16;
+
+        let closestDist = Infinity;
+        let radialDist = 0;
+        let tangX = 0;
+        let tangY = 0;
+        let tangZ = 0;
+
+        if (sw.axis === 'y' && Math.abs(dy) < ball.coreRadius + 0.34) {
+          const rXZ = Math.hypot(dx, dz);
+          if (rXZ > 0.25 && rXZ <= sw.armLength + ball.coreRadius * 0.8) {
+            const angleStep = (Math.PI * 2) / sw.armCount;
+            for (let i = 0; i < sw.armCount; i++) {
+              const a = sw.angle + i * angleStep;
+              // Local +X arm rotates by Y angle a -> world dir (cos(a), 0, -sin(a))
+              const ax = Math.cos(a);
+              const az = -Math.sin(a);
+              const proj = dx * ax + dz * az;
+              if (proj >= 0.1 && proj <= sw.armLength + 0.15) {
+                const perp = Math.abs(dx * -az + dz * ax);
+                if (perp < closestDist) {
+                  closestDist = perp;
+                  radialDist = proj;
+                  // Derivative of (cos(a), 0, -sin(a)) wrt a is (-sin(a), 0, -cos(a)) * sign(speed)
+                  const sgn = sw.speed >= 0 ? 1 : -1;
+                  tangX = -Math.sin(a) * sgn;
+                  tangY = 0.18;
+                  tangZ = -Math.cos(a) * sgn;
+                }
+              }
+            }
+          }
+        } else if (sw.axis === 'z' && Math.abs(dz) < ball.coreRadius + 0.34) {
+          const rXY = Math.hypot(dx, dy);
+          if (rXY > 0.25 && rXY <= sw.armLength + ball.coreRadius * 0.8) {
+            const angleStep = (Math.PI * 2) / sw.armCount;
+            for (let i = 0; i < sw.armCount; i++) {
+              const a = sw.angle + i * angleStep;
+              // Local +X arm rotates by Z angle a -> world dir (cos(a), sin(a), 0)
+              const ax = Math.cos(a);
+              const ay = Math.sin(a);
+              const proj = dx * ax + dy * ay;
+              if (proj >= 0.1 && proj <= sw.armLength + 0.15) {
+                const perp = Math.abs(dx * -ay + dy * ax);
+                if (perp < closestDist) {
+                  closestDist = perp;
+                  radialDist = proj;
+                  const sgn = sw.speed >= 0 ? 1 : -1;
+                  tangX = -Math.sin(a) * sgn;
+                  tangY = Math.max(0.15, Math.cos(a) * sgn);
+                  tangZ = 0;
+                }
+              }
+            }
+          }
+        }
+
+        if (closestDist <= hitRadius) {
+          const tangSpeed = Math.max(2.6, Math.abs(sw.speed) * Math.max(0.9, radialDist));
+          // Authentic momentum transfer scaled gently by inverse massFactor (heavy coins resist sweepers better!)
+          const resist = Math.max(0.55, Math.min(1.15, 4.4 / massFactor));
+          const impulseMag = Math.min(26.0, tangSpeed * 5.2 * resist);
+          ball.body.applyImpulse(
+            { x: tangX * impulseMag, y: Math.max(1.2, tangY * impulseMag * 0.45), z: tangZ * impulseMag },
+            true
+          );
+          ball.triggerSquash(-2.6);
+          sw.hitCooldown = 0.42;
+          callbacks.onSweeperHit?.(tangSpeed);
+        }
+      }
+    }
+
+    // 9. Weight-Reactive Tilting Scholar Balance Seesaws (2nd-order lever dynamics!)
+    for (const ss of this.seesaws) {
+      if (ss.creakCooldown > 0) ss.creakCooldown -= dt;
+      const halfSpan = (ss.axis === 'x' ? ss.size[2] : ss.size[0]) * 0.5;
+      const halfCross = (ss.axis === 'x' ? ss.size[0] : ss.size[2]) * 0.5;
+
+      const relX = ballPos.x - ss.pivot.x;
+      const relZ = ballPos.z - ss.pivot.z;
+      const relY = ballPos.y - ss.pivot.y;
+
+      const leverCoord = ss.axis === 'x' ? relZ : relX;
+      const crossCoord = ss.axis === 'x' ? relX : relZ;
+
+      const onPlank =
+        Math.abs(leverCoord) <= halfSpan + 0.35 &&
+        Math.abs(crossCoord) <= halfCross + 0.35 &&
+        relY >= -0.45 &&
+        relY <= ball.coreRadius + 0.95;
+
+      // Subtle living breeze baseline oscillation (±0.025 rad) + real gravitational lever torque from ball's offset!
+      const breezeTarget = Math.sin((this.time * Math.PI * 2) / ss.period + ss.phase) * 0.028;
+      let leverTorque = 0;
+      if (onPlank) {
+        const normLever = THREE.MathUtils.clamp(leverCoord / halfSpan, -1, 1);
+        // For axis='x': +Z end drops when rotation.x > 0 (since y' = -z*sin(rx)), so +leverZ -> +angAcc!
+        // For axis='z': +X end drops when rotation.z < 0 (since y' = +x*sin(rz)), so +leverX -> -angAcc!
+        const dirSign = ss.axis === 'x' ? 1 : -1;
+        const weightGain = THREE.MathUtils.clamp(massFactor / 4.2, 0.85, 2.2);
+        leverTorque = dirSign * normLever * weightGain * 1.95;
+      }
+
+      const kSpring = 4.2;
+      const kDamp = 3.1;
+      const angAcc = leverTorque - kSpring * (ss.angle - breezeTarget) - kDamp * ss.angVel;
+      const prevSign = Math.sign(ss.angle);
+      ss.angVel += angAcc * dt;
+      ss.angle += ss.angVel * dt;
+
+      if (ss.angle > ss.maxTiltRad) {
+        ss.angle = ss.maxTiltRad;
+        if (ss.angVel > 0) ss.angVel *= -0.18;
+      } else if (ss.angle < -ss.maxTiltRad) {
+        ss.angle = -ss.maxTiltRad;
+        if (ss.angVel < 0) ss.angVel *= -0.18;
+      }
+
+      // Authentic timber fulcrum creak SFX when ball actively tips the seesaw across center!
+      if (onPlank && ss.creakCooldown <= 0 && (Math.abs(ss.angVel) > 0.24 || (prevSign !== 0 && prevSign !== Math.sign(ss.angle)))) {
+        ss.creakCooldown = 0.85;
+        callbacks.onSeesawCreak?.();
+      }
+
+      this.syncSeesawTransform(ss);
+    }
+
+    // 10. Reciprocating Xuan-Paper Ferry Shuttles (ease-in-out dock pauses + real friction velocity carry!)
+    for (const sh of this.shuttles) {
+      sh.prevPos.copy(sh.currentPos);
+      const dist = Math.max(0.1, sh.start.distanceTo(sh.end));
+      const travelSec = dist / sh.speed;
+      const cycleSec = 2 * (travelSec + sh.pauseSec);
+      const tMod = (((this.time + sh.phase) % cycleSec) + cycleSec) % cycleSec;
+
+      let u = 0;
+      if (tMod < sh.pauseSec) {
+        u = 0;
+      } else if (tMod < sh.pauseSec + travelSec) {
+        const p = (tMod - sh.pauseSec) / travelSec;
+        u = p * p * (3 - 2 * p); // smoothstep ease-in-out
+      } else if (tMod < 2 * sh.pauseSec + travelSec) {
+        u = 1;
+      } else {
+        const p = (tMod - 2 * sh.pauseSec - travelSec) / travelSec;
+        u = 1 - p * p * (3 - 2 * p);
+      }
+
+      sh.currentPos.lerpVectors(sh.start, sh.end, u);
+      if (dt > 1e-4) {
+        sh.velocity.copy(sh.currentPos).sub(sh.prevPos).divideScalar(dt);
+      } else {
+        sh.velocity.set(0, 0, 0);
+      }
+
+      sh.raftGroup.position.copy(sh.currentPos);
+      sh.body.setNextKinematicTranslation({
+        x: sh.currentPos.x,
+        y: sh.currentPos.y - sh.size[1] * 0.5,
+        z: sh.currentPos.z,
+      });
+
+      // Friction carry: when ball rests on the ferry deck, smoothly couple its XZ position & platform velocity!
+      const dx = ballPos.x - sh.currentPos.x;
+      const dz = ballPos.z - sh.currentPos.z;
+      const dy = ballPos.y - sh.currentPos.y;
+      const onDeck =
+        Math.abs(dx) <= sh.size[0] * 0.5 + 0.15 &&
+        Math.abs(dz) <= sh.size[2] * 0.5 + 0.15 &&
+        dy >= -0.15 &&
+        dy <= ball.coreRadius + 0.52;
+
+      if (onDeck && sh.velocity.lengthSq() > 0.002) {
+        const deltaX = sh.currentPos.x - sh.prevPos.x;
+        const deltaZ = sh.currentPos.z - sh.prevPos.z;
+        const tr = ball.body.translation();
+        // Carry ball cleanly along moving raft (92% static friction grip so slight authentic inertia remains!)
+        ball.body.setTranslation(
+          { x: tr.x + deltaX * 0.92, y: Math.max(tr.y, sh.currentPos.y + ball.coreRadius - 0.04), z: tr.z + deltaZ * 0.92 },
+          true
+        );
+      }
+    }
+
+    // 11. Rhythmic Carved White-Jade Seal Pistons (Vertical Elevators & Rhythmic Crushers!)
+    for (const pt of this.pistons) {
+      if (pt.hitCooldown > 0) pt.hitCooldown -= dt;
+
+      if (pt.mode === 'lift') {
+        // Smooth hold-at-bottom (1.0s) -> rise -> hold-at-top (1.0s) -> descend cycle
+        const travelSec = Math.max(1.2, Math.abs(pt.travelY) / Math.max(0.5, pt.speed));
+        const pauseSec = 1.05;
+        const cycleSec = 2 * (travelSec + pauseSec);
+        const tMod = (((this.time + pt.phase) % cycleSec) + cycleSec) % cycleSec;
+
+        let frac = 0;
+        if (tMod < pauseSec) {
+          frac = 0;
+        } else if (tMod < pauseSec + travelSec) {
+          const p = (tMod - pauseSec) / travelSec;
+          frac = p * p * (3 - 2 * p);
+        } else if (tMod < 2 * pauseSec + travelSec) {
+          frac = 1;
+        } else {
+          const p = (tMod - 2 * pauseSec - travelSec) / travelSec;
+          frac = 1 - p * p * (3 - 2 * p);
+        }
+
+        const prevTopY = pt.currentTopY;
+        this.syncPistonTransform(pt, frac);
+        const dyLift = pt.currentTopY - prevTopY;
+
+        // Gentle vertical riding support so ink ball rises smoothly without jittering through the jade top!
+        const onTop =
+          Math.abs(ballPos.x - pt.base.x) <= pt.size[0] * 0.5 + 0.15 &&
+          Math.abs(ballPos.z - pt.base.z) <= pt.size[2] * 0.5 + 0.15 &&
+          ballPos.y >= pt.currentTopY - 0.35 &&
+          ballPos.y <= pt.currentTopY + ball.coreRadius + 0.45;
+        if (onTop && Math.abs(dyLift) > 1e-4) {
+          const tr = ball.body.translation();
+          const minY = pt.currentTopY + ball.coreRadius + 0.01;
+          ball.body.setTranslation(
+            { x: tr.x, y: dyLift > 0 ? Math.max(tr.y + dyLift, minY) : tr.y + dyLift * 0.85, z: tr.z },
+            true
+          );
+        }
+      } else {
+        // Crusher mode: snappy drop -> brief floor dwell -> steady hydraulic lift -> top telegraph pause
+        const period = Math.max(1.8, (Math.PI * 2) / Math.max(0.4, pt.speed));
+        const normT = ((((this.time / period) + pt.phase / (Math.PI * 2)) % 1) + 1) % 1;
+        let frac: number;
+        if (normT < 0.30) {
+          // Suspended high telegraph pause
+          frac = 1.0;
+        } else if (normT < 0.48) {
+          // Accelerating seal stamp slam!
+          const p = (normT - 0.30) / 0.18;
+          frac = 1.0 - p * p;
+        } else if (normT < 0.64) {
+          // Rested on desk
+          frac = 0.0;
+        } else {
+          // Smooth rise back up
+          const p = (normT - 0.64) / 0.36;
+          frac = p * p * (3 - 2 * p);
+        }
+
+        // Detect impact bottoming-out edge for tactile desk thud shake!
+        if (pt.prevPhaseFrac > 0.04 && frac <= 0.04) {
+          const distToBall = Math.hypot(ballPos.x - pt.base.x, ballPos.z - pt.base.z);
+          if (distToBall < 14.0) {
+            callbacks.onCrusherSlam?.(distToBall);
+          }
+        }
+        pt.prevPhaseFrac = frac;
+        this.syncPistonTransform(pt, frac);
+
+        // Safe knock-aside instead of clipping ball through floor when caught beneath descending jade seal!
+        const bottomY = pt.currentTopY;
+        const underFootprint =
+          Math.abs(ballPos.x - pt.base.x) < pt.size[0] * 0.5 + ball.coreRadius * 0.72 &&
+          Math.abs(ballPos.z - pt.base.z) < pt.size[2] * 0.5 + ball.coreRadius * 0.72;
+        if (underFootprint && bottomY < ballPos.y + ball.coreRadius * 0.85 && pt.hitCooldown <= 0) {
+          const dx = ballPos.x - pt.base.x;
+          const dz = ballPos.z - pt.base.z;
+          const len = Math.hypot(dx, dz);
+          const pushX = len > 0.05 ? dx / len : 1.0;
+          const pushZ = len > 0.05 ? dz / len : 0.0;
+          ball.body.applyImpulse({ x: pushX * 16.5, y: 4.5, z: pushZ * 16.5 }, true);
+          ball.triggerSquash(-3.2);
+          pt.hitCooldown = 0.55;
+          callbacks.onCrusherHit?.();
+        }
+      }
+    }
+
     return { inWind, inMagnetic, nearLowGate, windVec };
   }
 
@@ -841,6 +1766,22 @@ export class MechanismSystem {
       this.scene.remove(bb.shockRing);
     }
     for (const ip of this.inkPuddles) this.scene.remove(ip.group);
+    for (const sw of this.sweepers) {
+      this.scene.remove(sw.visualGroup);
+      this.scene.remove(sw.pedestalGroup);
+    }
+    for (const ss of this.seesaws) {
+      this.scene.remove(ss.plankGroup);
+      this.scene.remove(ss.fulcrumGroup);
+    }
+    for (const sh of this.shuttles) {
+      this.scene.remove(sh.raftGroup);
+      this.scene.remove(sh.railGroup);
+    }
+    for (const pt of this.pistons) {
+      this.scene.remove(pt.pillarGroup);
+      this.scene.remove(pt.collarGroup);
+    }
     this.windZones = [];
     this.magneticZones = [];
     this.pendulums = [];
@@ -848,5 +1789,9 @@ export class MechanismSystem {
     this.inkPuddles = [];
     this.lowGates = [];
     this.bouncePads = [];
+    this.sweepers = [];
+    this.seesaws = [];
+    this.shuttles = [];
+    this.pistons = [];
   }
 }
