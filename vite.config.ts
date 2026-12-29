@@ -15,6 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           three: ['three'],
+          postfx: ['postprocessing', 'n8ao'],
           rapier: ['@dimforge/rapier3d-compat'],
           audio: ['tone'],
           react: ['react', 'react-dom', 'zustand'],

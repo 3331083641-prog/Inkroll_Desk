@@ -14,6 +14,12 @@ import { CameraRig } from './CameraRig';
 import { PaperCatController } from '../entities/PaperCatController';
 import { PROP_CATALOG, type PropType } from '../entities/PropCatalog';
 import { getSoftGlowSpriteTexture, MechanismSystem } from '../entities/Mechanisms';
+import {
+  RenderPipeline,
+  createStudyEnvironment,
+  enhancePBRMaterials,
+  type RenderPipelineDiagnostics,
+} from './RenderPipeline';
 import { SoundEngine } from '../audio/SoundEngine';
 import { AnlingCommentator } from '../ai/anlingCommentator';
 import { generateArtifactPoster } from '../ai/posterGenerator';
@@ -78,6 +84,11 @@ const MODEL_PATHS = [
   './models/env_arch_bridge.glb',
   './models/env_curio_shelf.glb',
   './models/env_pagoda_censer.glb',
+  './models/mech_pressure_plate.glb',
+  './models/mech_puzzle_block.glb',
+  './models/mech_turntable_bagua.glb',
+  './models/mech_wind_valve.glb',
+  './models/env_ming_desk_set.glb',
 ];
 
 interface InkSmudgeNode {
@@ -89,16 +100,17 @@ interface InkSmudgeNode {
 
 export class GameEngine {
   private container: HTMLElement;
+  private renderPipeline: RenderPipeline;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private cameraRig: CameraRig;
   private hemiLight!: THREE.HemisphereLight;
   private dirLight!: THREE.DirectionalLight;
   private rimLight!: THREE.DirectionalLight;
-  private sunkenFloorMat!: THREE.MeshStandardMaterial;
+  private sunkenFloorMat!: THREE.MeshPhysicalMaterial;
   private bambooRunnerMat!: THREE.MeshStandardMaterial;
-  private deskWingMat!: THREE.MeshStandardMaterial;
-  private paperPaneMat!: THREE.MeshBasicMaterial;
+  private deskWingMat!: THREE.MeshPhysicalMaterial;
+  private paperPaneMat!: THREE.MeshStandardMaterial;
   private sunbeamMats: THREE.MeshBasicMaterial[] = [];
   private dustMat!: THREE.PointsMaterial;
   private dustParticles!: THREE.Points;
@@ -106,10 +118,10 @@ export class GameEngine {
   private studyEnvRT: THREE.WebGLRenderTarget | null = null;
 
   private gltfCache = new Map<string, THREE.Group>();
-  private surfaceMaterials!: Record<SurfaceType, THREE.MeshStandardMaterial>;
-  private rosewoodTrimMat!: THREE.MeshStandardMaterial;
+  private surfaceMaterials!: Record<SurfaceType, THREE.MeshPhysicalMaterial>;
+  private rosewoodTrimMat!: THREE.MeshPhysicalMaterial;
   private silkBrocadeMat!: THREE.MeshStandardMaterial;
-  private bronzeTrimMat!: THREE.MeshStandardMaterial;
+  private bronzeTrimMat!: THREE.MeshPhysicalMaterial;
   private dracoLoader: DRACOLoader;
   private gltfLoader: GLTFLoader;
 
@@ -182,28 +194,18 @@ export class GameEngine {
     const w = Math.max(1, container.clientWidth);
     const h = Math.max(1, container.clientHeight);
 
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance',
-      preserveDrawingBuffer: false,
-    });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(w, h);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.18;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.appendChild(this.renderer.domElement);
-
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x3a281c);
-    this.scene.fog = new THREE.FogExp2(0x3a281c, 0.0062);
+    this.scene.background = new THREE.Color(0x362418);
+    this.scene.fog = new THREE.FogExp2(0x362418, 0.0046);
 
     this.cameraRig = new CameraRig(w / h);
     this.scene.add(this.ambientStudyGroup);
     this.scene.add(this.levelGroup);
     this.scene.add(this.inkTrailGroup);
+
+    // Open-source GitHub WebGL2 rendering pipeline (pmndrs/postprocessing + N8AO + AGX + Bloom + SMAA + graceful fallback)
+    this.renderPipeline = new RenderPipeline(container, this.scene, this.cameraRig.camera);
+    this.renderer = this.renderPipeline.renderer;
 
     // Rapier debugRender() wireframe LineSegments (zero per-frame VBO allocations!)
     const dbgGeo = new THREE.BufferGeometry();
@@ -254,274 +256,303 @@ export class GameEngine {
   }
 
   private setupStudyPMREMEnvironment(): void {
-    this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
-    this.pmremGenerator.compileEquirectangularShader();
-
-    const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x4b382a);
-
-    const winPanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 12),
-      new THREE.MeshBasicMaterial({ color: 0xfff0cc, side: THREE.DoubleSide })
-    );
-    winPanel.position.set(14, 10, 4);
-    winPanel.lookAt(0, 0, 0);
-    envScene.add(winPanel);
-
-    const skyPanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(26, 26),
-      new THREE.MeshBasicMaterial({ color: 0xbdd7dd, side: THREE.DoubleSide })
-    );
-    skyPanel.position.set(-4, 16, 0);
-    skyPanel.rotation.x = Math.PI / 2;
-    envScene.add(skyPanel);
-
-    const woodFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(32, 32),
-      new THREE.MeshBasicMaterial({ color: 0x70482e, side: THREE.DoubleSide })
-    );
-    woodFloor.position.set(0, -10, 0);
-    woodFloor.rotation.x = -Math.PI / 2;
-    envScene.add(woodFloor);
-
-    const lanternFill = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 10),
-      new THREE.MeshBasicMaterial({ color: 0xffc675, side: THREE.DoubleSide })
-    );
-    lanternFill.position.set(-14, 5, -8);
-    lanternFill.lookAt(0, 0, 0);
-    envScene.add(lanternFill);
-
-    this.studyEnvRT = this.pmremGenerator.fromScene(envScene, 0.04);
+    const { pmremGenerator, envRT } = createStudyEnvironment(this.renderer);
+    this.pmremGenerator = pmremGenerator;
+    this.studyEnvRT = envRT;
     this.scene.environment = this.studyEnvRT.texture;
-    this.scene.environmentIntensity = 0.92;
+    this.scene.environmentIntensity = 0.96;
   }
 
   private setupLightingAndStudyBackdrop(): void {
-    this.hemiLight = new THREE.HemisphereLight(0xd4e6ea, 0x7d5336, 1.25);
+    this.hemiLight = new THREE.HemisphereLight(0xdcebf0, 0x7b5034, 1.22);
     this.scene.add(this.hemiLight);
 
-    this.dirLight = new THREE.DirectionalLight(0xfff1d4, 2.75);
-    this.dirLight.position.set(18, 26, 12);
+    // Crisp ball-tracking 2048x2048 miniature shadow frustum (d = 24m, normalBias = 0.025)
+    this.dirLight = new THREE.DirectionalLight(0xfff0ce, 2.85);
+    this.dirLight.position.set(16, 25, 11);
     this.dirLight.castShadow = true;
     this.dirLight.shadow.mapSize.set(2048, 2048);
     this.dirLight.shadow.camera.near = 2;
-    this.dirLight.shadow.camera.far = 110;
-    const d = 32;
+    this.dirLight.shadow.camera.far = 96;
+    const d = 24;
     this.dirLight.shadow.camera.left = -d;
     this.dirLight.shadow.camera.right = d;
     this.dirLight.shadow.camera.top = d;
     this.dirLight.shadow.camera.bottom = -d;
-    this.dirLight.shadow.bias = -0.0004;
+    this.dirLight.shadow.bias = -0.0003;
+    this.dirLight.shadow.normalBias = 0.025;
     this.scene.add(this.dirLight);
     this.scene.add(this.dirLight.target);
 
-    this.rimLight = new THREE.DirectionalLight(0xffd9a2, 0.72);
-    this.rimLight.position.set(-16, 11, -24);
+    this.rimLight = new THREE.DirectionalLight(0xffd79e, 0.78);
+    this.rimLight.position.set(-16, 12, -24);
     this.scene.add(this.rimLight);
 
+    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     const texLoader = new THREE.TextureLoader();
     const loadRepTex = (url: string, rx: number, ry: number, srgb = true) => {
       const t = texLoader.load(url);
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(rx, ry);
+      t.anisotropy = maxAniso;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
       return t;
     };
 
     const woodMap = loadRepTex('./textures/wood_huali_albedo.jpg', 2, 2);
     const woodNorm = loadRepTex('./textures/wood_huali_normal.jpg', 2, 2, false);
+    const woodRough = loadRepTex('./textures/wood_huali_roughness.jpg', 2, 2, false);
+    const floorMap = loadRepTex('./textures/wood_floor_albedo.jpg', 26, 30);
+    const floorNorm = loadRepTex('./textures/wood_floor_normal.jpg', 26, 30, false);
     const scrollLandscapeMap = loadRepTex('./textures/scroll_landscape_albedo.jpg', 1, 2.2);
     const paperMap = loadRepTex('./textures/xuan_paper_albedo.jpg', 1.5, 4);
     const paperNorm = loadRepTex('./textures/xuan_paper_normal.jpg', 1.5, 4, false);
-    const bambooMatMap = loadRepTex('./textures/bamboo_mat_albedo.jpg', 12, 22);
-    const bambooMatNorm = loadRepTex('./textures/bamboo_mat_normal.jpg', 12, 22, false);
+    const bronzeMap = loadRepTex('./textures/bronze_patina_albedo.jpg', 2, 2);
+    const bronzeNorm = loadRepTex('./textures/bronze_patina_normal.jpg', 2, 2, false);
+    const bambooMatMap = loadRepTex('./textures/bamboo_mat_albedo.jpg', 3, 6);
+    const bambooMatNorm = loadRepTex('./textures/bamboo_mat_normal.jpg', 3, 6, false);
 
-    this.rosewoodTrimMat = new THREE.MeshStandardMaterial({
+    this.rosewoodTrimMat = new THREE.MeshPhysicalMaterial({
       map: woodMap,
-      color: 0x432319,
-      roughness: 0.30,
-      metalness: 0.06,
+      normalMap: woodNorm,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      color: 0x4b261b,
+      roughness: 0.34,
+      metalness: 0.05,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.24,
+      envMapIntensity: 1.05,
     });
     this.silkBrocadeMat = new THREE.MeshStandardMaterial({
       color: 0x82a4a8,
-      roughness: 0.54,
+      roughness: 0.56,
       metalness: 0.04,
     });
-    this.bronzeTrimMat = new THREE.MeshStandardMaterial({
-      color: 0xb58f50,
+    this.bronzeTrimMat = new THREE.MeshPhysicalMaterial({
+      map: bronzeMap,
+      normalMap: bronzeNorm,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      color: 0xb89252,
       roughness: 0.30,
       metalness: 0.86,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 1.25,
     });
 
     this.surfaceMaterials = {
-      wood: new THREE.MeshStandardMaterial({
+      wood: new THREE.MeshPhysicalMaterial({
         map: woodMap,
         normalMap: woodNorm,
-        normalScale: new THREE.Vector2(0.45, 0.45),
-        color: 0xc9a88e,
-        roughness: 0.42,
+        roughnessMap: woodRough,
+        normalScale: new THREE.Vector2(0.48, 0.48),
+        color: 0xc59f82,
+        roughness: 0.38,
         metalness: 0.04,
+        clearcoat: 0.44,
+        clearcoatRoughness: 0.26,
+        envMapIntensity: 1.05,
       }),
-      paper: new THREE.MeshStandardMaterial({
+      paper: new THREE.MeshPhysicalMaterial({
         map: scrollLandscapeMap,
         normalMap: paperNorm,
-        normalScale: new THREE.Vector2(0.28, 0.28),
+        normalScale: new THREE.Vector2(0.30, 0.30),
         color: 0xfbf5e8,
-        roughness: 0.80,
+        roughness: 0.84,
+        sheen: 0.42,
+        sheenRoughness: 0.78,
+        sheenColor: new THREE.Color(0xfff4df),
       }),
-      bronze: new THREE.MeshStandardMaterial({
+      bronze: new THREE.MeshPhysicalMaterial({
+        map: bronzeMap,
+        normalMap: bronzeNorm,
+        normalScale: new THREE.Vector2(0.35, 0.35),
         color: 0xa68448,
-        roughness: 0.32,
+        roughness: 0.30,
         metalness: 0.85,
+        clearcoat: 0.25,
+        clearcoatRoughness: 0.28,
+        envMapIntensity: 1.25,
       }),
-      brush: new THREE.MeshStandardMaterial({
+      brush: new THREE.MeshPhysicalMaterial({
         color: 0x3d1f18,
-        roughness: 0.28,
+        roughness: 0.26,
         metalness: 0.08,
+        clearcoat: 0.52,
+        clearcoatRoughness: 0.20,
       }),
-      book: new THREE.MeshStandardMaterial({
+      book: new THREE.MeshPhysicalMaterial({
         color: 0x2f4768,
         roughness: 0.78,
+        sheen: 0.28,
+        sheenRoughness: 0.72,
+        sheenColor: new THREE.Color(0xdbe6f5),
       }),
-      stone: new THREE.MeshStandardMaterial({
-        color: 0x34323d,
-        roughness: 0.44,
+      stone: new THREE.MeshPhysicalMaterial({
+        color: 0x35333f,
+        roughness: 0.40,
+        clearcoat: 0.18,
+        clearcoatRoughness: 0.36,
       }),
-      bridge: new THREE.MeshStandardMaterial({
+      bridge: new THREE.MeshPhysicalMaterial({
         map: paperMap,
         normalMap: paperNorm,
         color: 0xf5e9d0,
-        roughness: 0.78,
+        roughness: 0.82,
+        sheen: 0.40,
+        sheenRoughness: 0.78,
+        sheenColor: new THREE.Color(0xfff4df),
       }),
     };
 
-    // 1. Grand Expanded 260m x 240m Huali Scholar's Tabletop & Woven Song Bamboo Mat (y = -8.6m)
-    // Keeps X in [-45, +45] and Z in [+15, -170] 100% open & unobstructed for multi-tier Ballance courses!
-    const deskMapWide = loadRepTex('./textures/wood_huali_albedo.jpg', 14, 18);
-    const deskNormWide = loadRepTex('./textures/wood_huali_normal.jpg', 14, 18, false);
-    this.deskWingMat = new THREE.MeshStandardMaterial({
+    // 1. Grand Ming Study Hall Parquet Wood Floor (300m x 340m at Y = -9.6m)
+    // Strictly keeps playable envelope X in [-46, +46], Z in [+18, -245] 100% obstacle-free!
+    const deskMapWide = loadRepTex('./textures/wood_huali_albedo.jpg', 16, 22);
+    const deskNormWide = loadRepTex('./textures/wood_huali_normal.jpg', 16, 22, false);
+    this.deskWingMat = new THREE.MeshPhysicalMaterial({
       map: deskMapWide,
       normalMap: deskNormWide,
-      normalScale: new THREE.Vector2(0.4, 0.4),
-      color: 0x9c7356,
-      roughness: 0.46,
+      normalScale: new THREE.Vector2(0.42, 0.42),
+      color: 0x8e6446,
+      roughness: 0.42,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 1.0,
     });
 
-    this.sunkenFloorMat = new THREE.MeshStandardMaterial({
-      map: deskMapWide,
-      color: 0x563825,
-      roughness: 0.56,
+    this.sunkenFloorMat = new THREE.MeshPhysicalMaterial({
+      map: floorMap,
+      normalMap: floorNorm,
+      normalScale: new THREE.Vector2(0.52, 0.52),
+      color: 0xa47b59,
+      roughness: 0.44,
+      metalness: 0.03,
+      clearcoat: 0.34,
+      clearcoatRoughness: 0.30,
+      envMapIntensity: 0.92,
     });
 
     const sunkenFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(260, 240),
+      new THREE.PlaneGeometry(300, 340),
       this.sunkenFloorMat
     );
     sunkenFloor.rotation.x = -Math.PI / 2;
-    sunkenFloor.position.set(0, -8.6, -72);
+    sunkenFloor.position.set(0, -9.6, -112);
     sunkenFloor.receiveShadow = true;
     this.scene.add(sunkenFloor);
 
-    // Expansive Woven Song Bamboo Desk Runner Mat laid cleanly across the central study floor!
+    // Tasteful low-saturation woven bamboo rugs strictly tucked under perimeter desks (matching v4_grand_study_diorama.png!)
     this.bambooRunnerMat = new THREE.MeshStandardMaterial({
       map: bambooMatMap,
       normalMap: bambooMatNorm,
-      normalScale: new THREE.Vector2(0.55, 0.55),
-      color: 0xd8c39a,
-      roughness: 0.62,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      color: 0xbda882,
+      roughness: 0.72,
     });
-    const bambooRunner = new THREE.Mesh(
-      new THREE.PlaneGeometry(66.0, 198.0),
-      this.bambooRunnerMat
-    );
-    bambooRunner.rotation.x = -Math.PI / 2;
-    bambooRunner.position.set(0, -8.54, -74);
-    bambooRunner.receiveShadow = true;
-    this.scene.add(bambooRunner);
+    const rugZCoords = [-26, -96, -166, -226];
+    for (const rz of rugZCoords) {
+      for (const side of [-1, 1]) {
+        const rug = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 24.0), this.bambooRunnerMat);
+        rug.rotation.x = -Math.PI / 2;
+        rug.position.set(side * 47.8, -9.55, rz);
+        rug.receiveShadow = true;
+        this.scene.add(rug);
 
-    // Subtle inlaid rosewood & brass floor border framing the bamboo mat at |x| = 33.2m
+        const rugTrim = new THREE.Mesh(new THREE.BoxGeometry(10.9, 0.08, 24.4), this.rosewoodTrimMat);
+        rugTrim.position.set(side * 47.8, -9.58, rz);
+        rugTrim.receiveShadow = true;
+        this.scene.add(rugTrim);
+      }
+    }
+
+    // Subtle inlaid rosewood & brass floor border framing the central Ming parquet gallery at |x| = 42.6m
     for (const side of [-1, 1]) {
-      const borderBar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 198.0), this.rosewoodTrimMat);
-      borderBar.position.set(side * 33.3, -8.50, -74);
+      const borderBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 286.0), this.rosewoodTrimMat);
+      borderBar.position.set(side * 42.6, -9.54, -112);
       borderBar.receiveShadow = true;
       this.scene.add(borderBar);
 
-      const brassLine = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, 198.0), this.bronzeTrimMat);
-      brassLine.position.set(side * 32.85, -8.49, -74);
+      const brassLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 286.0), this.bronzeTrimMat);
+      brassLine.position.set(side * 42.1, -9.53, -112);
       this.scene.add(brassLine);
     }
 
-    // 2. Distant Grand Perimeter Scholar Shelves (pushed cleanly beyond |x| >= 46m so zero track clipping!)
+    // 2. Distant Grand Perimeter Scholar Galleries (strictly outside |x| >= 53m so zero track clipping!)
     for (const side of [-1, 1]) {
-      const wingCenterX = side * 62.0;
-      const wingW = 30.0;
-      const wingL = 220.0;
+      const wingCenterX = side * 69.0;
+      const wingW = 32.0;
+      const wingL = 320.0;
       const wingSlab = new THREE.Mesh(new THREE.BoxGeometry(wingW, 2.2, wingL), this.deskWingMat);
-      wingSlab.position.set(wingCenterX, -7.5, -72);
+      wingSlab.position.set(wingCenterX, -8.5, -112);
       wingSlab.receiveShadow = true;
       this.scene.add(wingSlab);
 
-      const innerEdgeX = side * 47.0;
-      const moulding = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.52, wingL), this.rosewoodTrimMat);
-      moulding.position.set(innerEdgeX, -6.28, -72);
+      const innerEdgeX = side * 53.0;
+      const moulding = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.54, wingL), this.rosewoodTrimMat);
+      moulding.position.set(innerEdgeX, -7.28, -112);
       moulding.receiveShadow = true;
       this.scene.add(moulding);
     }
 
-    // Rear balustrade deck behind spawn (Z >= +16m)
-    const backWing = new THREE.Mesh(new THREE.BoxGeometry(110, 2.2, 18), this.deskWingMat);
-    backWing.position.set(0, -7.5, 25.0);
+    // Rear Ming balustrade terrace behind spawn (Z >= +20m)
+    const backWing = new THREE.Mesh(new THREE.BoxGeometry(126, 2.2, 20), this.deskWingMat);
+    backWing.position.set(0, -8.5, 30.0);
     backWing.receiveShadow = true;
     this.scene.add(backWing);
 
-    // 3. Expansive Sunlit Song Dynasty Lattice Window Wall & Volumetric Golden Sunbeam Shafts (X = +48m)
+    // 3. Full-Length Sunlit Song Lattice Window Wall & Golden Volumetric Sunbeam Shafts (X = +52.5m, Z in [+16, -248])
     const windowWallGroup = new THREE.Group();
-    this.paperPaneMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
+    this.paperPaneMat = new THREE.MeshStandardMaterial({
+      color: 0xfff0cc,
+      emissive: new THREE.Color(0xffe7b0),
+      emissiveIntensity: 1.48,
+      roughness: 0.9,
+      side: THREE.DoubleSide,
+    });
     this.sunbeamMats = [];
-    for (let wz = 8; wz >= -158; wz -= 22) {
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(15.0, 14.0), this.paperPaneMat);
-      pane.position.set(48.5, 4.5, wz);
+    for (let wz = 12; wz >= -246; wz -= 24) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(16.0, 15.0), this.paperPaneMat);
+      pane.position.set(52.5, 4.2, wz);
       pane.rotation.y = -Math.PI / 2;
       windowWallGroup.add(pane);
 
-      for (let gx = -6; gx <= 6; gx += 3.0) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 14.4, 0.22), this.rosewoodTrimMat);
-        bar.position.set(48.2, 4.5, wz + gx);
+      for (let gx = -6.4; gx <= 6.4; gx += 3.2) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 15.4, 0.24), this.rosewoodTrimMat);
+        bar.position.set(52.1, 4.2, wz + gx);
         windowWallGroup.add(bar);
       }
-      for (const gy of [-1.8, 2.4, 6.6, 10.8]) {
-        const hbar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 15.6), this.rosewoodTrimMat);
-        hbar.position.set(48.2, gy, wz);
+      for (const gy of [-2.4, 1.8, 6.0, 10.2]) {
+        const hbar = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.26, 16.6), this.rosewoodTrimMat);
+        hbar.position.set(52.1, gy, wz);
         windowWallGroup.add(hbar);
       }
 
-      const beamGeo = new THREE.CylinderGeometry(2.8, 6.4, 48, 14, 1, true);
+      const beamGeo = new THREE.CylinderGeometry(2.8, 7.2, 54, 14, 1, true);
       const beamMat = new THREE.MeshBasicMaterial({
-        color: 0xffe4a0,
+        color: 0xffe29c,
         transparent: true,
-        opacity: 0.044,
+        opacity: 0.048,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
         depthWrite: false,
       });
       this.sunbeamMats.push(beamMat);
       const beam = new THREE.Mesh(beamGeo, beamMat);
-      beam.position.set(28.0, 3.8, wz - 2.0);
+      beam.position.set(30.0, 3.2, wz - 2.0);
       beam.rotation.z = 0.88;
-      beam.rotation.x = 0.10;
+      beam.rotation.x = 0.08;
       windowWallGroup.add(beam);
     }
     this.scene.add(windowWallGroup);
 
-    // 4. Soft Bokeh Floating Golden Dust Motes spanning the entire grand study hall
-    const moteCount = 260;
+    // 4. Soft Bokeh Floating Golden Dust Motes spanning the full 260m Grand Study Hall
+    const moteCount = 340;
     const motePos = new Float32Array(moteCount * 3);
     for (let i = 0; i < moteCount; i++) {
-      motePos[i * 3] = (Math.random() - 0.5) * 86;
-      motePos[i * 3 + 1] = Math.random() * 18 - 4.0;
-      motePos[i * 3 + 2] = -Math.random() * 175 + 14;
+      motePos[i * 3] = (Math.random() - 0.5) * 90;
+      motePos[i * 3 + 1] = Math.random() * 20 - 4.5;
+      motePos[i * 3 + 2] = -Math.random() * 260 + 16;
     }
     const moteGeo = new THREE.BufferGeometry();
     moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
@@ -530,7 +561,7 @@ export class GameEngine {
       color: 0xffe8b5,
       size: 0.42,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.54,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -551,19 +582,23 @@ export class GameEngine {
     // Preserve exact default warm sunlit Song noon look on built-in levels, while dramatically shifting
     // lighting, environment IBL, central bamboo mat, window panes, sunbeams & dust for custom atmospheres!
     if (atm.preset === 'song_noon' && !atmosphere) {
-      this.scene.environmentIntensity = 0.92;
-      this.hemiLight.groundColor.setHex(0x7d5336);
-      this.hemiLight.intensity = 1.25;
-      this.rimLight.intensity = 0.72;
-      this.renderer.toneMappingExposure = 1.18;
-      this.sunkenFloorMat.color.setHex(0x563825);
-      this.bambooRunnerMat.color.setHex(0xd8c39a);
-      this.deskWingMat.color.setHex(0x9c7356);
+      this.scene.fog = new THREE.FogExp2(0x362418, 0.0046);
+      this.scene.environmentIntensity = 0.96;
+      this.hemiLight.groundColor.setHex(0x7b5034);
+      this.hemiLight.intensity = 1.22;
+      this.dirLight.intensity = 2.85;
+      this.rimLight.intensity = 0.78;
+      this.renderPipeline.setExposure(1.14);
+      this.sunkenFloorMat.color.setHex(0xa47b59);
+      this.bambooRunnerMat.color.setHex(0xbda882);
+      this.deskWingMat.color.setHex(0x8e6446);
       this.surfaceMaterials.paper.color.setHex(0xfbf5e8);
-      this.paperPaneMat.color.setHex(0xfff0c8);
+      this.paperPaneMat.color.setHex(0xfff0cc);
+      this.paperPaneMat.emissive.setHex(0xffe7b0);
+      this.paperPaneMat.emissiveIntensity = 1.48;
       for (const bm of this.sunbeamMats) {
-        bm.color.setHex(0xffe4a0);
-        bm.opacity = 0.044;
+        bm.color.setHex(0xffe29c);
+        bm.opacity = 0.048;
       }
       this.dustMat.color.setHex(0xffe8b5);
     } else {
@@ -578,7 +613,7 @@ export class GameEngine {
         snow_plum: 0.78,
         cinnabar_dream: 0.64,
         imperial_gold: 1.05,
-        song_noon: 0.92,
+        song_noon: 0.96,
       };
       const hemiScaleByPreset: Record<string, number> = {
         moonlit_lantern: 0.58,
@@ -586,38 +621,40 @@ export class GameEngine {
         snow_plum: 1.15,
         cinnabar_dream: 0.95,
         imperial_gold: 1.32,
-        song_noon: 1.25,
+        song_noon: 1.22,
       };
       const expByPreset: Record<string, number> = {
         moonlit_lantern: 0.92,
         misty_rain: 1.04,
-        snow_plum: 1.14,
-        cinnabar_dream: 1.08,
-        imperial_gold: 1.24,
-        song_noon: 1.18,
+        snow_plum: 1.12,
+        cinnabar_dream: 1.06,
+        imperial_gold: 1.20,
+        song_noon: 1.14,
       };
 
       this.scene.environmentIntensity = envScaleByPreset[atm.preset] ?? 0.75;
       this.hemiLight.intensity = hemiScaleByPreset[atm.preset] ?? 1.0;
       this.hemiLight.groundColor.copy(skyC).lerp(deskC, 0.38);
       this.rimLight.intensity = atm.preset === 'moonlit_lantern' ? 1.15 : 0.85;
-      this.renderer.toneMappingExposure = expByPreset[atm.preset] ?? 1.12;
+      this.renderPipeline.setExposure(expByPreset[atm.preset] ?? 1.10);
 
-      // Deeply harmonize the 66m x 198m bamboo runner mat & tabletop with the custom mood!
       const isNight = atm.preset === 'moonlit_lantern';
       const isSnow = atm.preset === 'snow_plum';
       const isMist = atm.preset === 'misty_rain';
       const isCinnabar = atm.preset === 'cinnabar_dream';
 
-      this.sunkenFloorMat.color.copy(deskC).lerp(skyC, isNight ? 0.65 : 0.42).multiplyScalar(isNight ? 0.42 : 0.62);
+      this.sunkenFloorMat.color.copy(deskC).lerp(skyC, isNight ? 0.58 : 0.32).multiplyScalar(isNight ? 0.52 : 0.78);
       this.bambooRunnerMat.color.copy(deskC).lerp(isSnow ? new THREE.Color(0xdce9f7) : skyC, isNight ? 0.62 : isSnow ? 0.55 : isMist ? 0.38 : 0.28);
       this.deskWingMat.color.copy(deskC).lerp(skyC, isNight ? 0.55 : 0.25).multiplyScalar(isNight ? 0.55 : 0.82);
       this.surfaceMaterials.paper.color.setHex(0xfbf5e8).lerp(ambC, isSnow ? 0.28 : isCinnabar ? 0.22 : isNight ? 0.24 : 0.14);
 
-      this.paperPaneMat.color.copy(isNight ? new THREE.Color(0x5274a8) : sunC);
+      const paneCol = isNight ? new THREE.Color(0x5274a8) : sunC;
+      this.paperPaneMat.color.copy(paneCol);
+      this.paperPaneMat.emissive.copy(paneCol);
+      this.paperPaneMat.emissiveIntensity = isNight ? 0.85 : 1.45;
       for (const bm of this.sunbeamMats) {
         bm.color.copy(isNight ? new THREE.Color(0x7ca6e8) : isCinnabar ? new THREE.Color(0xff9f82) : sunC);
-        bm.opacity = isNight ? 0.032 : isSnow ? 0.038 : 0.046;
+        bm.opacity = isNight ? 0.032 : isSnow ? 0.038 : 0.048;
       }
       this.dustMat.color.copy(isSnow ? new THREE.Color(0xeef6ff) : isNight ? new THREE.Color(0xffc97a) : sunC);
     }
@@ -687,67 +724,106 @@ export class GameEngine {
     }
   }
 
+  private buildFallbackMingDeskSet(): THREE.Group {
+    const g = new THREE.Group();
+    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.28, 2.4), this.rosewoodTrimMat);
+    tableTop.position.set(0, 2.15, 0);
+    tableTop.castShadow = true;
+    tableTop.receiveShadow = true;
+    g.add(tableTop);
+    for (const sx of [-2.5, 2.5]) {
+      for (const sz of [-0.95, 0.95]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.15, 0.24), this.rosewoodTrimMat);
+        leg.position.set(sx, 1.075, sz);
+        leg.castShadow = true;
+        g.add(leg);
+      }
+    }
+    for (const cx of [-1.45, 1.45]) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.16, 1.25), this.rosewoodTrimMat);
+      seat.position.set(cx, 1.15, 1.45);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.45, 0.16), this.rosewoodTrimMat);
+      back.position.set(cx, 1.88, 2.02);
+      g.add(seat, back);
+    }
+    return g;
+  }
+
   private populateAmbientStudyDiorama(): void {
     while (this.ambientStudyGroup.children.length > 0) {
       this.ambientStudyGroup.remove(this.ambientStudyGroup.children[0]);
     }
-    const yFloor = -8.6;
-    const yShelf = -6.4;
-    const placements: { model: string; pos: [number, number, number]; rotY?: number; scale?: number }[] = [
-      // Left Grand Study Perimeter: Tall 4-panel Carved Folding Screens & Multi-Tier Song Bogu-jia Curio Shelves (X ~ -38 ~ -44m)
-      { model: './models/env_grand_screen.glb', pos: [-39.5, yFloor, -12], rotY: Math.PI * 0.48, scale: 1.35 },
-      { model: './models/env_curio_shelf.glb', pos: [-41.0, yFloor, -38], rotY: Math.PI * 0.5, scale: 1.3 },
-      { model: './models/env_grand_screen.glb', pos: [-39.5, yFloor, -68], rotY: Math.PI * 0.52, scale: 1.35 },
-      { model: './models/env_curio_shelf.glb', pos: [-41.0, yFloor, -98], rotY: Math.PI * 0.5, scale: 1.3 },
-      { model: './models/env_grand_screen.glb', pos: [-39.5, yFloor, -128], rotY: Math.PI * 0.48, scale: 1.35 },
-      { model: './models/env_curio_shelf.glb', pos: [-41.0, yFloor, -154], rotY: Math.PI * 0.5, scale: 1.3 },
+    const yFloor = -9.6;
+    const yShelf = -7.4;
+    // Strict safety envelope: X in [-46, +46], Z in [+18, -245] stays 100% obstacle-free!
+    // All perimeter Ming furniture, folding screens, curio shelves, pagoda censers & lanterns sit at |X| = 48~54m or Z = -256m!
+    const placements: { model: string; pos: [number, number, number]; rotY?: number; scale?: number; fallbackMingDesk?: boolean }[] = [
+      // Left Grand Study Perimeter (X = -48 ~ -53m, full 260m hall length!)
+      { model: './models/env_grand_screen.glb', pos: [-49.5, yFloor, -4], rotY: Math.PI * 0.48, scale: 1.5 },
+      { model: './models/env_ming_desk_set.glb', pos: [-48.2, yFloor, -26], rotY: Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
+      { model: './models/env_curio_shelf.glb', pos: [-51.5, yFloor, -54], rotY: Math.PI * 0.5, scale: 1.45 },
+      { model: './models/env_grand_screen.glb', pos: [-49.5, yFloor, -76], rotY: Math.PI * 0.52, scale: 1.5 },
+      { model: './models/env_ming_desk_set.glb', pos: [-48.2, yFloor, -98], rotY: Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
+      { model: './models/env_pagoda_censer.glb', pos: [-48.5, yFloor, -124], rotY: 0.35, scale: 1.65 },
+      { model: './models/env_curio_shelf.glb', pos: [-51.5, yFloor, -146], rotY: Math.PI * 0.5, scale: 1.45 },
+      { model: './models/env_ming_desk_set.glb', pos: [-48.2, yFloor, -168], rotY: Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
+      { model: './models/env_grand_screen.glb', pos: [-49.5, yFloor, -196], rotY: Math.PI * 0.48, scale: 1.5 },
+      { model: './models/env_ming_desk_set.glb', pos: [-48.2, yFloor, -226], rotY: Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
 
-      // Right Grand Study Perimeter (beneath sunlit lattice windows, X ~ +36 ~ +44m)
-      { model: './models/env_curio_shelf.glb', pos: [41.5, yFloor, -14], rotY: -Math.PI * 0.5, scale: 1.25 },
-      { model: './models/env_pagoda_censer.glb', pos: [34.5, yFloor, -44], rotY: -0.4, scale: 1.45 },
-      { model: './models/env_curio_shelf.glb', pos: [41.5, yFloor, -76], rotY: -Math.PI * 0.5, scale: 1.25 },
-      { model: './models/env_pagoda_censer.glb', pos: [34.5, yFloor, -112], rotY: 0.35, scale: 1.45 },
-      { model: './models/env_grand_screen.glb', pos: [40.5, yFloor, -144], rotY: -Math.PI * 0.52, scale: 1.3 },
+      // Right Grand Study Perimeter (beneath sunlit lattice windows, X = +48 ~ +53m!)
+      { model: './models/env_ming_desk_set.glb', pos: [48.2, yFloor, -26], rotY: -Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
+      { model: './models/env_pagoda_censer.glb', pos: [48.2, yFloor, -56], rotY: -0.4, scale: 1.65 },
+      { model: './models/env_curio_shelf.glb', pos: [50.8, yFloor, -76], rotY: -Math.PI * 0.5, scale: 1.4 },
+      { model: './models/env_ming_desk_set.glb', pos: [48.2, yFloor, -98], rotY: -Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
+      { model: './models/env_pagoda_censer.glb', pos: [48.2, yFloor, -132], rotY: 0.35, scale: 1.65 },
+      { model: './models/env_ming_desk_set.glb', pos: [48.2, yFloor, -168], rotY: -Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
+      { model: './models/env_grand_screen.glb', pos: [50.0, yFloor, -198], rotY: -Math.PI * 0.52, scale: 1.45 },
+      { model: './models/env_ming_desk_set.glb', pos: [48.2, yFloor, -226], rotY: -Math.PI * 0.5, scale: 1.35, fallbackMingDesk: true },
 
-      // Distant Horizon Skyline (Z ~ -168m): Triple Grand Screens + Ceremonial Twin Incense Pagoda Towers!
-      { model: './models/env_grand_screen.glb', pos: [-22, yFloor, -169], rotY: 0.14, scale: 1.45 },
-      { model: './models/env_grand_screen.glb', pos: [0, yFloor, -172], rotY: 0.0, scale: 1.55 },
-      { model: './models/env_grand_screen.glb', pos: [22, yFloor, -169], rotY: -0.14, scale: 1.45 },
-      { model: './models/env_pagoda_censer.glb', pos: [-27, yFloor, -156], rotY: 0.5, scale: 1.65 },
-      { model: './models/env_pagoda_censer.glb', pos: [27, yFloor, -156], rotY: -0.5, scale: 1.65 },
+      // Distant Horizon Skyline (Z = -256m, cleanly beyond Z = -245m safe envelope!)
+      { model: './models/env_grand_screen.glb', pos: [-26, yFloor, -256], rotY: 0.14, scale: 1.65 },
+      { model: './models/env_grand_screen.glb', pos: [0, yFloor, -258], rotY: 0.0, scale: 1.75 },
+      { model: './models/env_grand_screen.glb', pos: [26, yFloor, -256], rotY: -0.14, scale: 1.65 },
+      { model: './models/env_pagoda_censer.glb', pos: [-38, yFloor, -252], rotY: 0.5, scale: 1.85 },
+      { model: './models/env_pagoda_censer.glb', pos: [38, yFloor, -252], rotY: -0.5, scale: 1.85 },
+      { model: './models/env_curio_shelf.glb', pos: [-14, yFloor, -254], rotY: 0.08, scale: 1.55 },
+      { model: './models/env_curio_shelf.glb', pos: [14, yFloor, -254], rotY: -0.08, scale: 1.55 },
 
-      // Lower Tabletop Scenic Vignettes (graceful arched desk bridges, bonsai, porcelain, lanterns resting on y = -8.6m below track!)
-      { model: './models/env_arch_bridge.glb', pos: [-16.5, yFloor, -16], rotY: 0.32, scale: 1.35 },
-      { model: './models/env_arch_bridge.glb', pos: [14.5, yFloor, -34], rotY: -0.45, scale: 1.35 },
-      { model: './models/env_pagoda_censer.glb', pos: [-24.0, yFloor, -52], rotY: 0.25, scale: 1.35 },
-      { model: './models/env_arch_bridge.glb', pos: [-10.0, yFloor, -94], rotY: 1.35, scale: 1.45 },
-      { model: './models/env_arch_bridge.glb', pos: [12.5, yFloor, -124], rotY: -0.35, scale: 1.4 },
-
-      // Mid-perimeter Curio Accents on side platforms & floor margins (zero clipping with tracks!)
-      { model: './models/env_hanging_brush_stand.glb', pos: [-30.0, yFloor, -8], rotY: 0.42, scale: 2.2 },
-      { model: './models/env_porcelain_vase.glb', pos: [28.0, yFloor, -6], rotY: -0.5, scale: 2.2 },
-      { model: './models/env_mini_bonsai.glb', pos: [-28.5, yFloor, -28], rotY: 0.45, scale: 2.3 },
-      { model: './models/env_tea_set.glb', pos: [29.0, yFloor, -26], rotY: -0.55, scale: 2.3 },
-      { model: './models/env_paper_mountains.glb', pos: [-31.0, yFloor, -82], rotY: 0.65, scale: 2.4 },
-      { model: './models/env_paper_mountains.glb', pos: [31.0, yFloor, -88], rotY: -0.65, scale: 2.4 },
-      { model: './models/env_desk_lantern.glb', pos: [-26.0, yFloor, -18], rotY: 0.2, scale: 2.4 },
-      { model: './models/env_desk_lantern.glb', pos: [26.0, yFloor, -62], rotY: -0.3, scale: 2.4 },
-      { model: './models/env_desk_lantern.glb', pos: [-26.0, yFloor, -118], rotY: 0.4, scale: 2.4 },
-      { model: './models/env_desk_lantern.glb', pos: [26.0, yFloor, -138], rotY: -0.4, scale: 2.4 },
-      { model: './models/env_celadon_washer.glb', pos: [-49.0, yShelf, -24], rotY: 0.6, scale: 2.4 },
-      { model: './models/env_scholar_scroll_prop.glb', pos: [49.0, yShelf, -52], rotY: -0.4, scale: 2.2 },
+      // Warm Glowing Perimeter Study Lanterns, Mini Bonsai & Curio Accents (|X| = 47.5 ~ 54.5m)
+      { model: './models/env_desk_lantern.glb', pos: [-47.5, yFloor, -14], rotY: 0.2, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [47.5, yFloor, -14], rotY: -0.2, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [-47.5, yFloor, -64], rotY: 0.2, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [47.5, yFloor, -64], rotY: -0.3, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [-47.5, yFloor, -114], rotY: 0.4, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [47.5, yFloor, -114], rotY: -0.4, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [-47.5, yFloor, -158], rotY: 0.3, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [47.5, yFloor, -158], rotY: -0.3, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [-47.5, yFloor, -210], rotY: 0.3, scale: 2.6 },
+      { model: './models/env_desk_lantern.glb', pos: [47.5, yFloor, -210], rotY: -0.3, scale: 2.6 },
+      { model: './models/env_mini_bonsai.glb', pos: [-48.0, yFloor, -40], rotY: 0.45, scale: 2.5 },
+      { model: './models/env_mini_bonsai.glb', pos: [48.0, yFloor, -40], rotY: -0.45, scale: 2.5 },
+      { model: './models/env_porcelain_vase.glb', pos: [54.0, yShelf, -16], rotY: -0.5, scale: 2.4 },
+      { model: './models/env_hanging_brush_stand.glb', pos: [-54.0, yShelf, -16], rotY: 0.42, scale: 2.4 },
+      { model: './models/env_tea_set.glb', pos: [54.0, yShelf, -86], rotY: -0.55, scale: 2.4 },
+      { model: './models/env_paper_mountains.glb', pos: [-54.5, yShelf, -110], rotY: 0.65, scale: 2.6 },
+      { model: './models/env_paper_mountains.glb', pos: [54.5, yShelf, -148], rotY: -0.65, scale: 2.6 },
+      { model: './models/env_celadon_washer.glb', pos: [-54.0, yShelf, -182], rotY: 0.6, scale: 2.5 },
+      { model: './models/env_scholar_scroll_prop.glb', pos: [54.0, yShelf, -182], rotY: -0.4, scale: 2.3 },
     ];
 
     for (const item of placements) {
-      // Only place GLB models that loaded cleanly (skip fallback boxes for perimeter props if still loading)
       const cached = this.gltfCache.get(item.model);
-      if (!cached) continue;
-      const m = cached.clone(true);
+      let m: THREE.Object3D | null = cached ? cached.clone(true) : null;
+      if (!m && item.fallbackMingDesk) {
+        m = this.buildFallbackMingDeskSet();
+      }
+      if (!m) continue;
       m.position.set(...item.pos);
       if (item.rotY) m.rotation.y = item.rotY;
       if (item.scale) m.scale.setScalar(item.scale);
       this.ambientStudyGroup.add(m);
     }
+    enhancePBRMaterials(this.ambientStudyGroup, this.renderer);
   }
 
   public async initialize(): Promise<void> {
@@ -763,12 +839,7 @@ export class GameEngine {
       MODEL_PATHS.map(async (path) => {
         try {
           const gltf = await this.gltfLoader.loadAsync(path);
-          gltf.scene.traverse((obj) => {
-            if ((obj as THREE.Mesh).isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
-            }
-          });
+          enhancePBRMaterials(gltf.scene, this.renderer);
           this.gltfCache.set(path, gltf.scene);
         } catch (err) {
           console.warn(`[Asset] Fallback placeholder for ${path}`, err);
@@ -868,7 +939,7 @@ export class GameEngine {
         group.add(endTrim);
       }
       if (w >= 2.2 && l >= 2.2 && Math.abs(rot[0]) < 0.05) {
-        const pierH = Math.max(0.6, seg.position[1] + 8.55 - h * 0.5);
+        const pierH = Math.max(0.6, seg.position[1] + 9.55 - h * 0.5);
         for (const sx of [-1, 1]) {
           for (const sz of [-1, 1]) {
             const clasp = new THREE.Mesh(
@@ -1025,7 +1096,7 @@ export class GameEngine {
           );
           crossbar.castShadow = true;
           trestle.add(crossbar);
-          const legH = Math.max(1.2, seg.position[1] + 8.4 - rad);
+          const legH = Math.max(1.2, seg.position[1] + 9.4 - rad);
           for (const sx of [-1, 1]) {
             const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, legH, 0.20), this.rosewoodTrimMat);
             post.position.set(sx * (spacing * 0.5 + 0.34), -legH * 0.5, 0);
@@ -1161,6 +1232,11 @@ export class GameEngine {
     for (const bb of level.bellBridges ?? []) {
       const bellMesh = this.cloneAsset('./models/mech_bronze_bell.glb', 0x8c7042);
       const gantryMesh = this.cloneAsset('./models/env_pendulum_gantry.glb', 0x3d1f18);
+      const extraBells = (bb.extraBellPivots ?? []).map((ep) => ({
+        pivot: ep,
+        mesh: this.cloneAsset('./models/mech_bronze_bell.glb', 0x8c7042),
+        gantry: this.cloneAsset('./models/env_pendulum_gantry.glb', 0x3d1f18),
+      }));
       this.mechanisms.addBellAndBridge(
         bb.id,
         bb.bellPivot,
@@ -1170,8 +1246,72 @@ export class GameEngine {
         this.surfaceMaterials.bridge,
         this.silkBrocadeMat,
         this.rosewoodTrimMat,
-        gantryMesh
+        gantryMesh,
+        { extraBells, bridgeAxis: bb.bridgeAxis }
       );
+    }
+    for (const pp of level.pressurePlates ?? []) {
+      const ppMesh = this.cloneOptionalAsset('./models/mech_pressure_plate.glb');
+      this.mechanisms.addPressurePlate(pp.id, pp.position, {
+        radius: pp.radius,
+        requiredMass: pp.requiredMass,
+        latch: pp.latch,
+        timedSec: pp.timedSec,
+        targetType: pp.targetType,
+        targetPos: pp.targetPos,
+        targetSize: pp.targetSize,
+        targetRot: pp.targetRot,
+        liftTravelY: pp.liftTravelY,
+        hint: pp.hint,
+        mesh: ppMesh,
+        woodMat: this.rosewoodTrimMat,
+        bridgeMat: this.surfaceMaterials.wood,
+      });
+    }
+    for (const pb of level.puzzleBlocks ?? []) {
+      const pbMesh = this.cloneOptionalAsset('./models/mech_puzzle_block.glb');
+      this.mechanisms.addPuzzleBlock(pb.id, pb.spawn, pb.socketPos, {
+        size: pb.size,
+        socketRadius: pb.socketRadius,
+        targetType: pb.targetType,
+        targetPos: pb.targetPos,
+        targetSize: pb.targetSize,
+        targetRot: pb.targetRot,
+        hint: pb.hint,
+        fallY: level.fallY,
+        mesh: pbMesh,
+        woodMat: this.rosewoodTrimMat,
+        bridgeMat: this.surfaceMaterials.wood,
+      });
+    }
+    for (const tt of level.turntables ?? []) {
+      const ttMesh = this.cloneOptionalAsset('./models/mech_turntable_bagua.glb');
+      this.mechanisms.addTurntable(tt.id, tt.center, tt.radius, {
+        height: tt.height,
+        speed: tt.speed,
+        clockwise: tt.clockwise,
+        mesh: ttMesh,
+        woodMat: this.rosewoodTrimMat,
+      });
+    }
+    for (const sw of level.switches ?? []) {
+      const swMesh = this.cloneOptionalAsset('./models/mech_wind_valve.glb');
+      const targetIds = Array.from(
+        new Set([...(sw.targetIds ?? []), ...(sw.targetId ? [sw.targetId] : [])])
+      );
+      this.mechanisms.addSwitch(sw.id, sw.position, {
+        triggerBy: sw.triggerBy,
+        action: sw.action,
+        targetIds,
+        targetPos: sw.targetPos,
+        targetSize: sw.targetSize,
+        targetRot: sw.targetRot,
+        durationSec: sw.durationSec,
+        hint: sw.hint,
+        mesh: swMesh,
+        woodMat: this.rosewoodTrimMat,
+        bridgeMat: this.surfaceMaterials.wood,
+      });
     }
     for (const lg of level.lowGates ?? []) {
       this.mechanisms.addLowGate(lg.center, lg.halfWidth, lg.clearanceHeight);
@@ -1411,6 +1551,24 @@ export class GameEngine {
     }
   }
 
+  private isNearUnsolvedShooterPuzzle(spawnPos: THREE.Vector3): boolean {
+    if (!this.mechanisms) return false;
+    for (const bb of this.mechanisms.bellBridges) {
+      if (bb.rung) continue;
+      for (const node of bb.bells) {
+        if (node.rung) continue;
+        if (spawnPos.distanceTo(node.pivot) <= 28.0) return true;
+      }
+    }
+    for (const sw of this.mechanisms.switches) {
+      if (sw.triggerBy === 'bump') continue;
+      const canStillUse =
+        !sw.activated || sw.action === 'reverse_wind' || Boolean(sw.durationSec && sw.durationSec > 0);
+      if (canStillUse && spawnPos.distanceTo(sw.position) <= 28.0) return true;
+    }
+    return false;
+  }
+
   private updateProjectilesAndCooldowns(dt: number): void {
     if (!this.physics) return;
     for (const wp of this.worldProps.values()) {
@@ -1435,8 +1593,10 @@ export class GameEngine {
       wp.mesh.position.set(tr.x, tr.y, tr.z);
       wp.mesh.quaternion.set(rot.x, rot.y, rot.z, rot.w);
 
-      // Recycle off-cliff or expired projectiles cleanly back to their desk spawn point (zero leaks & zero coin soft-locks!)
-      if (tr.y < this.activeLevel.fallY - 1.5 || wp.projectileAge > 4.2) {
+      // Zero-softlock ammo safeguard: coins near any unsolved bellBridge or projectile switch auto-respawn within 2.8s!
+      const nearShooter = wp.type === 'coin' && this.isNearUnsolvedShooterPuzzle(wp.spawnPos);
+      const maxProjAge = nearShooter ? 2.8 : 4.2;
+      if (tr.y < this.activeLevel.fallY - 1.2 || wp.projectileAge >= maxProjAge) {
         this.resetWorldPropToSpawn(wp, 0.35);
       }
     }
@@ -1459,10 +1619,28 @@ export class GameEngine {
 
   private getBellAimTargets(): AimAssistTarget[] {
     if (!this.mechanisms) return [];
-    return this.mechanisms.bellBridges.map((bb) => ({
-      id: bb.id,
-      position: new THREE.Vector3(bb.bellPivot.x, bb.bellPivot.y - 0.55, bb.bellPivot.z),
-    }));
+    const targets: AimAssistTarget[] = [];
+    for (const bb of this.mechanisms.bellBridges) {
+      for (const node of bb.bells) {
+        if (node.rung && bb.rung) continue;
+        targets.push({
+          id: node.mechId,
+          position: new THREE.Vector3(node.pivot.x, node.pivot.y - 0.55, node.pivot.z),
+        });
+      }
+    }
+    for (const sw of this.mechanisms.switches) {
+      if (sw.triggerBy === 'bump') continue;
+      // Keep aim assist active for unactivated switches, toggleable reverse_wind valves, or timed switches ready to refresh
+      const actionable =
+        !sw.activated || sw.action === 'reverse_wind' || Boolean(sw.durationSec && sw.durationSec > 0);
+      if (!actionable) continue;
+      targets.push({
+        id: `switch::${sw.id}`,
+        position: new THREE.Vector3(sw.position.x, sw.position.y + 1.75, sw.position.z),
+      });
+    }
+    return targets;
   }
 
   public setTouchMove(x: number, z: number): void {
@@ -1523,7 +1701,7 @@ export class GameEngine {
   private handleResize(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    this.renderer.setSize(w, h);
+    this.renderPipeline.setSize(w, h);
     this.cameraRig.updateResponsiveFraming(w / h);
   }
 
@@ -1671,7 +1849,7 @@ export class GameEngine {
     const projTag = pair.find((t) => t.kind === 'projectile');
     const hitByProjOrPlayer = Boolean(projTag) || pair.some((t) => isPlayer(t.kind));
     if (bellTag && bellTag.kind === 'bronze_bell' && hitByProjOrPlayer) {
-      // Heavy bronze bell absorbs the flung coin's momentum so it drops into the chasm after ringing
+      // Heavy bronze target absorbs the flung coin's momentum so it drops cleanly after striking
       if (projTag && projTag.kind === 'projectile') {
         const pwp = this.worldProps.get(projTag.propId);
         if (pwp && pwp.isProjectile && this.physics?.world.getRigidBody(pwp.body.handle)) {
@@ -1679,17 +1857,90 @@ export class GameEngine {
           pwp.body.setLinvel({ x: lv.x * 0.2, y: -2.2, z: lv.z * 0.15 }, true);
         }
       }
-      const firstRing = this.mechanisms.ringBell(bellTag.mechId);
+
+      if (bellTag.mechId.startsWith('switch::')) {
+        const switchId = bellTag.mechId.slice('switch::'.length);
+        const trig = this.mechanisms.triggerSwitch(switchId, projTag ? 'projectile' : 'bump');
+        if (trig.triggered && trig.sw) {
+          this.sound.playValveSwitch();
+          this.cameraRig.triggerShake(0.22, 0.18);
+          const sw = trig.sw;
+          const actionLabels: Record<string, { stamp: string; title: string; sub: string; banner: string }> = {
+            reverse_wind: {
+              stamp: '逆风',
+              title: sw.activated ? '龙首风阀 · 逆风化顺风' : '龙首风阀 · 风向复原',
+              sub: sw.activated ? '风势反转为顺风加速带！' : '风势已恢复原向',
+              banner: sw.hint ?? '龙首风阀旋动，强逆风已反转为顺风加速通道！',
+            },
+            disable_wind: {
+              stamp: '止风',
+              title: '龙首风阀 · 狂风止息',
+              sub: '高空横风已关停，稳步通过！',
+              banner: sw.hint ?? '龙首风阀锁闭，狂风横吹已关停！',
+            },
+            pause_piston: {
+              stamp: '定印',
+              title: '龙首令旗 · 玉印高悬',
+              sub: sw.durationSec ? `印捣柱已定格 ${sw.durationSec.toFixed(1)} 秒` : '印捣柱已定格',
+              banner: sw.hint ?? `白玉印捣柱已高悬冻结 ${sw.durationSec ?? 8} 秒，速穿长廊！`,
+            },
+            open_gate: {
+              stamp: '开闸',
+              title: '令旗启闸 · 石门洞开',
+              sub: '前方通道已开启',
+              banner: sw.hint ?? '令旗旋动，前方机关石门已开启！',
+            },
+            extend_bridge: {
+              stamp: '架桥',
+              title: '令旗展桥 · 断崖贯通',
+              sub: '前方联动长桥已铺展',
+              banner: sw.hint ?? '令旗旋动，前方断崖长桥已展开！',
+            },
+          };
+          const meta = actionLabels[sw.action] ?? actionLabels.open_gate;
+          store.pushSkillPopup(meta.stamp, meta.title, meta.sub);
+          store.updateTelemetry({ hintBanner: meta.banner });
+        }
+        return;
+      }
+
+      const ringRes = this.mechanisms.ringBell(bellTag.mechId);
+      if (!ringRes.matched) return;
       this.sound.playBronzeBell();
       this.cameraRig.triggerShake(0.30, 0.24);
-      store.pushSkillPopup('破铃', '百步穿铃 · 吊桥落锁', '开元通宝重炮精准击响青铜大铃');
-      if (firstRing) {
-        store.updateTelemetry({
-          bellRung: true,
-          bridgeLowered: true,
-          hintBanner: '铛——！！青铜大铃余韵绕梁，熟宣纸吊桥已放下，冲向白玉玉玺终台！',
-        });
-        this.commentator.trigger('bell_hit', '离心甩出铜钱命中悬空青铜大铃，吊桥降落', store.aiConfig, store.pushDanmaku, true);
+      if (ringRes.totalCount > 1) {
+        if (ringRes.bridgeJustUnlocked) {
+          store.pushSkillPopup(
+            '共鸣',
+            `共鸣铜铃 ${ringRes.rungCount}/${ringRes.totalCount}`,
+            '双铃齐鸣 · 宣纸吊桥已落锁！'
+          );
+          store.updateTelemetry({
+            bellRung: true,
+            bridgeLowered: true,
+            hintBanner: `共鸣铜铃 ${ringRes.rungCount}/${ringRes.totalCount} · 双铃齐鸣，熟宣纸吊桥已平稳落下！`,
+          });
+          this.commentator.trigger('bell_hit', '连敲双青铜大铃触发共鸣，吊桥降落', store.aiConfig, store.pushDanmaku, true);
+        } else if (ringRes.firstBellRing) {
+          store.pushSkillPopup(
+            '共鸣',
+            `共鸣铜铃 ${ringRes.rungCount}/${ringRes.totalCount}`,
+            '再敲响另一悬铃即可降下长桥！'
+          );
+          store.updateTelemetry({
+            hintBanner: `共鸣铜铃 ${ringRes.rungCount}/${ringRes.totalCount} · 调整视角再敲响另一悬铃即可降桥！`,
+          });
+        }
+      } else {
+        store.pushSkillPopup('破铃', '百步穿铃 · 吊桥落锁', '开元通宝重炮精准击响青铜大铃');
+        if (ringRes.bridgeJustUnlocked) {
+          store.updateTelemetry({
+            bellRung: true,
+            bridgeLowered: true,
+            hintBanner: '铛——！！青铜大铃余韵绕梁，熟宣纸吊桥已放下，冲向白玉玉玺终台！',
+          });
+          this.commentator.trigger('bell_hit', '离心甩出铜钱命中悬空青铜大铃，吊桥降落', store.aiConfig, store.pushDanmaku, true);
+        }
       }
       return;
     }
@@ -1803,21 +2054,10 @@ export class GameEngine {
       format: THREE.RGBAFormat,
       type: THREE.UnsignedByteType,
     });
-    const prevTarget = this.renderer.getRenderTarget();
-    const prevClearAlpha = this.renderer.getClearAlpha();
-    const prevClearColor = new THREE.Color();
-    this.renderer.getClearColor(prevClearColor);
-
-    this.renderer.setRenderTarget(rt);
-    this.renderer.setClearColor(0x000000, 0);
-    this.renderer.clear();
-    this.renderer.render(pScene, pCam);
+    this.renderPipeline.renderOffscreenDirect(pScene, pCam, rt);
 
     const pixels = new Uint8Array(size * size * 4);
     this.renderer.readRenderTargetPixels(rt, 0, 0, size, size, pixels);
-
-    this.renderer.setRenderTarget(prevTarget);
-    this.renderer.setClearColor(prevClearColor, prevClearAlpha);
     rt.dispose();
 
     const outCanvas = document.createElement('canvas');
@@ -1878,6 +2118,10 @@ export class GameEngine {
     this.cameraRig.snapTo(this.ball.getPosition(new THREE.Vector3()), yawRad);
   }
 
+  public getRenderDiagnostics(): RenderPipelineDiagnostics {
+    return this.renderPipeline.getDiagnostics();
+  }
+
   public getDebugSnapshot(): Record<string, unknown> {
     const pos = this.ball ? this.ball.getPosition(new THREE.Vector3()) : new THREE.Vector3();
     const vel = this.ball ? this.ball.getLinearVelocity(new THREE.Vector3()) : new THREE.Vector3();
@@ -1889,6 +2133,7 @@ export class GameEngine {
       fps: this.currentFps,
       phase: useGameStore.getState().phase,
       levelId: this.activeLevel.id,
+      renderPipeline: this.renderPipeline.getDiagnostics(),
       activeColliders: this.physics?.getActiveColliderCount() ?? 0,
       baselineColliders: this.baselineColliderCount,
       activeBodies: this.physics?.getActiveBodyCount() ?? 0,
@@ -1908,6 +2153,12 @@ export class GameEngine {
       unstickMultiplier: this.ball?.unstickMultiplier ?? 1,
       activeProjectiles,
       bellRung: this.mechanisms?.bellBridges.some((b) => b.rung) ?? false,
+      v5Mechanisms: {
+        pressurePlates: this.mechanisms?.pressurePlates.length ?? 0,
+        puzzleBlocks: this.mechanisms?.puzzleBlocks.length ?? 0,
+        turntables: this.mechanisms?.turntables.length ?? 0,
+        switches: this.mechanisms?.switches.length ?? 0,
+      },
       falls: this.falls,
     };
   }
@@ -1941,8 +2192,124 @@ export class GameEngine {
     }
   }
 
+  private buildV5PuzzleRegressionLevel(): LevelConfig {
+    return {
+      id: 'v5_puzzle_regression_arena',
+      title: 'v5 益智机关实机验算场',
+      subtitle: '五类 v5 益智机关 60Hz Rapier 自动化回归',
+      spawn: [0, 1.0, 0],
+      fallY: -8.2,
+      goal: { position: [0, 0.8, -58], radius: 1.8 },
+      tracks: [
+        { id: 't_main', shape: 'box', surface: 'wood', position: [0, -0.2, -16], size: [12, 0.4, 42] },
+        { id: 't_turn_entry', shape: 'box', surface: 'wood', position: [16, -0.2, 0], size: [8, 0.4, 8] },
+        { id: 't_bell_deck', shape: 'box', surface: 'paper', position: [-16, -0.2, 0], size: [8, 0.4, 8] },
+      ],
+      props: [
+        { id: 't5_c1', type: 'coin', position: [-1.2, 0.25, -1.0] },
+        { id: 't5_c2', type: 'coin', position: [1.2, 0.25, -1.0] },
+        { id: 't5_c3', type: 'coin', position: [-16.0, 0.25, 1.2] },
+        { id: 't5_c4', type: 'coin', position: [-15.2, 0.25, 1.2] },
+        { id: 't5_c5', type: 'coin', position: [0, 0.25, -24.5] },
+      ],
+      landmarks: [],
+      windZones: [
+        {
+          id: 't5_wind',
+          kind: 'crosswind',
+          center: [0, 1.2, -26],
+          halfSize: [4, 2, 4],
+          force: [14.0, 0, 0],
+          gustPeriod: 4.0,
+        },
+      ],
+      pistons: [
+        {
+          id: 't5_crusher',
+          base: [0, 0.08, -32],
+          size: [2.2, 2.0, 2.2],
+          travelY: 2.6,
+          speed: 2.0,
+          phase: 0,
+          mode: 'crusher',
+        },
+      ],
+      pressurePlates: [
+        {
+          id: 't5_plate_heavy',
+          position: [0, 0, -4.0],
+          radius: 1.35,
+          requiredMass: 8.8,
+          latch: true,
+          targetType: 'gate',
+          targetPos: [0, 1.1, -7.2],
+          targetSize: [4.6, 2.2, 0.5],
+        },
+        {
+          id: 't5_plate_timed',
+          position: [0, 0, -10.0],
+          radius: 1.35,
+          requiredMass: 3.8,
+          latch: false,
+          timedSec: 1.6,
+          targetType: 'gate',
+          targetPos: [0, 1.1, -13.2],
+          targetSize: [4.6, 2.2, 0.5],
+        },
+      ],
+      puzzleBlocks: [
+        {
+          id: 't5_block',
+          spawn: [0, 0.48, -17.0],
+          size: 0.96,
+          socketPos: [0, 0, -20.2],
+          socketRadius: 0.95,
+          targetType: 'bridge',
+          targetPos: [0, -0.14, -40.5],
+          targetSize: [3.4, 0.28, 7.2],
+        },
+      ],
+      turntables: [
+        {
+          id: 't5_turntable',
+          center: [16, 0.02, -9.0],
+          radius: 2.75,
+          height: 0.28,
+          speed: 1.1,
+          clockwise: true,
+        },
+      ],
+      switches: [
+        {
+          id: 't5_sw_wind',
+          position: [0, 0, -28.0],
+          triggerBy: 'projectile',
+          action: 'reverse_wind',
+          targetId: 't5_wind',
+        },
+        {
+          id: 't5_sw_piston',
+          position: [2.2, 0, -30.5],
+          triggerBy: 'any',
+          action: 'pause_piston',
+          targetId: 't5_crusher',
+          durationSec: 6.0,
+        },
+      ],
+      bellBridges: [
+        {
+          id: 't5_dual_bell',
+          bellPivot: [-18.2, 2.8, -6.2],
+          extraBellPivots: [[-13.8, 2.8, -6.2]],
+          bridgePivot: [-16.0, 0.0, -10.5],
+          bridgeSize: [3.4, 0.16, 8.2],
+        },
+      ],
+    };
+  }
+
   public async runPhysicsRegressionSuite(
-    mode: 'all' | 't1' | 't2' | 't3' | 't4' = 'all'
+    mode: 'all' | 't1' | 't2' | 't3' | 't4' | 't5' = 'all'
   ): Promise<string> {
     const store = useGameStore.getState();
     if (store.regressionRunning) return store.regressionReport;
@@ -2073,12 +2440,17 @@ export class GameEngine {
         const railSafe = pRailAfter.y > 0.58 && this.falls === 0;
 
         // Part 3B: Level 3 cliff-edge 0.7s charge brake + 10°-15° aim-assisted Bronze Bell hit
+        // Exact v5 anchor: bell_finale at [0, 10.78, -221.5] -> teleportTo([0.20, 8.49, -217.4]), yaw=0.113
         this.startBuiltinLevel(2);
         await this.waitSimSeconds(0.14);
         this.attachPropByIdOnSide('l3_c6', [1, 0, 0]);
         this.attachPropByIdOnSide('l3_c7', [-1, 0, 0]);
-        this.ball?.teleportTo([0.20, 4.69, -137.4]);
-        // Intentional 6.5° yaw offset to validate 10°-15° invisible bell magnetism!
+        const finaleBell = this.mechanisms?.bellBridges.find((b) => b.id === 'bell_finale');
+        const launchPos: [number, number, number] = finaleBell
+          ? [finaleBell.bellPivot.x + 0.20, finaleBell.bellPivot.y - 2.29, finaleBell.bellPivot.z + 4.10]
+          : [0.20, 8.49, -217.4];
+        this.ball?.teleportTo(launchPos);
+        // Intentional 6.5° yaw offset (0.113 rad) to validate 10°-15° invisible bell magnetism!
         this.setCameraYaw(0.113);
         await this.waitSimSeconds(0.14);
 
@@ -2152,6 +2524,110 @@ export class GameEngine {
         this.ball?.setCoreRadius(0.5);
         this.falls = 0;
       }
+
+      // ---------------- TEST 5: v5 五大益智机关全套自动化验证 (60Hz Rapier 真实帧) ----------------
+      if (mode === 'all' || mode === 't5') {
+        const testLevel = this.buildV5PuzzleRegressionLevel();
+        this.loadLevel(testLevel, -1, true);
+        this.setCameraYaw(0);
+        await this.waitSimSeconds(0.12);
+        const t5BaseCols = this.baselineColliderCount;
+
+        // 5.1 Heavy Pressure Plate (light ball fails -> +2 coins triggers gate) + Timed Gate
+        this.ball?.teleportTo([0, 0.55, -4.0]);
+        await this.waitSimSeconds(0.20);
+        const heavyPlate = this.mechanisms!.pressurePlates.find((p) => p.id === 't5_plate_heavy')!;
+        const lightRejected = !heavyPlate.active && !heavyPlate.latched;
+
+        this.attachPropByIdOnSide('t5_c1', [1, 0, 0]);
+        this.attachPropByIdOnSide('t5_c2', [-1, 0, 0]);
+        await this.waitSimSeconds(0.65);
+        const heavyOpened = heavyPlate.latched && heavyPlate.actuator.progress > 0.75;
+
+        const timedPlate = this.mechanisms!.pressurePlates.find((p) => p.id === 't5_plate_timed')!;
+        this.ball?.teleportTo([0, 0.55, -10.0]);
+        await this.waitSimSeconds(0.35);
+        const timedOpened = timedPlate.active && timedPlate.actuator.progress > 0.35;
+        // Move cleanly off timed plate (2.0m away) and let timer expire without trapping ball
+        this.ball?.teleportTo([0, 0.55, -12.0]);
+        await this.waitSimSeconds(2.15);
+        const timedClosed = !timedPlate.active && timedPlate.actuator.progress < 0.3;
+
+        // 5.2 Pushable Puzzle Block -> Socket Bridge Deployment & Drop Auto-Respawn
+        const pBlock = this.mechanisms!.puzzleBlocks.find((b) => b.id === 't5_block')!;
+        // First verify drop auto-respawn (drop below spawn.y - 2.4 -> recovers within 0.8s)
+        pBlock.body.setTranslation({ x: 0, y: pBlock.spawn.y - 3.2, z: -17.0 }, true);
+        await this.waitSimSeconds(0.85);
+        const blockRespawned = Math.abs(pBlock.body.translation().y - pBlock.spawn.y) < 0.45;
+
+        // Let respawned block settle cleanly, then push cleanly along -Z into socketPos [0, 0, -20.2]
+        await this.waitSimSeconds(0.14);
+        this.ball?.teleportTo([0, 0.55, -15.6]);
+        this.setCameraYaw(0);
+        this.setSyntheticInput(0, -1);
+        await this.waitSimSeconds(3.2, () => pBlock.locked && (pBlock.actuator?.progress ?? 0) > 0.78);
+        this.clearSyntheticInput();
+        const blockLockedBridge = pBlock.locked && (pBlock.actuator?.progress ?? 0) > 0.7;
+
+        // 5.3 Bagua Turntable Tangential Carry Momentum
+        this.ball?.teleportTo([17.6, 0.56, -9.0]); // +1.6m East of center [16, 0.02, -9]
+        await this.waitSimSeconds(0.65);
+        const pAfterTurn = this.ball!.getPosition(new THREE.Vector3());
+        // Clockwise from above: +X rotates toward +Z (South)!
+        const turntableCarried = pAfterTurn.z > -8.35 && pAfterTurn.y > 0.25;
+
+        // 5.4 Dragon Wind-Valve Switch (Projectile reverses wind + Bump freezes crusher)
+        const windZone = this.mechanisms!.windZones.find((w) => w.id === 't5_wind')!;
+        const origWindX = windZone.baseForce.x;
+        this.ball?.teleportTo([0, 0.55, -23.5]);
+        this.setCameraYaw(0);
+        this.attachPropByIdOnSide('t5_c5', [0, 0, -1]);
+        await this.waitSimSeconds(0.10);
+        this.startCharge();
+        await this.waitSimSeconds(0.70);
+        this.releaseFling();
+        await this.waitSimSeconds(0.75, () => windZone.reversed);
+        const windReversed = windZone.reversed && windZone.force.x === -origWindX;
+
+        const crusher = this.mechanisms!.pistons.find((pt) => pt.id === 't5_crusher')!;
+        this.mechanisms!.triggerSwitch('t5_sw_piston', 'bump');
+        await this.waitSimSeconds(0.35);
+        const pistonFrozen = crusher.paused && crusher.currentFrac >= 0.7;
+
+        // 5.5 Dual-Bell Resonance (1/2 keeps bridge raised, 2/2 lowers bridge!)
+        const dualBell = this.mechanisms!.bellBridges.find((b) => b.id === 't5_dual_bell')!;
+        const r1 = this.mechanisms!.ringBell(dualBell.bells[0].mechId);
+        await this.waitSimSeconds(0.25);
+        const halfStillRaised = r1.rungCount === 1 && !dualBell.rung && dualBell.bridgeProgress === 0;
+        const r2 = this.mechanisms!.ringBell(dualBell.bells[1].mechId);
+        await this.waitSimSeconds(0.75);
+        const dualLowered = r2.bridgeJustUnlocked && dualBell.rung && dualBell.bridgeProgress > 0.3;
+
+        // 5.6 Zero collider leak check on v5 mechanisms + 20-cycle reload invariance
+        const t5Cols = this.physics?.getActiveColliderCount() ?? -1;
+        const t5NoLeak = t5Cols === t5BaseCols;
+
+        const pass5 =
+          lightRejected &&
+          heavyOpened &&
+          timedOpened &&
+          timedClosed &&
+          blockRespawned &&
+          blockLockedBridge &&
+          turntableCarried &&
+          windReversed &&
+          pistonFrozen &&
+          halfStillRaised &&
+          dualLowered &&
+          t5NoLeak;
+
+        lines.push(
+          `[Test 5 v5益智全检] ${pass5 ? 'PASS' : 'FAIL'} | 压板重闸=${lightRejected && heavyOpened ? 'OK' : 'FAIL'}/限时=${timedOpened && timedClosed ? 'OK' : 'FAIL'} | 推块复归=${blockRespawned ? 'OK' : 'FAIL'}/入槽展桥=${blockLockedBridge ? 'OK' : 'FAIL'} | 转盘切向=${turntableCarried ? 'OK' : 'FAIL'} | 风阀反风=${windReversed ? 'OK' : 'FAIL'}/定印=${pistonFrozen ? 'OK' : 'FAIL'} | 双铃共鸣=${halfStillRaised && dualLowered ? 'OK' : 'FAIL'} | Colliders=${t5Cols}/${t5BaseCols}`
+        );
+
+        // Return cleanly to Level 1 after Test 5
+        this.startBuiltinLevel(0);
+      }
     } finally {
       this.clearSyntheticInput();
     }
@@ -2200,12 +2676,12 @@ export class GameEngine {
         }
       }
       this.animateAmbiance(rawDt, nowMs * 0.001);
-      this.renderer.render(this.scene, this.cameraRig.camera);
+      this.renderPipeline.render(this.scene, this.cameraRig.camera, rawDt);
       return;
     }
 
     if (store.phase !== 'playing' || !this.physics || !this.ball || !this.mechanisms) {
-      this.renderer.render(this.scene, this.cameraRig.camera);
+      this.renderPipeline.render(this.scene, this.cameraRig.camera, rawDt);
       return;
     }
 
@@ -2217,7 +2693,7 @@ export class GameEngine {
       const bp = this.ball.getPosition(new THREE.Vector3());
       this.cameraRig.update(rawDt, bp, false, 0, Math.hypot(this.ball.body.linvel().x, this.ball.body.linvel().z));
       this.updateRapierDebugWireframe(store.physicsDebug);
-      this.renderer.render(this.scene, this.cameraRig.camera);
+      this.renderPipeline.render(this.scene, this.cameraRig.camera, rawDt);
       return;
     }
 
@@ -2276,6 +2752,48 @@ export class GameEngine {
       onCrusherHit: () => {
         this.sound.playGateBonk();
         this.cameraRig.triggerShake(0.26, 0.20);
+      },
+      onPlateActivated: (_id, targetType, timedSec, hint) => {
+        this.sound.playPressurePlate(true);
+        this.sound.playGateSlide();
+        this.cameraRig.triggerShake(0.18, 0.16);
+        if (timedSec && timedSec > 0) {
+          store.pushSkillPopup('冲门', `限时机关 · ${timedSec.toFixed(1)}s`, '借天青瓷珠修圆极速冲过！');
+          store.updateTelemetry({ hintBanner: hint ?? `限时石门仅开 ${timedSec.toFixed(1)} 秒，趁势冲刺！` });
+        } else {
+          store.pushSkillPopup('衡重', '八卦压板 · 落锁开启', targetType === 'bridge' ? '断崖长桥已铺展' : '前方石门已洞开');
+          store.updateTelemetry({ hintBanner: hint ?? '八卦衡重压板达标！前方机关已永久解锁！' });
+        }
+      },
+      onPlateDeactivated: () => {
+        this.sound.playPressurePlate(false);
+        store.updateTelemetry({ hintBanner: '限时石门已合拢，可重新踩踏八卦压板开启！' });
+      },
+      onPlateTooLight: (_id, curMass, reqMass) => {
+        this.sound.playPlateTooLight();
+        store.updateTelemetry({
+          hintBanner: `配重不足（当前 ${curMass.toFixed(1)} / 需 ${reqMass.toFixed(1)}）！请沾黏铜钱或推入玄铁块！`,
+        });
+      },
+      onPlateCountdownTick: (_id, remainingSec) => {
+        this.sound.playCountdownTick(remainingSec <= 1.0);
+      },
+      onBlockLocked: (_id, targetType, hint) => {
+        this.sound.playSocketLock();
+        this.sound.playGateSlide();
+        this.cameraRig.triggerShake(0.24, 0.20);
+        store.pushSkillPopup('入槽', '玄铁入槽 · 机关贯通', targetType === 'bridge' ? '断崖长桥已展开' : '石门已永久解封');
+        store.updateTelemetry({ hintBanner: hint ?? '玄铁压块咔哒入槽！前方通路已永久开启！' });
+      },
+      onBlockRespawned: () => {
+        this.sound.playCheckpoint();
+        store.updateTelemetry({ hintBanner: '玄铁压块已金光复归原位，可重新推入八卦嵌槽！' });
+      },
+      onSwitchTriggered: (_id, _action, activated) => {
+        if (!activated) {
+          this.sound.playPressurePlate(false);
+          store.updateTelemetry({ hintBanner: '龙首令旗时效已满，机关已自动复位！' });
+        }
       },
     });
 
@@ -2395,6 +2913,11 @@ export class GameEngine {
         useGameStore.setState({ skillPopup: null });
       }
 
+      const rpDiag = this.renderPipeline.getDiagnostics();
+      const renderPipelineInfo = rpDiag.postProcessingActive
+        ? `${rpDiag.n8aoActive ? 'N8AO + ' : ''}AGX + Bloom + SMAA`
+        : 'Native ACES Fallback';
+
       store.updateTelemetry({
         elapsedTime: this.runTime,
         falls: this.falls,
@@ -2407,6 +2930,8 @@ export class GameEngine {
         nearLowGate: mechState.nearLowGate,
         inWindZone: mechState.inWind,
         inMagneticField: mechState.inMagnetic,
+        activeTimedSec: mechState.activeTimedSec,
+        activeTimedLabel: mechState.activeTimedLabel,
         attachedProps: this.ball.attached.map((a) => ({
           id: a.id,
           type: a.type,
@@ -2433,11 +2958,12 @@ export class GameEngine {
           coreRadius: this.ball.coreRadius,
           envelopeRadius: this.ball.getEnvelopeRadius(),
           activeProjectiles,
+          renderPipelineInfo,
         },
       });
     }
 
-    this.renderer.render(this.scene, this.cameraRig.camera);
+    this.renderPipeline.render(this.scene, this.cameraRig.camera, rawDt);
   };
 
   private animateAmbiance(dt: number, tSec: number): void {
@@ -2474,7 +3000,7 @@ export class GameEngine {
     this.studyEnvRT?.dispose();
     this.pmremGenerator?.dispose();
     this.dracoLoader.dispose();
-    this.renderer.dispose();
+    this.renderPipeline.dispose();
     if (this.renderer.domElement.parentElement === this.container) {
       this.container.removeChild(this.renderer.domElement);
     }

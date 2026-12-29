@@ -239,6 +239,59 @@ export class SoundEngine {
     this.celadonSynth?.triggerAttackRelease(['A5'], '8n', now + 0.09);
   }
 
+  public playPressurePlate(activated: boolean): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    if (activated) {
+      // Heavy bronze-stone scale latch + warm jade chord
+      this.bambooSynth?.triggerAttackRelease('A2', '8n', now);
+      this.coinSynth?.triggerAttackRelease('A4', '16n', now + 0.02);
+      this.celadonSynth?.triggerAttackRelease(['D5', 'A5'], '4n', now + 0.06);
+    } else {
+      this.bambooSynth?.triggerAttackRelease('E3', '16n', now);
+    }
+  }
+
+  public playPlateTooLight(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.bambooSynth?.triggerAttackRelease('F3', '32n', now);
+    this.bambooSynth?.triggerAttackRelease('D3', '32n', now + 0.09);
+  }
+
+  public playSocketLock(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    // Heavy stone-into-mortise thud + ascending Song pentatonic chime!
+    this.bambooSynth?.triggerAttackRelease('G2', '8n', now);
+    this.coinSynth?.triggerAttackRelease('E5', '16n', now + 0.03);
+    this.celadonSynth?.triggerAttackRelease(['D5', 'G5', 'A5'], '4n', now + 0.08);
+    this.bellSynth?.triggerAttackRelease(['D4'], '4n', now + 0.12);
+  }
+
+  public playValveSwitch(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    // Crisp bronze dragon-head gear clang + gust whoosh
+    this.coinSynth?.triggerAttackRelease('B5', '16n', now);
+    this.paperNoise?.triggerAttackRelease('8n', now + 0.02);
+    this.celadonSynth?.triggerAttackRelease(['E5', 'B5'], '8n', now + 0.07);
+  }
+
+  public playGateSlide(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.cinnabarSynth?.triggerAttackRelease('C2', '4n', now);
+    this.paperNoise?.triggerAttackRelease('4n', now + 0.03);
+  }
+
+  public playCountdownTick(urgent = false): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    // Crisp Song guzheng wooden-pluck countdown tick (higher pitch in final second)
+    this.celadonSynth?.triggerAttackRelease(urgent ? ['A5'] : ['E5'], '32n', now);
+  }
+
   public playVictory(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();

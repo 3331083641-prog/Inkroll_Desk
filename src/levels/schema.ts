@@ -137,8 +137,87 @@ export interface PendulumSpec {
 export interface BellBridgeSpec {
   id: string;
   bellPivot: [number, number, number];
+  /** Optional extra hanging bronze bells for Multi-Bell Resonance Puzzles (all bells must ring to lower the bridge) */
+  extraBellPivots?: [number, number, number][];
   bridgePivot: [number, number, number];
   bridgeSize: [number, number, number];
+  /** Optional bridge span axis ('z' default, 'x' for lateral chasm bridges) */
+  bridgeAxis?: 'z' | 'x';
+}
+
+export interface PressurePlateSpec {
+  id: string;
+  /** Center on walkable floor surface [x, floorTopY, z] */
+  position: [number, number, number];
+  /** Capture radius on deck (default 1.35m, visual plate ~2.6m) */
+  radius?: number;
+  /** Required total mass factor (base ball = 4.0, +2.6/coin, +1.8/magnet, +1.1/cinnabar; puzzleBlock = 12.0). Set <= 4.0 with timedSec for a Timed Speed-Gate pad! */
+  requiredMass: number;
+  /** Default true: stays activated once triggered. Set false for hold-to-open or timedSec window. */
+  latch?: boolean;
+  /** Optional timed open duration in seconds (for Timed Speed-Gate / Celadon sprint puzzles) */
+  timedSec?: number;
+  targetType: 'gate' | 'bridge' | 'lift';
+  /** Closed center for 'gate'; final deployed walkable center for 'bridge'; resting base top center for 'lift' */
+  targetPos: [number, number, number];
+  /** [width, height, length] */
+  targetSize: [number, number, number];
+  /** Optional Euler rotation [rx, ry, rz] */
+  targetRot?: [number, number, number];
+  /** Optional vertical lift travel for targetType === 'lift' (default 2.8m) */
+  liftTravelY?: number;
+  hint?: string;
+}
+
+export interface PuzzleBlockSpec {
+  id: string;
+  /** Center of the pushable cube [x, floorTopY + size*0.5, z] */
+  spawn: [number, number, number];
+  /** Cube side length in meters (default 0.96, matching mech_puzzle_block.glb) */
+  size?: number;
+  /** Floor socket surface center [x, floorTopY, z] */
+  socketPos: [number, number, number];
+  /** Snap-lock radius around socketPos (default 0.95m) */
+  socketRadius?: number;
+  /** Linked mechanism activated when cube locks into socket ('none' if only used on a pressurePlate) */
+  targetType: 'gate' | 'bridge' | 'none';
+  targetPos: [number, number, number];
+  targetSize: [number, number, number];
+  targetRot?: [number, number, number];
+  hint?: string;
+}
+
+export interface TurntableSpec {
+  id: string;
+  /** Top walkable surface center [x, topY, z] (matches mech_turntable_bagua.glb top deck at Y=0) */
+  center: [number, number, number];
+  /** Outer disc radius in meters (authored GLB R = 2.6m, scales cleanly to any radius) */
+  radius: number;
+  /** Disc thickness in meters (default 0.28m) */
+  height?: number;
+  /** Angular speed magnitude in rad/s (recommended 0.55 ~ 1.35) */
+  speed: number;
+  /** Rotation direction viewed from above (default true = clockwise) */
+  clockwise?: boolean;
+}
+
+export interface SwitchSpec {
+  id: string;
+  /** Base of the dragon-head bronze valve pillar on deck surface [x, floorTopY, z] (matches mech_wind_valve.glb base Y=0) */
+  position: [number, number, number];
+  triggerBy: 'any' | 'projectile' | 'bump';
+  action: 'reverse_wind' | 'disable_wind' | 'pause_piston' | 'open_gate' | 'extend_bridge';
+  /** Target windZone or piston id */
+  targetId?: string;
+  /** Optional multiple target windZone/piston ids controlled by one switch */
+  targetIds?: string[];
+  /** Required for 'open_gate' or 'extend_bridge' */
+  targetPos?: [number, number, number];
+  targetSize?: [number, number, number];
+  targetRot?: [number, number, number];
+  /** Optional active duration in seconds (omit or <= 0 for permanent activation/toggle) */
+  durationSec?: number;
+  hint?: string;
 }
 
 export interface LowGateSpec {
@@ -236,6 +315,10 @@ export interface LevelConfig {
   seesaws?: SeesawSpec[];
   shuttles?: ShuttleSpec[];
   pistons?: PistonSpec[];
+  pressurePlates?: PressurePlateSpec[];
+  puzzleBlocks?: PuzzleBlockSpec[];
+  turntables?: TurntableSpec[];
+  switches?: SwitchSpec[];
   checkpoints?: CheckpointSpec[];
   initialHint?: string;
 }
@@ -435,6 +518,124 @@ function normalizePistons(raw: unknown): PistonSpec[] | undefined {
   return out;
 }
 
+function normalizePressurePlates(raw: unknown): PressurePlateSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: PressurePlateSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const p = raw[i] as Record<string, unknown> | null;
+    if (!p || typeof p !== 'object' || !isVec3(p.position) || !isVec3(p.targetPos) || !isVec3(p.targetSize)) {
+      continue;
+    }
+    if (p.targetSize[0] <= 0 || p.targetSize[1] <= 0 || p.targetSize[2] <= 0) continue;
+    const tType =
+      p.targetType === 'bridge' || p.targetType === 'lift' || p.targetType === 'gate'
+        ? p.targetType
+        : 'gate';
+    out.push({
+      id: typeof p.id === 'string' && p.id ? p.id : `plate_${i + 1}`,
+      position: p.position,
+      radius: isFiniteNum(p.radius) ? clamp(p.radius, 0.75, 3.2) : 1.35,
+      requiredMass: isFiniteNum(p.requiredMass) ? clamp(p.requiredMass, 1.0, 24.0) : 6.4,
+      latch: typeof p.latch === 'boolean' ? p.latch : true,
+      timedSec: isFiniteNum(p.timedSec) && p.timedSec > 0 ? clamp(p.timedSec, 1.5, 45.0) : undefined,
+      targetType: tType,
+      targetPos: p.targetPos,
+      targetSize: p.targetSize,
+      targetRot: isVec3(p.targetRot) ? p.targetRot : undefined,
+      liftTravelY: isFiniteNum(p.liftTravelY) ? clamp(p.liftTravelY, -8.0, 8.0) : undefined,
+      hint: typeof p.hint === 'string' && p.hint.trim() ? p.hint.trim() : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizePuzzleBlocks(raw: unknown): PuzzleBlockSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: PuzzleBlockSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const b = raw[i] as Record<string, unknown> | null;
+    if (!b || typeof b !== 'object' || !isVec3(b.spawn) || !isVec3(b.socketPos)) continue;
+    const tType =
+      b.targetType === 'gate' || b.targetType === 'bridge' || b.targetType === 'none'
+        ? b.targetType
+        : 'bridge';
+    const targetPos: [number, number, number] = isVec3(b.targetPos) ? b.targetPos : b.socketPos;
+    const targetSize: [number, number, number] = isVec3(b.targetSize) ? b.targetSize : [3.2, 0.36, 4.0];
+    if (targetSize[0] <= 0 || targetSize[1] <= 0 || targetSize[2] <= 0) continue;
+    out.push({
+      id: typeof b.id === 'string' && b.id ? b.id : `pblock_${i + 1}`,
+      spawn: b.spawn,
+      size: isFiniteNum(b.size) ? clamp(b.size, 0.65, 1.45) : 0.96,
+      socketPos: b.socketPos,
+      socketRadius: isFiniteNum(b.socketRadius) ? clamp(b.socketRadius, 0.55, 2.2) : 0.95,
+      targetType: tType,
+      targetPos,
+      targetSize,
+      targetRot: isVec3(b.targetRot) ? b.targetRot : undefined,
+      hint: typeof b.hint === 'string' && b.hint.trim() ? b.hint.trim() : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeTurntables(raw: unknown): TurntableSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: TurntableSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const t = raw[i] as Record<string, unknown> | null;
+    if (!t || typeof t !== 'object' || !isVec3(t.center) || !isFiniteNum(t.radius) || !isFiniteNum(t.speed)) {
+      continue;
+    }
+    out.push({
+      id: typeof t.id === 'string' && t.id ? t.id : `turntable_${i + 1}`,
+      center: t.center,
+      radius: clamp(t.radius, 1.4, 6.0),
+      height: isFiniteNum(t.height) ? clamp(t.height, 0.16, 0.8) : 0.28,
+      speed: clamp(Math.abs(t.speed), 0.15, 3.2),
+      clockwise: typeof t.clockwise === 'boolean' ? t.clockwise : t.speed >= 0,
+    });
+  }
+  return out;
+}
+
+function normalizeSwitches(raw: unknown): SwitchSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const VALID_TRIG = new Set(['any', 'projectile', 'bump']);
+  const VALID_ACT = new Set(['reverse_wind', 'disable_wind', 'pause_piston', 'open_gate', 'extend_bridge']);
+  const out: SwitchSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const s = raw[i] as Record<string, unknown> | null;
+    if (!s || typeof s !== 'object' || !isVec3(s.position)) continue;
+    const triggerBy = VALID_TRIG.has(String(s.triggerBy))
+      ? (s.triggerBy as SwitchSpec['triggerBy'])
+      : 'any';
+    const action = VALID_ACT.has(String(s.action))
+      ? (s.action as SwitchSpec['action'])
+      : 'open_gate';
+    const targetIds = Array.isArray(s.targetIds)
+      ? s.targetIds.filter((v): v is string => typeof v === 'string' && v.length > 0)
+      : undefined;
+    out.push({
+      id: typeof s.id === 'string' && s.id ? s.id : `switch_${i + 1}`,
+      position: s.position,
+      triggerBy,
+      action,
+      targetId: typeof s.targetId === 'string' && s.targetId ? s.targetId : undefined,
+      targetIds: targetIds && targetIds.length > 0 ? targetIds : undefined,
+      targetPos: isVec3(s.targetPos) ? s.targetPos : undefined,
+      targetSize: isVec3(s.targetSize) ? s.targetSize : undefined,
+      targetRot: isVec3(s.targetRot) ? s.targetRot : undefined,
+      durationSec: isFiniteNum(s.durationSec) && s.durationSec > 0 ? clamp(s.durationSec, 1.5, 45.0) : undefined,
+      hint: typeof s.hint === 'string' && s.hint.trim() ? s.hint.trim() : undefined,
+    });
+  }
+  return out;
+}
+
 function normalizeCustomProps(raw: unknown): CustomPropSpawnSpec[] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw)) return [];
@@ -532,6 +733,10 @@ export function validateLevelConfig(raw: unknown): { ok: true; data: LevelConfig
   if (obj.seesaws !== undefined) normalized.seesaws = normalizeSeesaws(obj.seesaws);
   if (obj.shuttles !== undefined) normalized.shuttles = normalizeShuttles(obj.shuttles);
   if (obj.pistons !== undefined) normalized.pistons = normalizePistons(obj.pistons);
+  if (obj.pressurePlates !== undefined) normalized.pressurePlates = normalizePressurePlates(obj.pressurePlates);
+  if (obj.puzzleBlocks !== undefined) normalized.puzzleBlocks = normalizePuzzleBlocks(obj.puzzleBlocks);
+  if (obj.turntables !== undefined) normalized.turntables = normalizeTurntables(obj.turntables);
+  if (obj.switches !== undefined) normalized.switches = normalizeSwitches(obj.switches);
   if (obj.customProps !== undefined) normalized.customProps = normalizeCustomProps(obj.customProps);
   if (obj.customDecor !== undefined) normalized.customDecor = normalizeCustomDecor(obj.customDecor);
 

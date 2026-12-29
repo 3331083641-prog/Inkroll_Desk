@@ -42,6 +42,7 @@ export interface PhysicsDebugStats {
   coreRadius: number;
   envelopeRadius: number;
   activeProjectiles: number;
+  renderPipelineInfo: string;
 }
 
 export interface PosterResult {
@@ -92,6 +93,7 @@ const DEFAULT_DEBUG_STATS: PhysicsDebugStats = {
   coreRadius: 0.5,
   envelopeRadius: 0.5,
   activeProjectiles: 0,
+  renderPipelineInfo: 'N8AO + AGX + Bloom + SMAA',
 };
 
 function loadAiConfig(): AiApiConfig {
@@ -131,6 +133,8 @@ interface GameState {
   bellRung: boolean;
   bridgeLowered: boolean;
   hintBanner: string;
+  activeTimedSec: number | null;
+  activeTimedLabel: string;
 
   attachedProps: AttachedPropInfo[];
   propCounts: Record<PropType, number>;
@@ -174,6 +178,8 @@ interface GameState {
     | 'bellRung'
     | 'bridgeLowered'
     | 'hintBanner'
+    | 'activeTimedSec'
+    | 'activeTimedLabel'
     | 'attachedProps'
     | 'propCounts'
     | 'activeEffects'
@@ -234,6 +240,8 @@ export const useGameStore = create<GameState>((set) => ({
   bellRung: false,
   bridgeLowered: false,
   hintBanner: '',
+  activeTimedSec: null,
+  activeTimedLabel: '',
 
   attachedProps: [],
   propCounts: { ...EMPTY_COUNTS },
@@ -331,6 +339,8 @@ export const useGameStore = create<GameState>((set) => ({
       bellRung: false,
       bridgeLowered: false,
       hintBanner: '',
+      activeTimedSec: null,
+      activeTimedLabel: '',
       attachedProps: [],
       propCounts: { ...EMPTY_COUNTS },
       activeEffects: {

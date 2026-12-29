@@ -21,7 +21,7 @@ export class CameraRig {
   private shakeIntensity = 0;
 
   constructor(aspect: number) {
-    this.camera = new THREE.PerspectiveCamera(46, aspect, 0.1, 220);
+    this.camera = new THREE.PerspectiveCamera(46, aspect, 0.1, 380);
     this.updateResponsiveFraming(aspect);
   }
 

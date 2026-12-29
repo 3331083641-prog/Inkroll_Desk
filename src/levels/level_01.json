@@ -1,12 +1,12 @@
 {
   "id": "level_01",
   "title": "第一回 · 初出砚池",
-  "subtitle": "端砚启程 · 旋风跷跷板 · 十五度宣坡 · 紫檀矮门 · 跃层立交十重案",
+  "subtitle": "衡重压板 · 推块展桥 · 八卦转盘 · 令旗停柱 · 限时瓷珠二十重巧案",
   "spawn": [0, 1.35, 0],
-  "fallY": -7.5,
-  "initialHint": "WASD 滚动沾黏文房小物；前方设有四钱密阵、下沉竹谷、旋风车、朱砂跃升、跷跷板、15° 宣坡、紫檀矮门与白玉跃层电梯等 10 重机关！",
+  "fallY": -8.2,
+  "initialHint": "WASD 滚动粘附文房小物！二十重宋明巧案已启：先重后轻反转门、玄铁推块展桥、八卦罗盘转盘、龙首令旗停捣柱与高空限时瓷珠冲门！",
   "goal": {
-    "position": [6.0, 4.95, -114.8],
+    "position": [-8.5, 6.95, -219.4],
     "radius": 1.75
   },
   "tracks": [
@@ -47,7 +47,7 @@
       "shape": "box",
       "surface": "wood",
       "position": [0, -0.80, -30.5],
-      "size": [6.6, 0.36, 10.4],
+      "size": [7.0, 0.36, 10.4],
       "friction": 0.86
     },
     {
@@ -62,17 +62,17 @@
       "id": "t1_side_bamboo_bypass",
       "shape": "box",
       "surface": "wood",
-      "position": [3.05, -0.40, -38.2],
-      "size": [1.20, 0.24, 5.4],
-      "rotation": [0.15, 0, 0],
+      "position": [2.85, -0.34, -37.85],
+      "size": [1.24, 0.24, 4.42],
+      "rotation": [0.184, 0, 0],
       "friction": 0.90
     },
     {
       "id": "t1_chasm_landing",
       "shape": "box",
       "surface": "paper",
-      "position": [0, 0.0, -43.8],
-      "size": [5.2, 0.36, 7.6],
+      "position": [0, 0.0, -43.85],
+      "size": [7.0, 0.36, 7.7],
       "friction": 0.88
     },
     {
@@ -96,15 +96,15 @@
       "id": "t1_upper_gallery",
       "shape": "box",
       "surface": "paper",
-      "position": [0, 1.64, -75.0],
-      "size": [5.0, 0.36, 11.4],
+      "position": [0, 1.64, -76.2],
+      "size": [5.4, 0.36, 13.8],
       "friction": 0.88
     },
     {
       "id": "t1_turn_plaza",
       "shape": "box",
       "surface": "wood",
-      "position": [2.2, 1.64, -82.8],
+      "position": [2.0, 1.64, -85.7],
       "size": [9.4, 0.36, 5.2],
       "friction": 0.86
     },
@@ -112,56 +112,128 @@
       "id": "t1_turn_bridge_x",
       "shape": "box",
       "surface": "bridge",
-      "position": [10.8, 1.64, -82.8],
+      "position": [10.9, 1.64, -85.7],
       "size": [8.4, 0.36, 3.4],
       "friction": 0.88
     },
     {
-      "id": "t1_east_corner",
+      "id": "t1_east_hub",
       "shape": "box",
       "surface": "wood",
-      "position": [17.5, 1.64, -82.8],
-      "size": [5.4, 0.36, 5.4],
+      "position": [18.5, 1.64, -85.7],
+      "size": [6.8, 0.36, 6.8],
       "friction": 0.86
+    },
+    {
+      "id": "t1_block_yard",
+      "shape": "box",
+      "surface": "wood",
+      "position": [18.5, 1.64, -94.5],
+      "size": [8.2, 0.36, 10.8],
+      "friction": 0.86
+    },
+    {
+      "id": "t1_rail_dock",
+      "shape": "box",
+      "surface": "wood",
+      "position": [18.5, 1.64, -109.9],
+      "size": [5.2, 0.36, 4.4],
+      "friction": 0.88
     },
     {
       "id": "t1_brush_rail_east",
       "shape": "brush_pair",
       "surface": "brush",
-      "position": [17.5, 1.72, -89.4],
+      "position": [18.5, 1.72, -116.0],
       "size": [0.86, 0.24, 8.0]
     },
     {
-      "id": "t1_lift_dock",
+      "id": "t1_tt_entry",
       "shape": "box",
       "surface": "wood",
-      "position": [17.5, 1.64, -96.2],
-      "size": [5.0, 0.36, 6.0],
+      "position": [18.5, 1.64, -122.1],
+      "size": [5.0, 0.36, 4.4],
       "friction": 0.88
     },
     {
-      "id": "t1_final_scurve_1",
+      "id": "t1_west_bridge",
+      "shape": "box",
+      "surface": "bridge",
+      "position": [11.3, 1.64, -127.05],
+      "size": [8.9, 0.36, 3.0],
+      "friction": 0.88
+    },
+    {
+      "id": "t1_valve_plaza",
+      "shape": "box",
+      "surface": "wood",
+      "position": [3.5, 1.64, -127.05],
+      "size": [6.7, 0.36, 6.8],
+      "friction": 0.86
+    },
+    {
+      "id": "t1_piston_corridor",
       "shape": "box",
       "surface": "paper",
-      "position": [14.5, 4.24, -105.6],
-      "size": [8.6, 0.36, 6.4],
-      "rotation": [0, 0, 0.055],
+      "position": [3.5, 1.64, -136.05],
+      "size": [5.6, 0.36, 11.2],
+      "friction": 0.88
+    },
+    {
+      "id": "t1_lift_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [3.5, 1.64, -155.35],
+      "size": [5.8, 0.36, 6.2],
+      "friction": 0.88
+    },
+    {
+      "id": "t1_cloud_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [3.5, 6.24, -165.15],
+      "size": [6.4, 0.36, 6.6],
+      "friction": 0.88
+    },
+    {
+      "id": "t1_sprint_lane",
+      "shape": "box",
+      "surface": "paper",
+      "position": [3.5, 6.24, -174.95],
+      "size": [5.2, 0.36, 13.0],
+      "friction": 0.88
+    },
+    {
+      "id": "t1_high_curve_1",
+      "shape": "box",
+      "surface": "paper",
+      "position": [-2.6, 6.24, -184.05],
+      "size": [17.4, 0.36, 5.2],
       "friction": 0.90
     },
     {
-      "id": "t1_final_scurve_2",
+      "id": "t1_high_curve_2",
       "shape": "box",
       "surface": "paper",
-      "position": [8.2, 4.24, -109.6],
-      "size": [6.6, 0.36, 7.4],
+      "position": [-8.5, 6.24, -191.65],
+      "size": [5.6, 0.36, 10.0],
+      "rotation": [0, 0, 0.045],
+      "friction": 0.90
+    },
+    {
+      "id": "t1_finale_plaza",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-8.5, 6.24, -202.05],
+      "size": [6.8, 0.36, 10.8],
       "friction": 0.88
     },
     {
       "id": "t1_goal_pad",
       "shape": "box",
       "surface": "wood",
-      "position": [6.0, 4.25, -115.2],
-      "size": [6.2, 0.42, 5.6]
+      "position": [-8.5, 6.21, -219.0],
+      "size": [6.4, 0.42, 6.2]
     }
   ],
   "landmarks": [
@@ -170,23 +242,32 @@
     { "model": "./models/env_porcelain_vase.glb", "position": [2.30, 0.28, 1.45], "rotation": [0, -0.5, 0], "scale": [0.66, 0.66, 0.66] },
     { "model": "./models/prop_scroll_roller.glb", "position": [0, 0.22, -1.65] },
     { "model": "./models/env_scholar_scroll_prop.glb", "position": [-2.10, 0.20, -4.2], "rotation": [0, 1.57, 0], "scale": [0.46, 0.46, 0.46] },
-    { "model": "./models/env_paper_mountains.glb", "position": [-2.85, 0.16, -9.5], "rotation": [0, 1.52, 0], "scale": [0.58, 0.58, 0.58] },
-    { "model": "./models/env_paper_mountains.glb", "position": [2.85, -0.62, -22.2], "rotation": [0, -1.52, 0], "scale": [0.62, 0.62, 0.62] },
+    { "model": "./models/env_paper_mountains.glb", "position": [-2.18, 0.18, -9.5], "rotation": [0, 1.52, 0], "scale": [0.50, 0.50, 0.50] },
+    { "model": "./models/env_paper_mountains.glb", "position": [1.88, -0.62, -22.2], "rotation": [0, -1.52, 0], "scale": [0.50, 0.50, 0.50] },
     { "model": "./models/env_celadon_washer.glb", "position": [-2.65, -0.62, -33.6], "scale": [0.50, 0.50, 0.50] },
     { "model": "./models/prop_scroll_roller.glb", "position": [0, 0.22, -40.2] },
-    { "model": "./models/env_paper_mountains.glb", "position": [-2.85, 0.16, -45.2], "rotation": [0, 1.48, 0], "scale": [0.56, 0.56, 0.56] },
+    { "model": "./models/env_paper_mountains.glb", "position": [-2.95, 0.18, -45.2], "rotation": [0, 1.48, 0], "scale": [0.52, 0.52, 0.52] },
     { "model": "./models/prop_scroll_roller.glb", "position": [0, 0.22, -56.2] },
-    { "model": "./models/env_paper_mountains.glb", "position": [2.85, 1.80, -71.5], "rotation": [0, -1.48, 0], "scale": [0.56, 0.56, 0.56] },
-    { "model": "./models/landmark_brush_rack.glb", "position": [0, 1.82, -74.5] },
-    { "model": "./models/env_arch_bridge.glb", "position": [10.8, 1.32, -82.8], "rotation": [0, 1.5708, 0], "scale": [0.95, 0.72, 0.94] },
-    { "model": "./models/env_mini_bonsai.glb", "position": [19.4, 1.82, -80.8], "rotation": [0, -0.65, 0], "scale": [0.54, 0.54, 0.54] },
-    { "model": "./models/env_desk_lantern.glb", "position": [19.4, 1.82, -97.6], "scale": [0.85, 0.85, 0.85] },
-    { "model": "./models/env_pagoda_censer.glb", "position": [13.5, -1.8, -113.5], "rotation": [0, 0.4, 0], "scale": [0.95, 0.95, 0.95] },
-    { "model": "./models/env_desk_lantern.glb", "position": [3.5, 4.46, -113.2], "scale": [0.85, 0.85, 0.85] },
-    { "model": "./models/env_desk_lantern.glb", "position": [8.5, 4.46, -113.2], "scale": [0.85, 0.85, 0.85] },
-    { "model": "./models/env_mini_bonsai.glb", "position": [3.8, 4.46, -116.8], "rotation": [0, 0.45, 0], "scale": [0.52, 0.52, 0.52] },
-    { "model": "./models/env_porcelain_vase.glb", "position": [8.2, 4.46, -116.8], "rotation": [0, -0.6, 0], "scale": [0.64, 0.64, 0.64] },
-    { "model": "./models/landmark_jade_seal.glb", "position": [6.0, 4.46, -116.0], "rotation": [0, 3.1416, 0], "scale": [0.95, 0.95, 0.95] }
+    { "model": "./models/env_paper_mountains.glb", "position": [2.38, 1.82, -71.5], "rotation": [0, -1.48, 0], "scale": [0.50, 0.50, 0.50] },
+    { "model": "./models/landmark_brush_rack.glb", "position": [0, 1.82, -80.4] },
+    { "model": "./models/env_arch_bridge.glb", "position": [10.9, 1.32, -85.7], "rotation": [0, 1.5708, 0], "scale": [0.95, 0.72, 0.94] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [20.6, 1.82, -83.1], "rotation": [0, -0.65, 0], "scale": [0.54, 0.54, 0.54] },
+    { "model": "./models/env_desk_lantern.glb", "position": [15.4, 1.82, -98.8], "scale": [0.80, 0.80, 0.80] },
+    { "model": "./models/env_desk_lantern.glb", "position": [21.6, 1.82, -98.8], "scale": [0.80, 0.80, 0.80] },
+    { "model": "./models/env_celadon_washer.glb", "position": [16.6, 1.82, -108.9], "scale": [0.46, 0.46, 0.46] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [1.0, 1.82, -124.6], "rotation": [0, 0.55, 0], "scale": [0.58, 0.58, 0.58] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [1.4, 1.82, -157.2], "rotation": [0, 0.45, 0], "scale": [0.52, 0.52, 0.52] },
+    { "model": "./models/env_desk_lantern.glb", "position": [1.1, 6.42, -162.8], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_paper_mountains.glb", "position": [-5.2, 6.42, -182.2], "rotation": [0, 0.08, 0], "scale": [0.55, 0.55, 0.55] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-11.0, 6.42, -206.4], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-6.0, 6.42, -206.4], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_pagoda_censer.glb", "position": [-16.8, -9.6, -219.0], "rotation": [0, 0.45, 0], "scale": [1.35, 1.85, 1.35] },
+    { "model": "./models/env_pagoda_censer.glb", "position": [-0.2, -9.6, -219.0], "rotation": [0, -0.45, 0], "scale": [1.35, 1.85, 1.35] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-11.0, 6.42, -216.8], "scale": [0.85, 0.85, 0.85] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-6.0, 6.42, -216.8], "scale": [0.85, 0.85, 0.85] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [-10.8, 6.42, -221.0], "rotation": [0, 0.45, 0], "scale": [0.52, 0.52, 0.52] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [-6.2, 6.42, -221.0], "rotation": [0, -0.6, 0], "scale": [0.64, 0.64, 0.64] },
+    { "model": "./models/landmark_jade_seal.glb", "position": [-8.5, 6.42, -220.2], "rotation": [0, 3.1416, 0], "scale": [0.98, 0.98, 0.98] }
   ],
   "sweepers": [
     {
@@ -200,10 +281,10 @@
     },
     {
       "id": "sw_l1_2",
-      "pivot": [8.2, 4.86, -109.6],
+      "pivot": [-8.5, 7.04, -200.4],
       "armLength": 2.55,
       "armCount": 4,
-      "speed": -1.15,
+      "speed": -1.18,
       "phase": 0.4,
       "axis": "y"
     }
@@ -219,22 +300,109 @@
       "phase": 0.0
     }
   ],
+  "shuttles": [
+    {
+      "id": "sh_l1_ferry",
+      "start": [3.5, 1.82, -143.55],
+      "end": [3.5, 1.82, -150.35],
+      "size": [3.4, 0.30, 3.6],
+      "speed": 2.7,
+      "pauseSec": 1.8,
+      "phase": 0.0
+    }
+  ],
   "pistons": [
     {
+      "id": "piston_l1_guard",
+      "base": [3.5, 1.86, -136.8],
+      "size": [2.4, 2.4, 2.4],
+      "travelY": 2.8,
+      "speed": 2.05,
+      "phase": 0.0,
+      "mode": "crusher"
+    },
+    {
       "id": "piston_l1_lift",
-      "base": [17.5, 1.82, -101.0],
+      "base": [3.5, 1.82, -160.15],
       "size": [3.2, 0.40, 3.2],
-      "travelY": 2.60,
-      "speed": 0.92,
+      "travelY": 4.60,
+      "speed": 1.15,
       "phase": 0.0,
       "mode": "lift"
+    }
+  ],
+  "pressurePlates": [
+    {
+      "id": "pp_l1_weight_gate",
+      "position": [0, 1.82, -72.0],
+      "radius": 1.35,
+      "requiredMass": 8.8,
+      "latch": true,
+      "targetType": "gate",
+      "targetPos": [0, 2.92, -75.4],
+      "targetSize": [4.7, 2.2, 0.5],
+      "hint": "石门已落锁！快短按 Space 轻甩铜钱瘦身，钻过前方 1.35m 紫檀笔架矮门！"
+    },
+    {
+      "id": "pp_l1_timed_sprint",
+      "position": [3.5, 6.42, -169.8],
+      "radius": 1.35,
+      "requiredMass": 3.8,
+      "latch": false,
+      "timedSec": 6.5,
+      "targetType": "gate",
+      "targetPos": [3.5, 7.52, -179.8],
+      "targetSize": [4.5, 2.2, 0.5],
+      "hint": "限时石门仅启 6.5 秒！滚吃天青瓷珠修圆提速（或按 4 切天青球）一举冲过！"
+    }
+  ],
+  "puzzleBlocks": [
+    {
+      "id": "pb_l1_bridge",
+      "spawn": [16.6, 2.32, -92.6],
+      "size": 0.96,
+      "socketPos": [20.4, 1.82, -97.0],
+      "socketRadius": 0.95,
+      "targetType": "bridge",
+      "targetPos": [18.5, 1.68, -103.8],
+      "targetSize": [3.4, 0.28, 7.8],
+      "hint": "玄铁压块咔哒入槽！断崖花梨长桥已自动铺展，直通东翼毛笔双轨！"
+    }
+  ],
+  "turntables": [
+    {
+      "id": "tt_l1_bagua",
+      "center": [18.5, 1.82, -127.05],
+      "radius": 2.65,
+      "height": 0.28,
+      "speed": 0.90,
+      "clockwise": true
+    }
+  ],
+  "switches": [
+    {
+      "id": "sw_l1_pause_piston",
+      "position": [1.45, 1.82, -133.4],
+      "triggerBy": "projectile",
+      "action": "pause_piston",
+      "targetId": "piston_l1_guard",
+      "durationSec": 8.5,
+      "hint": "龙首令旗飞转！急拍白玉御印已高悬定格 8.5 秒，速穿长廊！"
+    }
+  ],
+  "bellBridges": [
+    {
+      "id": "bell_l1_finale",
+      "bellPivot": [-8.5, 9.24, -210.8],
+      "bridgePivot": [-8.5, 6.34, -215.9],
+      "bridgeSize": [3.2, 0.16, 8.8]
     }
   ],
   "lowGates": [
     {
       "id": "gate_brush_rack_01",
-      "center": [0, 1.82, -74.5],
-      "halfWidth": 2.05,
+      "center": [0, 1.82, -80.4],
+      "halfWidth": 2.10,
       "clearanceHeight": 1.35
     }
   ],
@@ -249,23 +417,34 @@
   ],
   "inkPuddles": [
     { "id": "puddle_l1_1", "center": [0.9, 0.20, -11.5], "radius": 1.05 },
-    { "id": "puddle_l1_2", "center": [17.5, 1.84, -95.2], "radius": 0.95 }
+    { "id": "puddle_l1_2", "center": [18.5, 1.84, -109.9], "radius": 0.95 },
+    { "id": "puddle_l1_3", "center": [1.6, 6.44, -166.2], "radius": 0.95 }
   ],
   "checkpoints": [
     {
       "index": 1,
       "position": [0, 0.35, -34.6],
-      "hint": "粘取前方朱砂印泥从跳台一跃登岸，或沿右侧窄木坡稳步爬升再战花梨跷跷板！"
+      "hint": "粘取朱砂印泥从跳台一跃登岸，或沿右侧窄木坡稳步爬升，再战花梨铜衡跷跷板！"
     },
     {
       "index": 2,
       "position": [0, 1.15, -58.8],
-      "hint": "已过铜衡跷跷板！前方 15° 熟宣斜坡直通 1.35m 紫檀矮门（登顶后短按 Space 瘦身钻门）！"
+      "hint": "登顶 15° 熟宣坡后先粘 2 枚铜钱压开八卦衡重石门，再立刻短按 Space 瘦身钻过 1.35m 紫檀矮门！"
     },
     {
       "index": 3,
-      "position": [17.5, 2.80, -82.8],
-      "hint": "90° 东折穿拱桥！稳滚无风毛笔双轨，乘白玉御印电梯跃升 4.4m 云端回廊直冲玉玺！"
+      "position": [18.5, 2.76, -85.7],
+      "hint": "已抵推箱庭院！将玄铁压块稳稳推入八卦金槽即可架起断崖长桥，再乘八卦罗盘转盘 90° 西切！"
+    },
+    {
+      "index": 4,
+      "position": [3.5, 2.76, -127.05],
+      "hint": "粘取铜钱长按 Space 射转前方朱砂龙首令旗，定格白玉捣柱 8.5 秒后乘宣纸渡筏与跃层电梯登云！"
+    },
+    {
+      "index": 5,
+      "position": [3.5, 7.36, -165.0],
+      "hint": "已登 +6.4m 云端画廊！踩下限时压板滚吃天青瓷珠极速冲门，穿四臂风车击响终局铜铃直取玉玺！"
     }
   ],
   "props": [
@@ -280,12 +459,25 @@
     { "id": "l1_cin1", "type": "cinnabar", "position": [-0.95, -0.36, -34.2] },
     { "id": "l1_cin2", "type": "cinnabar", "position": [0.0, -0.36, -35.0] },
     { "id": "l1_cin3", "type": "cinnabar", "position": [0.95, -0.36, -34.3] },
-    { "id": "l1_c5", "type": "coin", "position": [-0.85, 0.40, -60.5] },
-    { "id": "l1_c6", "type": "coin", "position": [0.85, 0.40, -61.2] },
-    { "id": "l1_b4", "type": "bamboo", "position": [-0.95, 0.40, -62.0] },
-    { "id": "l1_b5", "type": "bamboo", "position": [-0.45, 2.04, -72.2] },
-    { "id": "l1_cel2", "type": "celadon", "position": [0.0, 2.08, -77.5] },
-    { "id": "l1_cel3", "type": "celadon", "position": [10.8, 2.08, -82.8] },
-    { "id": "l1_cel4", "type": "celadon", "position": [14.5, 4.68, -105.6] }
+    { "id": "l1_c5", "type": "coin", "position": [-0.85, 0.44, -60.5] },
+    { "id": "l1_c6", "type": "coin", "position": [0.85, 0.44, -61.2] },
+    { "id": "l1_b4", "type": "bamboo", "position": [-0.95, 0.45, -62.0] },
+    { "id": "l1_c8", "type": "coin", "position": [-1.25, 2.06, -70.1] },
+    { "id": "l1_c9", "type": "coin", "position": [0.0, 2.06, -70.5] },
+    { "id": "l1_c10", "type": "coin", "position": [1.25, 2.06, -70.1] },
+    { "id": "l1_b5", "type": "bamboo", "position": [-0.75, 2.09, -77.6] },
+    { "id": "l1_cel2", "type": "celadon", "position": [0.0, 2.08, -82.2] },
+    { "id": "l1_cel3", "type": "celadon", "position": [10.9, 2.08, -85.7] },
+    { "id": "l1_c11", "type": "coin", "position": [2.2, 2.06, -126.2] },
+    { "id": "l1_c12", "type": "coin", "position": [3.5, 2.06, -128.4] },
+    { "id": "l1_c13", "type": "coin", "position": [4.8, 2.06, -128.6] },
+    { "id": "l1_c14", "type": "coin", "position": [2.4, 2.06, -129.6] },
+    { "id": "l1_cel4", "type": "celadon", "position": [3.5, 6.68, -172.8] },
+    { "id": "l1_cel5", "type": "celadon", "position": [3.5, 6.68, -176.2] },
+    { "id": "l1_cel6", "type": "celadon", "position": [-2.6, 6.68, -184.05] },
+    { "id": "l1_c15", "type": "coin", "position": [-9.8, 6.66, -204.2] },
+    { "id": "l1_c16", "type": "coin", "position": [-8.5, 6.66, -204.8] },
+    { "id": "l1_c17", "type": "coin", "position": [-7.2, 6.66, -204.2] },
+    { "id": "l1_c18", "type": "coin", "position": [-8.5, 6.66, -206.0] }
   ]
 }

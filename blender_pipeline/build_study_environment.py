@@ -111,6 +111,28 @@ def save_blend(filename):
     print(f"[ENV] Saved {path}")
 
 
+def add_ming_cloud_bracket(bm, corner_pos, dir_u, dir_v, width, height, thickness):
+    u = Vector(dir_u).normalized()
+    v = Vector(dir_v).normalized()
+    n = u.cross(v).normalized()
+    c = Vector(corner_pos)
+    pts_2d = [(0.0, 0.0), (1.0, 0.0), (0.98, 0.22), (0.76, 0.26), (0.60, 0.44), (0.36, 0.54), (0.26, 0.80), (0.0, 1.0)]
+    tmp = bmesh.new()
+    front, back = [], []
+    for pu, pv in pts_2d:
+        base_p = c + u * (pu * width) + v * (pv * height)
+        front.append(tmp.verts.new(base_p + n * (thickness * 0.5)))
+        back.append(tmp.verts.new(base_p - n * (thickness * 0.5)))
+    tmp.faces.new(front)
+    tmp.faces.new(back[::-1])
+    m = len(pts_2d)
+    for i in range(m):
+        ni = (i + 1) % m
+        tmp.faces.new((front[i], back[i], back[ni], front[ni]))
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    merge_bm(bm, tmp)
+
+
 # 1. OVERHEAD ROSEWOOD & BRONZE GANTRY FRAME (for Pendulum Blades & Hanging Bell!)
 #    Origin at base (0,0,0); crossbeam axle sits at z = 4.50m (Blender Z -> Three.js Y = 4.50m)
 def build_pendulum_gantry():
@@ -125,8 +147,9 @@ def build_pendulum_gantry():
         merge_bm(bm_wood, make_box_bm((0.55, 1.35, 0.18), (px, 0.0, 0.09), bevel=0.03))
         merge_bm(bm_wood, make_box_bm((0.38, 0.85, 0.16), (px, 0.0, 0.24), bevel=0.025))
         merge_bm(bm_wood, make_box_bm((0.22, 0.22, beam_z), (px, 0.0, beam_z * 0.5 + 0.15), bevel=0.025))
-        # Diagonal mortise brace at top corner
-        merge_bm(bm_wood, make_box_bm((0.75, 0.14, 0.16), (sx * (span_x - 0.34), 0.0, beam_z - 0.26), rot=(0, sx * 0.65, 0), bevel=0.02))
+        # Curved Ming cloud spandrel brackets (卷云牙条) under top crossbeam corners
+        add_ming_cloud_bracket(bm_wood, (sx * (span_x - 0.10), 0.0, beam_z - 0.11), (-sx, 0, 0), (0, 0, -1), 0.62, 0.56, 0.14)
+        add_ming_cloud_bracket(bm_wood, (sx * (span_x + 0.10), 0.0, beam_z - 0.11), ( sx, 0, 0), (0, 0, -1), 0.36, 0.34, 0.14)
         # Upturned cloud eave tips
         merge_bm(bm_wood, make_box_bm((0.46, 0.28, 0.20), (sx * (span_x + 0.34), 0.0, beam_z + 0.14), rot=(0, -sx * 0.35, 0), bevel=0.03))
 
@@ -362,6 +385,8 @@ def build_hanging_brush_stand():
     for sx in (-1.28, 1.28):
         merge_bm(bm_wood, make_box_bm((0.16, 0.16, 3.30), (sx, 0.0, 1.74), bevel=0.02))
         merge_bm(bm_wood, make_box_bm((0.28, 0.65, 0.18), (sx, 0.0, 0.24), bevel=0.02))
+        sgn = 1.0 if sx > 0 else -1.0
+        add_ming_cloud_bracket(bm_wood, (sgn * 1.20, 0.0, 3.26), (-sgn, 0, 0), (0, 0, -1), 0.42, 0.36, 0.10)
     merge_bm(bm_wood, make_box_bm((3.40, 0.20, 0.20), (0.0, 0.0, 3.36), bevel=0.03))
     merge_bm(bm_wood, make_box_bm((2.60, 0.10, 0.12), (0.0, 0.0, 0.62), bevel=0.015))
     finalize_mesh("BrushStand_Rosewood", bm_wood, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.6)

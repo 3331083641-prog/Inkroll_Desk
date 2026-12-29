@@ -14,12 +14,16 @@ import {
   type MagneticZoneSpec,
   type PendulumSpec,
   type PistonSpec,
+  type PressurePlateSpec,
   type PropSpawnSpec,
+  type PuzzleBlockSpec,
   type SeesawSpec,
   type ShuttleSpec,
   type SurfaceType,
   type SweeperSpec,
+  type SwitchSpec,
   type TrackSegmentSpec,
+  type TurntableSpec,
   type WindZoneSpec,
 } from './schema';
 import type { PropType } from '../entities/PropCatalog';
@@ -88,11 +92,16 @@ async function tryGenerateViaApi(
 - customProps:[{id, name:"中文名", archetype:"${archetypesList}", primaryColor:"#hex", accentColor:"#hex", position:[x,y,z], scale:0.9~1.2, basePhysicsType:"coin"|"cinnabar"|"paper"|"bamboo"|"celadon"|"magnet"}] (至少 6~12 个契合用户描述的 3D 可粘小物!)
 - customDecor:[{id, name:"中文名", archetype:"${archetypesList}", primaryColor:"#hex", accentColor:"#hex", position:[x,y,z], rotation:[0,ry,0], scale:2.0~4.0}] (至少 8~12 个沿途微缩景致雕塑!)
 - landmarks:[], windZones:[], magneticZones:[], pendulums:[], bellBridges:[], lowGates:[], inkPuddles:[], bouncePads:[], checkpoints:[]
-- 新型平衡球机关数组：
+- 新型平衡球与 v5 益智机关数组：
   - sweepers:[{id, pivot:[x,y,z], armLength, armCount:2|4, speed, phase, axis:"y"|"z"}]
   - seesaws:[{id, pivot:[x,y,z], size:[w,h,l], maxTiltRad, axis:"x"|"z", period, phase}]
   - shuttles:[{id, start:[x,y,z], end:[x,y,z], size:[w,h,l], speed, pauseSec, phase}]
   - pistons:[{id, base:[x,y,z], size:[w,h,l], travelY, speed, phase, mode:"lift"|"crusher"}]
+  - pressurePlates:[{id, position:[x,y,z], radius, requiredMass, latch, timedSec?, targetType:"gate"|"bridge"|"lift", targetPos:[x,y,z], targetSize:[w,h,l], targetRot?, hint?}]
+  - puzzleBlocks:[{id, spawn:[x,y,z], size:0.96, socketPos:[x,y,z], socketRadius:0.95, targetType:"gate"|"bridge"|"none", targetPos:[x,y,z], targetSize:[w,h,l], hint?}]
+  - turntables:[{id, center:[x,y,z], radius:2.6, height:0.28, speed:0.95, clockwise:true|false}]
+  - switches:[{id, position:[x,y,z], triggerBy:"any"|"projectile"|"bump", action:"reverse_wind"|"disable_wind"|"pause_piston"|"open_gate"|"extend_bridge", targetId?, durationSec?, hint?}]
+  - bellBridges 支持 extraBellPivots:[[x,y,z]] 多铃共鸣！
 
 关卡设计硬标准：
 1. 设计类似经典《Ballance》的多层立体盘旋赛道（含至少 2 次 90° 转弯、高低错层 Y=0~5m、10~12 重丰富机关组合、每 3~4 个机关设 1 个 checkpoint）。
@@ -251,6 +260,10 @@ function buildSpatialProceduralLevel(
   const seesaws: SeesawSpec[] = [];
   const shuttles: ShuttleSpec[] = [];
   const pistons: PistonSpec[] = [];
+  const pressurePlates: PressurePlateSpec[] = [];
+  const puzzleBlocks: PuzzleBlockSpec[] = [];
+  const turntables: TurntableSpec[] = [];
+  const switches: SwitchSpec[] = [];
   const checkpoints: CheckpointSpec[] = [];
 
   let propSeq = 1;
@@ -476,8 +489,8 @@ function buildSpatialProceduralLevel(
   // ACT 2: 90° TURN LATERAL WING (Heading s*+X, X: s*3.1 -> s*28.3, Z = -32.4, topY = 1.87)
   // ============================================================================
 
-  // Obstacle 4: Rhythmic Jade-Seal Crusher Piston Corridor
-  realizedObstacles.push('玉玺节奏压柱');
+  // Obstacle 4: Rhythmic Jade-Seal Crusher Piston Corridor + Dragon Valve Freeze Switch!
+  realizedObstacles.push('龙首风阀停印捣');
   tracks.push({
     id: 'ai_lat_corridor',
     shape: 'box',
@@ -485,21 +498,30 @@ function buildSpatialProceduralLevel(
     position: [s * 7.8, Y1 - 0.20, -32.4],
     size: [9.4, 0.40, 5.2],
   });
+  switches.push({
+    id: 'ai_sw_pause_crusher',
+    position: [s * 3.8, Y1, -30.5],
+    triggerBy: 'any',
+    action: 'pause_piston',
+    targetIds: ['ai_crusher_1', 'ai_crusher_2'],
+    durationSec: 8.0,
+    hint: '龙首风阀已旋动！前方双白玉印捣柱高悬冻结 8 秒，趁势速穿回廊！',
+  });
   pistons.push(
     {
       id: 'ai_crusher_1',
-      base: [s * 6.2, Y1 + 0.78, -32.4 - 1.15],
+      base: [s * 6.2, Y1 + 0.08, -32.4 - 1.15],
       size: [1.45, 1.35, 1.45],
-      travelY: 1.9,
+      travelY: 2.2,
       speed: 1.6,
       phase: 0.0,
       mode: 'crusher',
     },
     {
       id: 'ai_crusher_2',
-      base: [s * 9.6, Y1 + 0.78, -32.4 + 1.15],
+      base: [s * 9.6, Y1 + 0.08, -32.4 + 1.15],
       size: [1.45, 1.35, 1.45],
-      travelY: 1.9,
+      travelY: 2.2,
       speed: 1.6,
       phase: Math.PI,
       mode: 'crusher',
@@ -519,8 +541,8 @@ function buildSpatialProceduralLevel(
     phase: 0.0,
   });
 
-  // Obstacle 6: Cliffside Windmill Courtyard + 90° North Turn (X = s*24.9, Z = -32.4)
-  realizedObstacles.push('悬崖旋风转台');
+  // Obstacle 6: Cliffside Bagua Compass Turntable + 90° North Turn (X = s*24.9, Z = -32.4)
+  realizedObstacles.push('八卦罗盘转盘');
   const X_WING = s * 24.9;
   tracks.push({
     id: 'ai_cliff_plaza',
@@ -529,14 +551,13 @@ function buildSpatialProceduralLevel(
     position: [X_WING, Y1 - 0.21, -32.4],
     size: [6.8, 0.42, 6.8],
   });
-  sweepers.push({
-    id: 'ai_sweep_2',
-    pivot: [X_WING, Y1 + 0.48, -32.4],
-    armLength: 2.7,
-    armCount: 2,
-    speed: 1.3 * s,
-    phase: 0.7,
-    axis: 'y',
+  turntables.push({
+    id: 'ai_turntable_1',
+    center: [X_WING, Y1 + 0.02, -32.4],
+    radius: 2.55,
+    height: 0.24,
+    speed: 0.92,
+    clockwise: s > 0,
   });
   addCustomDecor(3, X_WING + s * 2.6, Y1, -29.8, 3.4, -s * 0.8);
   addCustomDecor(0, X_WING + s * 2.6, Y1, -35.0, 3.2, -s * 0.4);
@@ -717,8 +738,8 @@ function buildSpatialProceduralLevel(
   // ACT 4: LOW GATE -> LACQUER CHUTE -> BOUNCE JUMP -> FINALE BELL/SHUTTLE -> JADE SEAL!
   // ============================================================================
 
-  // Obstacle 10: Rosewood Brush-Rack Low Gate Gallery (Z: -51.4 -> -60.6, topY = 4.65)
-  realizedObstacles.push('紫檀笔架矮门');
+  // Obstacle 10: Timed Pressure Plate Sprint Gate + Rosewood Brush-Rack Low Gate Gallery (Z: -51.4 -> -60.6, topY = 4.65)
+  realizedObstacles.push('八卦限时石门', '紫檀笔架矮门');
   tracks.push({
     id: 'ai_gate_gallery',
     shape: 'box',
@@ -726,6 +747,19 @@ function buildSpatialProceduralLevel(
     position: [0, Y2 - 0.19, -56.0],
     size: [4.8, 0.38, 9.2],
   });
+  pressurePlates.push({
+    id: 'ai_plate_sprint',
+    position: [0, Y2, -52.5],
+    radius: 1.25,
+    requiredMass: 3.8,
+    latch: false,
+    timedSec: 6.5,
+    targetType: 'gate',
+    targetPos: [0, Y2 + 1.1, -59.6],
+    targetSize: [4.5, 2.2, 0.48],
+    hint: '八卦限时石门开启 6.5 秒！先瘦身钻过矮门，借天青瓷珠极速冲门！',
+  });
+  addClassicProp('celadon', 0.0, Y2, -54.2);
   landmarks.push({
     model: './models/landmark_brush_rack.glb',
     position: [0, Y2, -56.2],
@@ -736,7 +770,7 @@ function buildSpatialProceduralLevel(
     halfWidth: 2.05,
     clearanceHeight: 1.35,
   });
-  addCustomProp(3, 0.0, Y2, -58.8, 1.05);
+  addCustomProp(3, 0.0, Y2, -58.2, 1.05);
 
   // Obstacle 11: High-Speed Downhill Lacquer Chute + Cinnabar Chasm Jump (Y2=4.65 -> Y3=2.87)
   realizedObstacles.push('漆盘俯冲滑道', '朱砂弹跳断坑');
@@ -883,6 +917,10 @@ function buildSpatialProceduralLevel(
     seesaws,
     shuttles,
     pistons,
+    pressurePlates,
+    puzzleBlocks,
+    turntables,
+    switches,
     checkpoints,
   };
 

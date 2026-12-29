@@ -31,6 +31,8 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
     inWindZone,
     inMagneticField,
     hintBanner,
+    activeTimedSec,
+    activeTimedLabel,
     attachedProps,
     propCounts,
     activeEffects,
@@ -347,7 +349,19 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
         </div>
       )}
 
-      {/* Bottom-Center: Slim 1-line translucent whisper (hazard or 4s auto-fading hint) */}
+      {/* Bottom-Center: Minimal Timed Puzzle Countdown Badge + Slim 1-line translucent whisper */}
+      {activeTimedSec !== null && activeTimedSec > 0 && (
+        <div
+          className={`hud-timed-pill ${activeTimedSec <= 2.0 ? 'is-urgent' : ''}`}
+          role="timer"
+          aria-live="polite"
+        >
+          <span className="hud-timed-dot" aria-hidden="true" />
+          <span>{activeTimedLabel || '限时机关'}</span>
+          <strong className="tabular">{activeTimedSec.toFixed(1)}s</strong>
+        </div>
+      )}
+
       {whisperText && (
         <div
           className={`hud-whisper ${whisperIsHazard ? (nearLowGate ? 'is-warn' : 'is-hazard') : ''} ${!whisperIsHazard && hintFading ? 'is-fading' : ''}`}

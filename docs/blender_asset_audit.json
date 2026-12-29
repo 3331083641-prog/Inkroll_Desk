@@ -1,9 +1,9 @@
 {
   "blender_version": "5.2.2 LTS",
   "draco_level": 6,
-  "model_count": 39,
-  "total_glb_kb": 2585.29,
-  "total_glb_mb": 2.525,
+  "model_count": 44,
+  "total_glb_kb": 6177.15,
+  "total_glb_mb": 6.032,
   "all_within_budget": true,
   "models": [
     {
@@ -14,25 +14,47 @@
         "Bridge_RosewoodRails",
         "Bridge_BronzeFinials"
       ],
-      "tris": 1420,
-      "budget_tris": 1800,
+      "pivots_three_yup": {
+        "Bridge_HualiDeck": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Bridge_RosewoodRails": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Bridge_BronzeFinials": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 3032,
+      "budget_tris": 3400,
       "within_budget": true,
-      "verts": 788,
-      "size_kb": 65.78,
+      "verts": 1768,
+      "size_kb": 351.56,
       "bbox_m": [
-        4.19,
+        4.21,
         9.0,
-        1.94
+        1.925
       ],
       "bbox_min_m": [
-        -2.095,
+        -2.105,
         -4.5,
         0.0
       ],
       "bbox_max_m": [
-        2.095,
+        2.105,
         4.5,
-        1.94
+        1.925
+      ],
+      "three_dims_whl_m": [
+        4.21,
+        1.925,
+        9.0
       ]
     },
     {
@@ -44,11 +66,33 @@
         "Washer_BrushShafts",
         "Washer_BrushTips"
       ],
+      "pivots_three_yup": {
+        "Washer_CeladonBowl": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Washer_Water": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Washer_BrushShafts": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Washer_BrushTips": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 696,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 360,
-      "size_kb": 88.19,
+      "size_kb": 109.46,
       "bbox_m": [
         2.525,
         2.525,
@@ -63,6 +107,11 @@
         1.263,
         1.263,
         1.305
+      ],
+      "three_dims_whl_m": [
+        2.525,
+        1.305,
+        2.525
       ]
     },
     {
@@ -76,11 +125,43 @@
         "CurioShelf_Scrolls",
         "CurioShelf_IndigoBooks"
       ],
-      "tris": 1104,
-      "budget_tris": 2000,
+      "pivots_three_yup": {
+        "CurioShelf_Rosewood": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "CurioShelf_CeladonVases": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "CurioShelf_JadeCurios": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "CurioShelf_BronzeAccents": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "CurioShelf_Scrolls": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "CurioShelf_IndigoBooks": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2600,
+      "budget_tris": 3600,
       "within_budget": true,
-      "verts": 636,
-      "size_kb": 186.85,
+      "verts": 1408,
+      "size_kb": 512.13,
       "bbox_m": [
         9.6,
         2.2,
@@ -95,6 +176,11 @@
         4.8,
         1.1,
         11.0
+      ],
+      "three_dims_whl_m": [
+        9.6,
+        11.0,
+        2.2
       ]
     },
     {
@@ -104,11 +190,23 @@
         "Lantern_Frame",
         "Lantern_PaperGlow"
       ],
+      "pivots_three_yup": {
+        "Lantern_Frame": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Lantern_PaperGlow": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 276,
-      "budget_tris": 1000,
+      "budget_tris": 1200,
       "within_budget": true,
       "verts": 152,
-      "size_kb": 57.31,
+      "size_kb": 42.25,
       "bbox_m": [
         0.933,
         0.933,
@@ -123,6 +221,11 @@
         0.467,
         0.467,
         1.18
+      ],
+      "three_dims_whl_m": [
+        0.933,
+        1.18,
+        0.933
       ]
     },
     {
@@ -134,11 +237,33 @@
         "Screen_LandscapePanels",
         "Screen_BronzeHinges"
       ],
-      "tris": 1068,
-      "budget_tris": 1800,
+      "pivots_three_yup": {
+        "Screen_RosewoodFrame": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Screen_SilkBrocade": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Screen_LandscapePanels": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Screen_BronzeHinges": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2092,
+      "budget_tris": 3200,
       "within_budget": true,
-      "verts": 712,
-      "size_kb": 136.22,
+      "verts": 1272,
+      "size_kb": 396.84,
       "bbox_m": [
         16.092,
         1.297,
@@ -153,6 +278,11 @@
         8.046,
         0.648,
         12.0
+      ],
+      "three_dims_whl_m": [
+        16.092,
+        12.0,
+        1.297
       ]
     },
     {
@@ -163,11 +293,28 @@
         "BrushStand_Shafts",
         "BrushStand_Tips"
       ],
-      "tris": 596,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "BrushStand_Rosewood": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushStand_Shafts": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushStand_Tips": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 652,
+      "budget_tris": 1800,
       "within_budget": true,
-      "verts": 328,
-      "size_kb": 88.69,
+      "verts": 360,
+      "size_kb": 118.44,
       "bbox_m": [
         3.4,
         0.96,
@@ -182,6 +329,86 @@
         1.7,
         0.48,
         3.46
+      ],
+      "three_dims_whl_m": [
+        3.4,
+        3.46,
+        0.96
+      ]
+    },
+    {
+      "name": "env_ming_desk_set",
+      "glb": "public/models/env_ming_desk_set.glb",
+      "meshes": [
+        "MingDesk_HualiFrame",
+        "MingDesk_RosewoodTrim",
+        "MingDesk_WovenSeats",
+        "MingDesk_BronzeHardware",
+        "MingDesk_CeladonTea",
+        "MingDesk_Scrolls",
+        "MingDesk_IndigoBooks"
+      ],
+      "pivots_three_yup": {
+        "MingDesk_HualiFrame": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "MingDesk_RosewoodTrim": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "MingDesk_WovenSeats": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "MingDesk_BronzeHardware": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "MingDesk_CeladonTea": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "MingDesk_Scrolls": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "MingDesk_IndigoBooks": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2744,
+      "budget_tris": 3500,
+      "within_budget": true,
+      "verts": 1572,
+      "size_kb": 681.16,
+      "bbox_m": [
+        5.94,
+        4.027,
+        3.393
+      ],
+      "bbox_min_m": [
+        -2.97,
+        -2.07,
+        0.0
+      ],
+      "bbox_max_m": [
+        2.97,
+        1.957,
+        3.393
+      ],
+      "three_dims_whl_m": [
+        5.94,
+        3.393,
+        4.027
       ]
     },
     {
@@ -194,11 +421,38 @@
         "Bonsai_PineTrunk",
         "Bonsai_Foliage"
       ],
+      "pivots_three_yup": {
+        "Bonsai_WoodStand": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Bonsai_ZishaPot": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Bonsai_ScholarRock": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Bonsai_PineTrunk": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Bonsai_Foliage": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 920,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 510,
-      "size_kb": 69.2,
+      "size_kb": 58.59,
       "bbox_m": [
         2.887,
         2.04,
@@ -213,36 +467,68 @@
         1.41,
         1.02,
         2.35
+      ],
+      "three_dims_whl_m": [
+        2.887,
+        2.35,
+        2.04
       ]
     },
     {
       "name": "env_pagoda_censer",
       "glb": "public/models/env_pagoda_censer.glb",
       "meshes": [
-        "Pagoda_SumeruStoneBase",
-        "Pagoda_BronzeEaves",
-        "Pagoda_CeladonCore",
-        "Pagoda_IncenseEmber"
+        "Pagoda_BronzeBody",
+        "Pagoda_VerdigrisPatina",
+        "Pagoda_BronzeRidges",
+        "Pagoda_EmberCore"
       ],
-      "tris": 1076,
-      "budget_tris": 2000,
+      "pivots_three_yup": {
+        "Pagoda_BronzeBody": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Pagoda_VerdigrisPatina": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Pagoda_BronzeRidges": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Pagoda_EmberCore": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2856,
+      "budget_tris": 3800,
       "within_budget": true,
-      "verts": 632,
-      "size_kb": 65.02,
+      "verts": 1734,
+      "size_kb": 158.12,
       "bbox_m": [
-        4.606,
-        4.606,
+        4.763,
+        4.614,
         9.5
       ],
       "bbox_min_m": [
-        -2.303,
-        -2.303,
+        -2.381,
+        -2.307,
         0.0
       ],
       "bbox_max_m": [
-        2.303,
-        2.303,
+        2.381,
+        2.307,
         9.5
+      ],
+      "three_dims_whl_m": [
+        4.763,
+        9.5,
+        4.614
       ]
     },
     {
@@ -256,11 +542,43 @@
         "Env_CliffPavilion",
         "Env_OrigamiBamboo"
       ],
+      "pivots_three_yup": {
+        "Env_MountainBase": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Env_OrigamiFoothills": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Env_OrigamiBlueGreenPeaks": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Env_PaperClouds": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Env_CliffPavilion": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Env_OrigamiBamboo": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 820,
-      "budget_tris": 1200,
+      "budget_tris": 1400,
       "within_budget": true,
       "verts": 474,
-      "size_kb": 90.11,
+      "size_kb": 68.61,
       "bbox_m": [
         3.535,
         1.3,
@@ -275,6 +593,11 @@
         1.772,
         0.66,
         1.69
+      ],
+      "three_dims_whl_m": [
+        3.535,
+        1.69,
+        1.3
       ]
     },
     {
@@ -284,11 +607,23 @@
         "Gantry_Rosewood",
         "Gantry_Bronze"
       ],
-      "tris": 660,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "Gantry_Rosewood": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Gantry_Bronze": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 684,
+      "budget_tris": 1800,
       "within_budget": true,
-      "verts": 360,
-      "size_kb": 60.69,
+      "verts": 376,
+      "size_kb": 66.73,
       "bbox_m": [
         5.46,
         1.35,
@@ -303,6 +638,11 @@
         2.73,
         0.675,
         4.86
+      ],
+      "three_dims_whl_m": [
+        5.46,
+        4.86,
+        1.35
       ]
     },
     {
@@ -315,11 +655,38 @@
         "Vase_PlumBlossoms",
         "Vase_PlumStamens"
       ],
+      "pivots_three_yup": {
+        "Vase_RosewoodStand": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Vase_CeladonBody": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Vase_PlumBranch": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Vase_PlumBlossoms": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Vase_PlumStamens": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 1336,
-      "budget_tris": 1500,
+      "budget_tris": 1800,
       "within_budget": true,
       "verts": 738,
-      "size_kb": 120.96,
+      "size_kb": 82.96,
       "bbox_m": [
         1.597,
         1.339,
@@ -334,6 +701,11 @@
         0.878,
         0.67,
         3.73
+      ],
+      "three_dims_whl_m": [
+        1.597,
+        3.734,
+        1.339
       ]
     },
     {
@@ -346,11 +718,38 @@
         "Handscroll_WoodStaves",
         "Handscroll_JadeWeight"
       ],
+      "pivots_three_yup": {
+        "Handscroll_Painting": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Handscroll_SilkBorder": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Handscroll_RollPaper": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Handscroll_WoodStaves": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Handscroll_JadeWeight": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 460,
-      "budget_tris": 1200,
+      "budget_tris": 1400,
       "within_budget": true,
       "verts": 248,
-      "size_kb": 109.3,
+      "size_kb": 70.79,
       "bbox_m": [
         3.15,
         2.48,
@@ -365,6 +764,11 @@
         1.48,
         1.24,
         0.38
+      ],
+      "three_dims_whl_m": [
+        3.15,
+        0.38,
+        2.48
       ]
     },
     {
@@ -374,11 +778,23 @@
         "TeaSet_Tray",
         "TeaSet_Celadon"
       ],
+      "pivots_three_yup": {
+        "TeaSet_Tray": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "TeaSet_Celadon": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 712,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 368,
-      "size_kb": 111.95,
+      "size_kb": 74.05,
       "bbox_m": [
         2.4,
         1.65,
@@ -393,6 +809,11 @@
         1.2,
         0.825,
         1.36
+      ],
+      "three_dims_whl_m": [
+        2.4,
+        1.36,
+        1.65
       ]
     },
     {
@@ -401,25 +822,37 @@
       "meshes": [
         "Hero_InkBall"
       ],
-      "tris": 320,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "Hero_InkBall": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1840,
+      "budget_tris": 2000,
       "within_budget": true,
-      "verts": 162,
-      "size_kb": 30.47,
+      "verts": 922,
+      "size_kb": 54.8,
       "bbox_m": [
-        1.0,
-        1.004,
-        1.0
+        1.003,
+        1.009,
+        1.001
       ],
       "bbox_min_m": [
-        -0.499,
-        -0.515,
-        -0.498
+        -0.487,
+        -0.509,
+        -0.503
       ],
       "bbox_max_m": [
-        0.501,
-        0.489,
-        0.502
+        0.516,
+        0.5,
+        0.498
+      ],
+      "three_dims_whl_m": [
+        1.003,
+        1.001,
+        1.009
       ]
     },
     {
@@ -428,11 +861,18 @@
       "meshes": [
         "Hero_MountCeladonGlobe"
       ],
-      "tris": 984,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "Hero_MountCeladonGlobe": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1608,
+      "budget_tris": 2000,
       "within_budget": true,
-      "verts": 506,
-      "size_kb": 60.11,
+      "verts": 818,
+      "size_kb": 66.25,
       "bbox_m": [
         1.07,
         1.07,
@@ -447,6 +887,11 @@
         0.535,
         0.535,
         0.535
+      ],
+      "three_dims_whl_m": [
+        1.07,
+        1.07,
+        1.07
       ]
     },
     {
@@ -455,25 +900,37 @@
       "meshes": [
         "Hero_MountGoldInk"
       ],
-      "tris": 1072,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "Hero_MountGoldInk": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1696,
+      "budget_tris": 2000,
       "within_budget": true,
-      "verts": 554,
-      "size_kb": 37.92,
+      "verts": 866,
+      "size_kb": 44.88,
       "bbox_m": [
-        0.984,
-        1.039,
-        1.039
+        0.988,
+        1.043,
+        1.043
       ],
       "bbox_min_m": [
-        -0.492,
-        -0.52,
-        -0.52
+        -0.494,
+        -0.521,
+        -0.521
       ],
       "bbox_max_m": [
-        0.492,
-        0.52,
-        0.52
+        0.494,
+        0.521,
+        0.521
+      ],
+      "three_dims_whl_m": [
+        0.988,
+        1.043,
+        1.043
       ]
     },
     {
@@ -482,25 +939,37 @@
       "meshes": [
         "Hero_MountSesameCake"
       ],
-      "tris": 752,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "Hero_MountSesameCake": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 824,
+      "budget_tris": 2000,
       "within_budget": true,
-      "verts": 450,
-      "size_kb": 33.82,
+      "verts": 498,
+      "size_kb": 22.18,
       "bbox_m": [
         0.977,
-        1.028,
-        1.024
+        1.03,
+        1.017
       ],
       "bbox_min_m": [
         -0.477,
-        -0.52,
-        -0.512
+        -0.515,
+        -0.504
       ],
       "bbox_max_m": [
         0.5,
-        0.508,
-        0.512
+        0.515,
+        0.513
+      ],
+      "three_dims_whl_m": [
+        0.977,
+        1.017,
+        1.03
       ]
     },
     {
@@ -513,29 +982,75 @@
         "Cat_FootL",
         "Cat_FootR",
         "Cat_Head",
-        "Cat_FaceInk",
         "Cat_Tail",
         "Cat_Scarf"
       ],
-      "tris": 1422,
-      "budget_tris": 3000,
+      "pivots_three_yup": {
+        "Cat_Body": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Cat_ArmL": [
+          -0.09,
+          0.252,
+          -0.118
+        ],
+        "Cat_ArmR": [
+          0.09,
+          0.252,
+          -0.118
+        ],
+        "Cat_FootL": [
+          -0.092,
+          0.248,
+          0.115
+        ],
+        "Cat_FootR": [
+          0.092,
+          0.248,
+          0.115
+        ],
+        "Cat_Head": [
+          0.0,
+          0.365,
+          -0.155
+        ],
+        "Cat_Tail": [
+          0.0,
+          0.265,
+          0.21
+        ],
+        "Cat_Scarf": [
+          0.0,
+          0.352,
+          -0.14
+        ]
+      },
+      "tris": 952,
+      "budget_tris": 2800,
       "within_budget": true,
-      "verts": 820,
-      "size_kb": 86.34,
+      "verts": 510,
+      "size_kb": 69.09,
       "bbox_m": [
-        0.498,
-        0.803,
-        0.739
+        0.347,
+        0.793,
+        0.719
       ],
       "bbox_min_m": [
-        -0.249,
-        -0.436,
-        -0.001
+        -0.152,
+        -0.454,
+        0.0
       ],
       "bbox_max_m": [
-        0.249,
-        0.366,
-        0.738
+        0.195,
+        0.339,
+        0.719
+      ],
+      "three_dims_whl_m": [
+        0.347,
+        0.719,
+        0.793
       ]
     },
     {
@@ -547,25 +1062,52 @@
         "BrushRack_BronzeAccents",
         "BrushRack_HangingTips"
       ],
-      "tris": 2012,
-      "budget_tris": 2500,
+      "pivots_three_yup": {
+        "Landmark_BrushRack": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushRack_JadePlaque": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushRack_BronzeAccents": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushRack_HangingTips": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2104,
+      "budget_tris": 3200,
       "within_budget": true,
-      "verts": 1096,
-      "size_kb": 98.98,
+      "verts": 1152,
+      "size_kb": 96.45,
       "bbox_m": [
-        5.268,
+        5.27,
         1.18,
         1.922
       ],
       "bbox_min_m": [
-        -2.634,
+        -2.635,
         -0.59,
         0.0
       ],
       "bbox_max_m": [
-        2.634,
+        2.635,
         0.59,
         1.922
+      ],
+      "three_dims_whl_m": [
+        5.27,
+        1.922,
+        1.18
       ]
     },
     {
@@ -573,28 +1115,56 @@
       "glb": "public/models/landmark_censer.glb",
       "meshes": [
         "Censer_BronzeBody",
+        "Censer_BronzeTrim",
         "Censer_PatinaBand",
         "Censer_EmberCore"
       ],
-      "tris": 2076,
-      "budget_tris": 2500,
+      "pivots_three_yup": {
+        "Censer_BronzeBody": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Censer_BronzeTrim": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Censer_PatinaBand": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Censer_EmberCore": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 3128,
+      "budget_tris": 3800,
       "within_budget": true,
-      "verts": 1114,
-      "size_kb": 27.1,
+      "verts": 1676,
+      "size_kb": 160.53,
       "bbox_m": [
-        2.14,
-        1.872,
+        2.305,
+        1.98,
         2.6
       ],
       "bbox_min_m": [
-        -1.07,
-        -0.936,
+        -1.153,
+        -0.99,
         0.0
       ],
       "bbox_max_m": [
-        1.07,
-        0.936,
+        1.153,
+        0.99,
         2.6
+      ],
+      "three_dims_whl_m": [
+        2.305,
+        2.6,
+        1.98
       ]
     },
     {
@@ -606,15 +1176,37 @@
         "Inkstone_Body",
         "Inkstone_Pool"
       ],
-      "tris": 1980,
-      "budget_tris": 2500,
+      "pivots_three_yup": {
+        "Inkstone_RosewoodBase": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Inkstone_BronzeMounts": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Inkstone_Body": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Inkstone_Pool": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 3408,
+      "budget_tris": 3600,
       "within_budget": true,
-      "verts": 1034,
-      "size_kb": 93.4,
+      "verts": 1798,
+      "size_kb": 396.64,
       "bbox_m": [
         4.54,
         3.54,
-        0.661
+        0.67
       ],
       "bbox_min_m": [
         -2.27,
@@ -624,7 +1216,12 @@
       "bbox_max_m": [
         2.27,
         1.77,
-        0.661
+        0.67
+      ],
+      "three_dims_whl_m": [
+        4.54,
+        0.67,
+        3.54
       ]
     },
     {
@@ -637,15 +1234,42 @@
         "JadeSeal_CyanInlay",
         "JadeSeal_Jade"
       ],
-      "tris": 2004,
-      "budget_tris": 2500,
+      "pivots_three_yup": {
+        "JadeSeal_Dais": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "JadeSeal_BronzeCorners": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "JadeSeal_CinnabarPad": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "JadeSeal_CyanInlay": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "JadeSeal_Jade": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2456,
+      "budget_tris": 3200,
       "within_budget": true,
-      "verts": 1088,
-      "size_kb": 75.2,
+      "verts": 1336,
+      "size_kb": 376.91,
       "bbox_m": [
         3.48,
         3.48,
-        2.293
+        2.296
       ],
       "bbox_min_m": [
         -1.74,
@@ -655,7 +1279,12 @@
       "bbox_max_m": [
         1.74,
         1.74,
-        2.293
+        2.296
+      ],
+      "three_dims_whl_m": [
+        3.48,
+        2.296,
+        3.48
       ]
     },
     {
@@ -664,11 +1293,18 @@
       "meshes": [
         "Mech_BronzeBell"
       ],
+      "pivots_three_yup": {
+        "Mech_BronzeBell": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 952,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 520,
-      "size_kb": 10.64,
+      "size_kb": 31.19,
       "bbox_m": [
         0.84,
         0.827,
@@ -683,6 +1319,11 @@
         0.42,
         0.414,
         0.0
+      ],
+      "three_dims_whl_m": [
+        0.84,
+        0.97,
+        0.827
       ]
     },
     {
@@ -693,11 +1334,28 @@
         "Cutter_BronzeBolster",
         "Cutter_SteelBlade"
       ],
+      "pivots_three_yup": {
+        "Cutter_Arm": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Cutter_BronzeBolster": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Cutter_SteelBlade": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 418,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 223,
-      "size_kb": 60.68,
+      "size_kb": 66.09,
       "bbox_m": [
         1.4,
         0.468,
@@ -712,6 +1370,101 @@
         0.7,
         0.234,
         0.24
+      ],
+      "three_dims_whl_m": [
+        1.4,
+        4.09,
+        0.468
+      ]
+    },
+    {
+      "name": "mech_pressure_plate",
+      "glb": "public/models/mech_pressure_plate.glb",
+      "meshes": [
+        "Plate_Frame",
+        "Plate_Disc",
+        "Plate_RingGlow"
+      ],
+      "pivots_three_yup": {
+        "Plate_Frame": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Plate_Disc": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Plate_RingGlow": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1242,
+      "budget_tris": 2200,
+      "within_budget": true,
+      "verts": 728,
+      "size_kb": 344.56,
+      "bbox_m": [
+        2.6,
+        2.6,
+        0.22
+      ],
+      "bbox_min_m": [
+        -1.3,
+        -1.3,
+        0.0
+      ],
+      "bbox_max_m": [
+        1.3,
+        1.3,
+        0.22
+      ],
+      "three_dims_whl_m": [
+        2.6,
+        0.22,
+        2.6
+      ]
+    },
+    {
+      "name": "mech_puzzle_block",
+      "glb": "public/models/mech_puzzle_block.glb",
+      "meshes": [
+        "PuzzleBlock_Cube"
+      ],
+      "pivots_three_yup": {
+        "PuzzleBlock_Cube": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1408,
+      "budget_tris": 1800,
+      "within_budget": true,
+      "verts": 848,
+      "size_kb": 33.63,
+      "bbox_m": [
+        0.96,
+        0.96,
+        0.96
+      ],
+      "bbox_min_m": [
+        -0.48,
+        -0.48,
+        -0.48
+      ],
+      "bbox_max_m": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "three_dims_whl_m": [
+        0.96,
+        0.96,
+        0.96
       ]
     },
     {
@@ -723,11 +1476,33 @@
         "Piston_CyanRelief",
         "Piston_BronzeHardware"
       ],
-      "tris": 1032,
-      "budget_tris": 1600,
+      "pivots_three_yup": {
+        "Piston_VermilionStamp": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Piston_WhiteJadeColumn": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Piston_CyanRelief": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Piston_BronzeHardware": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1252,
+      "budget_tris": 2400,
       "within_budget": true,
-      "verts": 568,
-      "size_kb": 88.52,
+      "verts": 688,
+      "size_kb": 47.71,
       "bbox_m": [
         2.78,
         2.78,
@@ -742,6 +1517,11 @@
         1.39,
         1.39,
         1.6
+      ],
+      "three_dims_whl_m": [
+        2.78,
+        3.2,
+        2.78
       ]
     },
     {
@@ -753,11 +1533,33 @@
         "Seesaw_BrassHardware",
         "Seesaw_JadeCenter"
       ],
-      "tris": 724,
-      "budget_tris": 1400,
+      "pivots_three_yup": {
+        "Seesaw_RosewoodBeam": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Seesaw_XuanTread": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Seesaw_BrassHardware": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Seesaw_JadeCenter": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1288,
+      "budget_tris": 2200,
       "within_budget": true,
-      "verts": 402,
-      "size_kb": 84.5,
+      "verts": 712,
+      "size_kb": 86.72,
       "bbox_m": [
         3.0,
         8.0,
@@ -772,6 +1574,11 @@
         1.5,
         4.0,
         0.2
+      ],
+      "three_dims_whl_m": [
+        3.0,
+        0.42,
+        8.0
       ]
     },
     {
@@ -784,25 +1591,159 @@
         "Raft_BronzeLanterns",
         "Raft_LanternGlow"
       ],
-      "tris": 1280,
-      "budget_tris": 1600,
+      "pivots_three_yup": {
+        "Raft_HualiHull": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Raft_CeladonInlay": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Raft_XuanDeck": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Raft_BronzeLanterns": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Raft_LanternGlow": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1312,
+      "budget_tris": 2400,
       "within_budget": true,
-      "verts": 704,
-      "size_kb": 137.62,
+      "verts": 748,
+      "size_kb": 108.64,
       "bbox_m": [
-        3.403,
-        3.603,
+        3.431,
+        3.631,
         0.88
       ],
       "bbox_min_m": [
-        -1.701,
-        -1.801,
+        -1.716,
+        -1.816,
         -0.36
       ],
       "bbox_max_m": [
-        1.701,
-        1.801,
+        1.716,
+        1.816,
         0.52
+      ],
+      "three_dims_whl_m": [
+        3.431,
+        0.88,
+        3.631
+      ]
+    },
+    {
+      "name": "mech_turntable_bagua",
+      "glb": "public/models/mech_turntable_bagua.glb",
+      "meshes": [
+        "Turntable_HualiDrum",
+        "Turntable_BronzeGearRim",
+        "Turntable_BrassCompass",
+        "Turntable_JadePointers"
+      ],
+      "pivots_three_yup": {
+        "Turntable_HualiDrum": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Turntable_BronzeGearRim": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Turntable_BrassCompass": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Turntable_JadePointers": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1922,
+      "budget_tris": 2400,
+      "within_budget": true,
+      "verts": 1120,
+      "size_kb": 370.15,
+      "bbox_m": [
+        5.2,
+        5.2,
+        0.28
+      ],
+      "bbox_min_m": [
+        -2.6,
+        -2.6,
+        -0.28
+      ],
+      "bbox_max_m": [
+        2.6,
+        2.6,
+        0.0
+      ],
+      "three_dims_whl_m": [
+        5.2,
+        0.28,
+        5.2
+      ]
+    },
+    {
+      "name": "mech_wind_valve",
+      "glb": "public/models/mech_wind_valve.glb",
+      "meshes": [
+        "Valve_Base",
+        "Valve_Vane"
+      ],
+      "pivots_three_yup": {
+        "Valve_Base": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Valve_Vane": [
+          0.0,
+          1.75,
+          -0.0
+        ]
+      },
+      "tris": 1312,
+      "budget_tris": 2200,
+      "within_budget": true,
+      "verts": 706,
+      "size_kb": 357.21,
+      "bbox_m": [
+        1.1,
+        1.1,
+        2.2
+      ],
+      "bbox_min_m": [
+        -0.55,
+        -0.55,
+        0.0
+      ],
+      "bbox_max_m": [
+        0.55,
+        0.55,
+        2.2
+      ],
+      "three_dims_whl_m": [
+        1.1,
+        2.2,
+        1.1
       ]
     },
     {
@@ -810,15 +1751,43 @@
       "glb": "public/models/mech_windmill_sweeper.glb",
       "meshes": [
         "Sweeper_BronzeHub",
+        "Sweeper_BronzeTrim",
         "Sweeper_BambooArms",
         "Sweeper_XuanSails",
         "Sweeper_CinnabarTips"
       ],
-      "tris": 1052,
-      "budget_tris": 1600,
+      "pivots_three_yup": {
+        "Sweeper_BronzeHub": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Sweeper_BronzeTrim": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Sweeper_BambooArms": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Sweeper_XuanSails": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Sweeper_CinnabarTips": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 2360,
+      "budget_tris": 2400,
       "within_budget": true,
-      "verts": 680,
-      "size_kb": 33.62,
+      "verts": 1376,
+      "size_kb": 112.36,
       "bbox_m": [
         5.6,
         5.6,
@@ -833,6 +1802,11 @@
         2.8,
         2.8,
         0.44
+      ],
+      "three_dims_whl_m": [
+        5.6,
+        0.78,
+        5.6
       ]
     },
     {
@@ -841,25 +1815,37 @@
       "meshes": [
         "Prop_BambooStick"
       ],
-      "tris": 252,
-      "budget_tris": 500,
+      "pivots_three_yup": {
+        "Prop_BambooStick": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 316,
+      "budget_tris": 800,
       "within_budget": true,
-      "verts": 128,
-      "size_kb": 6.21,
+      "verts": 160,
+      "size_kb": 66.79,
       "bbox_m": [
         0.65,
-        0.087,
-        0.068
+        0.09,
+        0.073
       ],
       "bbox_min_m": [
         -0.325,
-        -0.044,
-        -0.034
+        -0.045,
+        -0.037
       ],
       "bbox_max_m": [
         0.325,
-        0.044,
-        0.034
+        0.045,
+        0.037
+      ],
+      "three_dims_whl_m": [
+        0.65,
+        0.073,
+        0.09
       ]
     },
     {
@@ -867,29 +1853,56 @@
       "glb": "public/models/prop_book_platform.glb",
       "meshes": [
         "Book_IndigoCover",
+        "Book_BrocadeVolumes",
         "Book_XuanPages",
-        "Book_SilkStitch",
-        "Book_BrocadeCorners"
+        "Book_SilkStitchAndSlip"
       ],
-      "tris": 1408,
-      "budget_tris": 2000,
+      "pivots_three_yup": {
+        "Book_IndigoCover": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Book_BrocadeVolumes": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Book_XuanPages": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "Book_SilkStitchAndSlip": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 1872,
+      "budget_tris": 3200,
       "within_budget": true,
-      "verts": 768,
-      "size_kb": 34.14,
+      "verts": 1120,
+      "size_kb": 67.33,
       "bbox_m": [
-        5.16,
-        4.04,
-        1.23
+        5.155,
+        4.251,
+        1.209
       ],
       "bbox_min_m": [
-        -2.58,
-        -2.02,
-        -0.007
+        -2.582,
+        -2.125,
+        -0.001
       ],
       "bbox_max_m": [
-        2.58,
-        2.02,
-        1.222
+        2.573,
+        2.127,
+        1.207
+      ],
+      "three_dims_whl_m": [
+        5.155,
+        1.209,
+        4.251
       ]
     },
     {
@@ -900,11 +1913,28 @@
         "BronzeRuler_Inlay",
         "BronzeRuler_Ticks"
       ],
+      "pivots_three_yup": {
+        "BronzeRuler_Body": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BronzeRuler_Inlay": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BronzeRuler_Ticks": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 572,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 360,
-      "size_kb": 6.41,
+      "size_kb": 27.02,
       "bbox_m": [
         1.36,
         9.0,
@@ -919,6 +1949,11 @@
         0.68,
         4.5,
         0.117
+      ],
+      "three_dims_whl_m": [
+        1.36,
+        0.208,
+        9.0
       ]
     },
     {
@@ -929,11 +1964,28 @@
         "BrushRail_JadeCollar",
         "BrushRail_HairTip"
       ],
+      "pivots_three_yup": {
+        "BrushRail_Shaft": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushRail_JadeCollar": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "BrushRail_HairTip": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 388,
-      "budget_tris": 1500,
+      "budget_tris": 1600,
       "within_budget": true,
       "verts": 200,
-      "size_kb": 86.63,
+      "size_kb": 61.67,
       "bbox_m": [
         0.51,
         8.16,
@@ -948,6 +2000,11 @@
         0.255,
         4.16,
         0.255
+      ],
+      "three_dims_whl_m": [
+        0.51,
+        0.51,
+        8.16
       ]
     },
     {
@@ -956,25 +2013,37 @@
       "meshes": [
         "Prop_CeladonBead"
       ],
-      "tris": 396,
-      "budget_tris": 500,
+      "pivots_three_yup": {
+        "Prop_CeladonBead": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 572,
+      "budget_tris": 800,
       "within_budget": true,
-      "verts": 200,
-      "size_kb": 55.49,
+      "verts": 288,
+      "size_kb": 53.78,
       "bbox_m": [
-        0.256,
+        0.257,
         0.26,
-        0.208
+        0.206
       ],
       "bbox_min_m": [
-        -0.128,
+        -0.129,
         -0.13,
-        -0.104
+        -0.103
       ],
       "bbox_max_m": [
-        0.128,
+        0.129,
         0.13,
-        0.104
+        0.103
+      ],
+      "three_dims_whl_m": [
+        0.257,
+        0.206,
+        0.26
       ]
     },
     {
@@ -983,11 +2052,18 @@
       "meshes": [
         "Prop_Cinnabar"
       ],
+      "pivots_three_yup": {
+        "Prop_Cinnabar": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 168,
-      "budget_tris": 500,
+      "budget_tris": 800,
       "within_budget": true,
       "verts": 96,
-      "size_kb": 4.35,
+      "size_kb": 24.68,
       "bbox_m": [
         0.281,
         0.237,
@@ -1002,6 +2078,11 @@
         0.144,
         0.118,
         0.066
+      ],
+      "three_dims_whl_m": [
+        0.281,
+        0.216,
+        0.237
       ]
     },
     {
@@ -1010,25 +2091,37 @@
       "meshes": [
         "Prop_Coin"
       ],
-      "tris": 496,
-      "budget_tris": 500,
+      "pivots_three_yup": {
+        "Prop_Coin": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 704,
+      "budget_tris": 800,
       "within_budget": true,
-      "verts": 256,
-      "size_kb": 6.22,
+      "verts": 376,
+      "size_kb": 28.15,
       "bbox_m": [
-        0.32,
-        0.32,
-        0.055
+        0.316,
+        0.316,
+        0.056
       ],
       "bbox_min_m": [
-        -0.16,
-        -0.16,
-        -0.027
+        -0.158,
+        -0.158,
+        -0.028
       ],
       "bbox_max_m": [
-        0.16,
-        0.16,
-        0.027
+        0.158,
+        0.158,
+        0.028
+      ],
+      "three_dims_whl_m": [
+        0.316,
+        0.056,
+        0.316
       ]
     },
     {
@@ -1037,11 +2130,18 @@
       "meshes": [
         "Prop_MagnetShard"
       ],
+      "pivots_three_yup": {
+        "Prop_MagnetShard": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 248,
-      "budget_tris": 500,
+      "budget_tris": 800,
       "within_budget": true,
       "verts": 132,
-      "size_kb": 6.47,
+      "size_kb": 6.48,
       "bbox_m": [
         0.274,
         0.21,
@@ -1056,6 +2156,11 @@
         0.147,
         0.122,
         0.086
+      ],
+      "three_dims_whl_m": [
+        0.274,
+        0.185,
+        0.21
       ]
     },
     {
@@ -1064,11 +2169,18 @@
       "meshes": [
         "Prop_PaperCrane"
       ],
+      "pivots_three_yup": {
+        "Prop_PaperCrane": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 68,
-      "budget_tris": 500,
+      "budget_tris": 800,
       "within_budget": true,
       "verts": 44,
-      "size_kb": 26.46,
+      "size_kb": 13.7,
       "bbox_m": [
         0.428,
         0.422,
@@ -1077,12 +2189,17 @@
       "bbox_min_m": [
         -0.214,
         -0.207,
-        -0.114
+        -0.115
       ],
       "bbox_max_m": [
         0.214,
-        0.215,
-        0.11
+        0.214,
+        0.109
+      ],
+      "three_dims_whl_m": [
+        0.428,
+        0.224,
+        0.422
       ]
     },
     {
@@ -1094,11 +2211,33 @@
         "ScrollRoller_Caps",
         "ScrollRoller_JadeKnobs"
       ],
+      "pivots_three_yup": {
+        "ScrollRoller_Paper": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "ScrollRoller_SilkBands": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "ScrollRoller_Caps": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "ScrollRoller_JadeKnobs": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
       "tris": 524,
-      "budget_tris": 1200,
+      "budget_tris": 1400,
       "within_budget": true,
       "verts": 276,
-      "size_kb": 83.74,
+      "size_kb": 62.23,
       "bbox_m": [
         5.76,
         0.666,
@@ -1113,6 +2252,11 @@
         2.88,
         0.333,
         0.338
+      ],
+      "three_dims_whl_m": [
+        5.76,
+        0.676,
+        0.666
       ]
     },
     {
@@ -1123,25 +2267,47 @@
         "TeaTray_BambooInlay",
         "TeaTray_BronzeTrim"
       ],
-      "tris": 704,
-      "budget_tris": 1500,
+      "pivots_three_yup": {
+        "TeaTray_Wood": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "TeaTray_BambooInlay": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "TeaTray_BronzeTrim": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "tris": 960,
+      "budget_tris": 2000,
       "within_budget": true,
-      "verts": 384,
-      "size_kb": 60.0,
+      "verts": 528,
+      "size_kb": 127.66,
       "bbox_m": [
-        4.95,
-        10.08,
-        0.65
+        4.96,
+        10.06,
+        0.77
       ],
       "bbox_min_m": [
-        -2.475,
-        -5.04,
-        -0.24
+        -2.48,
+        -5.03,
+        -0.36
       ],
       "bbox_max_m": [
-        2.475,
-        5.04,
+        2.48,
+        5.03,
         0.41
+      ],
+      "three_dims_whl_m": [
+        4.96,
+        0.77,
+        10.06
       ]
     }
   ]

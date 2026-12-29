@@ -30,7 +30,7 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
   const colliderDiff = debugStats.activeColliders - debugStats.baselineColliders;
   const eccPct = Math.round(eccentricity * 100);
 
-  const runSuite = (mode: 'all' | 't1' | 't2' | 't3' | 't4') => {
+  const runSuite = (mode: 'all' | 't1' | 't2' | 't3' | 't4' | 't5') => {
     void engineRef.current?.runPhysicsRegressionSuite(mode);
   };
 
@@ -51,6 +51,11 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
               ✕
             </button>
           </div>
+        </div>
+
+        <div className="phys-row">
+          <span>渲染管线</span>
+          <strong className="ok">{debugStats.renderPipelineInfo}</strong>
         </div>
 
         <div className="phys-row">
@@ -171,7 +176,7 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
               disabled={regressionRunning}
               onClick={() => runSuite('all')}
             >
-              {regressionRunning ? '正在实测…' : '▶ 全套4项回归'}
+              {regressionRunning ? '正在实测…' : '▶ 全套5项回归'}
             </button>
             <button type="button" className="phys-reg-btn" disabled={regressionRunning} onClick={() => runSuite('t1')}>
               ①猛粘
@@ -184,6 +189,9 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
             </button>
             <button type="button" className="phys-reg-btn" disabled={regressionRunning} onClick={() => runSuite('t4')}>
               ④20轮
+            </button>
+            <button type="button" className="phys-reg-btn" disabled={regressionRunning} onClick={() => runSuite('t5')}>
+              ⑤益智
             </button>
           </div>
           {regressionReport && (
