@@ -105,15 +105,19 @@ function buildDeterministicLevel(prompt: string): AiWorkshopOutput {
     props.push({ id: `ai_p_${propCounter++}`, type, position: [x, y, z] });
   };
 
-  // Start inkstone deck
+  // Start inkstone deck + Song study margin vignettes
   tracks.push({
     id: 'ai_start',
     shape: 'box',
     surface: 'wood',
     position: [0, 0, -1.5],
-    size: [5.4, 0.42, 7.0],
+    size: [5.8, 0.42, 7.2],
   });
-  landmarks.push({ model: './models/landmark_inkstone.glb', position: [0, 0.04, 0.2], scale: [0.85, 0.85, 0.85] });
+  landmarks.push(
+    { model: './models/landmark_inkstone.glb', position: [0, 0.04, 0.2], scale: [0.85, 0.85, 0.85] },
+    { model: './models/env_desk_lantern.glb', position: [-2.35, 0.22, 1.35], scale: [0.82, 0.82, 0.82] },
+    { model: './models/env_celadon_washer.glb', position: [2.25, 0.22, 1.25], scale: [0.46, 0.46, 0.46] }
+  );
 
   let cursorZ = -5.0;
   let cursorY = 0.0;
@@ -262,8 +266,8 @@ function buildDeterministicLevel(prompt: string): AiWorkshopOutput {
     featureTags.push('打铃宣纸吊桥');
     bellBridges.push({
       id: 'ai_bell_1',
-      bellPivot: [0, cursorY + 3.1, cursorZ - 3.6],
-      bridgePivot: [0, cursorY + 0.16, cursorZ],
+      bellPivot: [0, cursorY + 3.1, cursorZ - 3.8],
+      bridgePivot: [0, cursorY + 0.16, cursorZ - 8.0],
       bridgeSize: [3.2, 0.16, 8.2],
     });
     cursorZ -= 8.0;
@@ -315,15 +319,20 @@ function buildDeterministicLevel(prompt: string): AiWorkshopOutput {
     cursorZ -= 7.0;
   }
 
-  // Finale White Jade Seal Goal Platform
+  // Finale White Jade Seal Goal Platform + Twin Lanterns & Bonsai
   tracks.push({
     id: 'ai_goal_deck',
     shape: 'box',
     surface: 'wood',
     position: [0, cursorY, cursorZ - 3.2],
-    size: [5.4, 0.46, 6.8],
+    size: [5.8, 0.46, 6.8],
   });
-  landmarks.push({ model: './models/landmark_jade_seal.glb', position: [0, cursorY + 0.22, cursorZ - 4.0], scale: [0.95, 0.95, 0.95] });
+  landmarks.push(
+    { model: './models/landmark_jade_seal.glb', position: [0, cursorY + 0.22, cursorZ - 4.0], rotation: [0, 3.1416, 0], scale: [0.95, 0.95, 0.95] },
+    { model: './models/env_desk_lantern.glb', position: [-2.25, cursorY + 0.24, cursorZ - 2.2], scale: [0.85, 0.85, 0.85] },
+    { model: './models/env_desk_lantern.glb', position: [2.25, cursorY + 0.24, cursorZ - 2.2], scale: [0.85, 0.85, 0.85] },
+    { model: './models/env_mini_bonsai.glb', position: [-2.10, cursorY + 0.24, cursorZ - 5.2], rotation: [0, 0.45, 0], scale: [0.52, 0.52, 0.52] }
+  );
 
   // Compose poetic Song title from keywords
   const titleCore =

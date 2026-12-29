@@ -24,6 +24,9 @@ BUDGETS = {
     "prop_celadon_bead": 500,
     "prop_magnet_shard": 500,
     "hero_ink_ball": 1500,
+    "hero_mount_gold_ink": 1500,
+    "hero_mount_sesame_cake": 1500,
+    "hero_mount_celadon_globe": 1500,
     "hero_paper_cat": 3000,
     "landmark_inkstone": 2500,
     "landmark_brush_rack": 2500,
@@ -35,7 +38,16 @@ BUDGETS = {
     "prop_book_platform": 2000,
     "prop_bronze_ruler": 1500,
     "prop_tea_tray": 1500,
-    "prop_scroll_roller": 1000,
+    "prop_scroll_roller": 1200,
+    "env_pendulum_gantry": 1500,
+    "env_celadon_washer": 1500,
+    "env_paper_mountains": 1200,
+    "env_mini_bonsai": 1500,
+    "env_desk_lantern": 1000,
+    "env_hanging_brush_stand": 1500,
+    "env_tea_set": 1500,
+    "env_porcelain_vase": 1500,
+    "env_scholar_scroll_prop": 1200,
 }
 
 

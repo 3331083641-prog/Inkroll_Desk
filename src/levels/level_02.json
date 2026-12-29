@@ -15,7 +15,7 @@
       "shape": "box",
       "surface": "wood",
       "position": [0, 0.0, -1.6],
-      "size": [5.4, 0.40, 7.2]
+      "size": [6.2, 0.42, 7.6]
     },
     {
       "id": "t2_brush_rail_1",
@@ -36,14 +36,14 @@
       "shape": "box",
       "surface": "wood",
       "position": [0, 0.0, -24.0],
-      "size": [6.4, 0.42, 6.8]
+      "size": [7.0, 0.42, 7.0]
     },
     {
       "id": "t2_thermal_apron",
       "shape": "box",
       "surface": "stone",
       "position": [0, -0.35, -30.5],
-      "size": [5.2, 0.35, 6.6]
+      "size": [5.6, 0.35, 6.8]
     },
     {
       "id": "t2_book_step_mid",
@@ -75,7 +75,17 @@
   ],
   "landmarks": [
     { "model": "./models/landmark_inkstone.glb", "position": [0, 0.05, 0.2], "scale": [0.85, 0.85, 0.85] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [-2.35, 0.21, 1.15], "rotation": [0, 0.35, 0], "scale": [0.55, 0.55, 0.55] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [2.35, 0.21, 1.05], "rotation": [0, -0.45, 0], "scale": [0.65, 0.65, 0.65] },
+    { "model": "./models/env_desk_lantern.glb", "position": [2.45, 0.21, -4.4], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_scholar_scroll_prop.glb", "position": [2.35, 0.21, -22.2], "rotation": [0, -1.5, 0], "scale": [0.52, 0.52, 0.52] },
+    { "model": "./models/env_celadon_washer.glb", "position": [-2.65, 0.21, -21.8], "scale": [0.55, 0.55, 0.55] },
+    { "model": "./models/env_paper_mountains.glb", "position": [2.75, 0.21, -26.4], "rotation": [0, -0.65, 0], "scale": [0.55, 0.55, 0.55] },
     { "model": "./models/landmark_censer.glb", "position": [0, -0.25, -31.2], "scale": [1.18, 1.18, 1.18] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-2.25, -0.16, -29.2], "scale": [0.85, 0.85, 0.85] },
+    { "model": "./models/env_desk_lantern.glb", "position": [2.25, -0.16, -29.2], "scale": [0.85, 0.85, 0.85] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-2.15, 4.62, -44.2], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_desk_lantern.glb", "position": [2.15, 4.62, -44.2], "scale": [0.82, 0.82, 0.82] },
     { "model": "./models/landmark_jade_seal.glb", "position": [0, 4.62, -45.8], "rotation": [0, 3.1416, 0], "scale": [0.95, 0.95, 0.95] }
   ],
   "windZones": [

@@ -1,24 +1,14 @@
 """
-build_landmarks_and_mechs.py — Blender 5.2.2 Core Landmarks, Rails & Dynamic Mechanisms
-Strictly loads shared materials from assets/blender_source/materials_library.blend
-and matches ortho_landmarks.png & scene_02_censer.png silhouettes + exact gameplay dimensions:
-  - landmark_inkstone.blend    (4.2 x 3.2 x 0.65m carved Duan inkstone + glossy wet ink pool)
-  - landmark_brush_rack.blend  (4.4m wide carved rosewood archway gate, STRICT inner clearance 1.35m!)
-  - landmark_censer.blend      (dia 1.6m, h 2.4m bronze Boshan mountain censer with golden ember core)
-  - landmark_jade_seal.blend   (3.2x3.2m rosewood dais + translucent white jade coiled-dragon imperial seal)
-  - mech_cutter_blade.blend    (Origin strictly at top hinge (0,0,0), 3.6m arm + curved steel blade)
-  - mech_bronze_bell.blend     (Origin strictly at top ring (0,0,0), 0.95m ornate hanging bronze bell)
-  - prop_brush_rail.blend      (8.0m polished rosewood brush shaft rail + sculpted brush tip)
-  - prop_book_platform.blend   (5.0 x 4.0 x 1.2m stacked Song indigo thread-bound books platform)
-  - prop_bronze_ruler.blend    (9.0 x 1.35 x 0.18m antique bronze ruler narrow bridge with tick marks)
-  - prop_tea_tray.blend        (10.0 x 4.8m lacquered Huali tea tray slide with raised guardrails)
-  - prop_scroll_roller.blend   (5.0m Xuan paper scroll wooden end-roller with jade caps)
+build_landmarks_and_mechs.py — Blender 5.2.2 Core Landmarks, Rails & Dynamic Mechanisms (v2 Deep Polish)
+Strictly loads shared materials from assets/blender_source/materials_library.blend.
+Upgrades geometric detail, multi-material accents, rosewood bases, dragon sculptures, and bronze reliefs
+while strictly preserving exact gameplay clearances (1.35m brush rack gate) and hinge Origins!
 """
 import os
 import math
 import bpy
 import bmesh
-from mathutils import Vector, Euler, Matrix
+from mathutils import Vector, Euler
 
 ROOT = r"D:\Inkroll_Desk"
 SRC_DIR = os.path.join(ROOT, "assets", "blender_source")
@@ -70,26 +60,17 @@ def save_blend(filename):
     path = os.path.join(SRC_DIR, filename)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=path)
-    print(f"[BUILD] Saved {path}")
+    print(f"[BUILD v2] Saved {path}")
 
 
-def add_beveled_box(bm, size, center=(0, 0, 0), bevel=0.04, segments=1):
-    ret = bmesh.ops.create_cube(bm, size=1.0)
-    verts = ret["verts"]
-    bmesh.ops.scale(bm, verts=verts, vec=size)
-    edges = list({e for v in verts for e in v.link_edges})
-    if bevel > 0:
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=segments, affect="EDGES", clamp_overlap=True)
-    # Re-collect all newly created verts near cube
-    bmesh.ops.translate(bm, verts=bm.verts[:] if len(bm.verts) == len(verts) else verts, vec=center)
-
-
-def make_box_bm(size, center=(0, 0, 0), bevel=0.04, segments=1):
+def make_box_bm(size, center=(0, 0, 0), rot=(0, 0, 0), bevel=0.04, segments=1):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, verts=bm.verts, vec=size)
     if bevel > 0:
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=segments, affect="EDGES", clamp_overlap=True)
+    if any(abs(a) > 1e-5 for a in rot):
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Euler(rot).to_matrix())
     bmesh.ops.translate(bm, verts=bm.verts, vec=center)
     return bm
 
@@ -102,70 +83,101 @@ def merge_bm(dst, src):
     bpy.data.meshes.remove(me)
 
 
+def add_lathe_to_bm(bm, profile_rz, segs=16, center=(0, 0, 0), rot=(0, 0, 0)):
+    tmp = bmesh.new()
+    rings = []
+    for r, z in profile_rz:
+        rings.append([tmp.verts.new((math.cos(i * 2 * math.pi / segs) * r, math.sin(i * 2 * math.pi / segs) * r, z)) for i in range(segs)])
+    for ri in range(len(rings) - 1):
+        r0, r1 = rings[ri], rings[ri + 1]
+        for i in range(segs):
+            ni = (i + 1) % segs
+            tmp.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
+    tmp.faces.new(rings[0][::-1])
+    tmp.faces.new(rings[-1])
+    if any(abs(a) > 1e-5 for a in rot):
+        bmesh.ops.rotate(tmp, verts=tmp.verts, cent=(0, 0, 0), matrix=Euler(rot).to_matrix())
+    bmesh.ops.translate(tmp, verts=tmp.verts, vec=center)
+    merge_bm(bm, tmp)
+
+
 # ---------------------------------------------------------------------------
-# 1. LANDMARK: DUAN INKSTONE (4.2 x 3.2 x 0.65m, sculpted low-poly rocky slab + wet ink pool)
+# 1. LANDMARK: DUAN INKSTONE ON CARVED ROSEWOOD CRADLE BASE (4.4 x 3.4 x 0.62m)
 # ---------------------------------------------------------------------------
 def build_inkstone():
     mats = reset_scene_with_materials()
-    # Chiseled rocky outer rim + recessed grinding deck (4.2 x 3.2 x 0.65m, top at z=0.45, pool at z=0.22)
+
+    # Carved Rosewood Fitted Cradle Box (砚匣底座) with 4 corner cloud feet & bronze inlays
+    bm_wood = bmesh.new()
+    merge_bm(bm_wood, make_box_bm((4.48, 3.48, 0.16), (0.0, 0.0, 0.10), bevel=0.04))
+    for sx in (-1.92, 1.92):
+        for sy in (-1.42, 1.42):
+            merge_bm(bm_wood, make_box_bm((0.52, 0.52, 0.08), (sx, sy, 0.04), bevel=0.02))
+    # Raised perimeter cradle lip holding the Duan stone
+    for sx in (-2.16, 2.16):
+        merge_bm(bm_wood, make_box_bm((0.14, 3.44, 0.12), (sx, 0.0, 0.21), bevel=0.02))
+    for sy in (-1.66, 1.66):
+        merge_bm(bm_wood, make_box_bm((4.44, 0.14, 0.12), (0.0, sy, 0.21), bevel=0.02))
+    finalize_mesh("Inkstone_RosewoodBase", bm_wood, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.5)
+
+    # Smooth sculpted 16x14 Duan slate stone slab with curved cloud-brow & crescent ink well
     bm = bmesh.new()
-    # Build grid 10x8 slab so we can carve the inner recessed basin cleanly
-    nx, ny = 10, 8
-    sx, sy, h = 4.2, 3.2, 0.56
-    top_grid = []
-    bot_grid = []
+    nx, ny = 16, 14
+    sx, sy, h_base, h_top = 4.16, 3.16, 0.16, 0.56
+    top_grid, bot_grid = [], []
     for j in range(ny + 1):
         tr, br = [], []
-        v_norm = (j / ny) * 2.0 - 1.0  # -1..1
+        vn = (j / ny) * 2.0 - 1.0
         for i in range(nx + 1):
-            u_norm = (i / nx) * 2.0 - 1.0
-            x = u_norm * (sx * 0.5)
-            y = v_norm * (sy * 0.5)
-            # Subtle hand-chiseled low-poly stone edge perturbation
-            edge_dist = max(abs(u_norm), abs(v_norm))
-            chisel = 0.045 * math.sin(i * 1.9 + j * 1.3) if edge_dist > 0.85 else 0.0
-            z_top = h + chisel * 0.4
-            # Carve ink basin in interior (|u| < 0.78, |v| < 0.72)
-            if abs(u_norm) < 0.76 and abs(v_norm) < 0.70:
-                # Deeper pool on back half (y > 0.2), gentle grinding slope on front half
-                depth = 0.24 if v_norm > 0.05 else 0.14 + 0.08 * (v_norm + 0.7)
-                z_top = h - depth
-            # Slight rocky taper at bottom
-            bx = x * 0.94 + chisel
-            by = y * 0.94 + chisel * 0.6
-            tr.append(bm.verts.new((x + chisel, y + chisel * 0.6, z_top)))
-            br.append(bm.verts.new((bx, by, 0.0)))
+            un = (i / nx) * 2.0 - 1.0
+            # Rounded corner cushion silhouette
+            r_corner = (abs(un) ** 4 + abs(vn) ** 4) ** 0.25
+            x = un * (sx * 0.5) * (1.0 - 0.04 * max(0.0, r_corner - 0.8))
+            y = vn * (sy * 0.5) * (1.0 - 0.04 * max(0.0, r_corner - 0.8))
+
+            # Smooth interior basin carving
+            rad_ell = math.hypot(un / 0.78, (vn + 0.04) / 0.74)
+            z_top = h_top
+            if rad_ell < 1.0:
+                t = 0.5 * (1.0 + math.cos(rad_ell * math.pi))
+                # Deeper crescent ink well toward +Y (vn > 0.15)
+                well_extra = 0.10 * max(0.0, math.sin(max(0.0, (vn - 0.05) / 0.72) * math.pi))
+                z_top = h_top - (0.16 * t + well_extra * t)
+            elif vn > 0.72 and abs(un) < 0.75:
+                # Sculpted cloud-scroll relief bosses along the back inkstone brow (雕云砚额)
+                cloud = 0.038 * (0.5 + 0.5 * math.cos(un * math.pi * 4.0))
+                z_top = h_top + cloud
+
+            tr.append(bm.verts.new((x, y, z_top)))
+            br.append(bm.verts.new((x * 0.97, y * 0.97, h_base)))
         top_grid.append(tr)
         bot_grid.append(br)
 
     for j in range(ny):
         for i in range(nx):
-            bm.faces.new((top_grid[j][i], top_grid[j][i+1], top_grid[j+1][i+1], top_grid[j+1][i]))
-            bm.faces.new((bot_grid[j][i+1], bot_grid[j][i], bot_grid[j+1][i], bot_grid[j+1][i+1]))
-    # 4 perimeter stone walls
+            bm.faces.new((top_grid[j][i], top_grid[j][i + 1], top_grid[j + 1][i + 1], top_grid[j + 1][i]))
+            bm.faces.new((bot_grid[j][i + 1], bot_grid[j][i], bot_grid[j + 1][i], bot_grid[j + 1][i + 1]))
     for i in range(nx):
-        bm.faces.new((bot_grid[0][i], bot_grid[0][i+1], top_grid[0][i+1], top_grid[0][i]))
-        bm.faces.new((top_grid[ny][i], top_grid[ny][i+1], bot_grid[ny][i+1], bot_grid[ny][i]))
+        bm.faces.new((bot_grid[0][i], bot_grid[0][i + 1], top_grid[0][i + 1], top_grid[0][i]))
+        bm.faces.new((top_grid[ny][i], top_grid[ny][i + 1], bot_grid[ny][i + 1], bot_grid[ny][i]))
     for j in range(ny):
-        bm.faces.new((top_grid[j][0], top_grid[j+1][0], bot_grid[j+1][0], bot_grid[j][0]))
-        bm.faces.new((bot_grid[j][nx], bot_grid[j+1][nx], top_grid[j+1][nx], top_grid[j][nx]))
+        bm.faces.new((top_grid[j][0], top_grid[j + 1][0], bot_grid[j + 1][0], bot_grid[j][0]))
+        bm.faces.new((bot_grid[j][nx], bot_grid[j + 1][nx], top_grid[j + 1][nx], top_grid[j][nx]))
 
-    finalize_mesh("Inkstone_Body", bm, mats["Mat_InkStone"], smooth=False, weighted_normal=False, uv_scale=0.45)
+    finalize_mesh("Inkstone_Body", bm, mats["Mat_InkStone"], smooth=True, weighted_normal=False, uv_scale=0.45)
 
-    # Glossy wet black ink pool sitting flat inside the carved basin
+    # Glossy wet pine-soot ink pool nestled smoothly inside the carved well
     bm_pool = bmesh.new()
-    bmesh.ops.create_cone(bm_pool, cap_ends=True, segments=16, radius1=1.18, radius2=1.18, depth=0.025)
-    bmesh.ops.scale(bm_pool, verts=bm_pool.verts, vec=(1.02, 0.58, 1.0))
-    bmesh.ops.translate(bm_pool, verts=bm_pool.verts, vec=(0.0, 0.36, 0.355))
-    finalize_mesh("Inkstone_Pool", bm_pool, mats["Mat_InkWet"], smooth=False, weighted_normal=False, uv_scale=0.8)
+    bmesh.ops.create_cone(bm_pool, cap_ends=True, segments=24, radius1=1.35, radius2=1.35, depth=0.024)
+    bmesh.ops.scale(bm_pool, verts=bm_pool.verts, vec=(1.04, 0.64, 1.0))
+    bmesh.ops.translate(bm_pool, verts=bm_pool.verts, vec=(0.0, 0.34, 0.375))
+    finalize_mesh("Inkstone_Pool", bm_pool, mats["Mat_InkWet"], smooth=True, weighted_normal=False, uv_scale=0.9)
 
     save_blend("landmark_inkstone.blend")
 
 
 # ---------------------------------------------------------------------------
-# 2. LANDMARK: ROSEWOOD BRUSH RACK LOW ARCHWAY GATE
-#    Width 4.4m, STRICT inner clearance height = 1.35m!
-#    Faithfully matches ortho_landmarks.png S-curved scrolled rosewood legs & notched beam!
+# 2. LANDMARK: ROSEWOOD BRUSH RACK LOW ARCHWAY GATE (STRICT clearance height 1.35m!)
 # ---------------------------------------------------------------------------
 def build_brush_rack():
     mats = reset_scene_with_materials()
@@ -174,29 +186,32 @@ def build_brush_rack():
     beam_h = 0.24
     beam_d = 0.26
 
-    # Top horizontal carved beam (bottom strictly at z = 1.35m -> top at z = 1.59m)
-    merge_bm(bm, make_box_bm((4.40, beam_d, beam_h), (0.0, 0.0, clearance_z + beam_h * 0.5), bevel=0.03))
-    # Decorative lower cornice apron right under beam ends (kept far to the sides so center 3.0m clearance stays strictly 1.35m!)
-    for sx in (-1.0, 1.0):
-        # Upturned cloud-scroll ear tips at both ends of beam
-        merge_bm(bm, make_box_bm((0.36, beam_d * 0.88, 0.20), (sx * 2.30, 0.0, clearance_z + beam_h + 0.03), bevel=0.04))
-        merge_bm(bm, make_box_bm((0.20, beam_d * 0.78, 0.16), (sx * 2.42, 0.0, clearance_z + beam_h + 0.13), bevel=0.03))
+    # Main carved rosewood crossbeam (bottom strictly at z = 1.35m!)
+    merge_bm(bm, make_box_bm((4.50, beam_d, beam_h), (0.0, 0.0, clearance_z + beam_h * 0.5), bevel=0.035))
+    # Upper narrow ridge rail
+    merge_bm(bm, make_box_bm((4.10, 0.14, 0.10), (0.0, 0.0, clearance_z + beam_h + 0.04), bevel=0.02))
 
-        # S-curved carved pillar legs positioned at |x| = 1.80..2.02 (inner passageway width = 3.4m, height = 1.35m!)
+    for sx in (-1.0, 1.0):
+        # Upturned dragon-cloud finials at beam ends
+        merge_bm(bm, make_box_bm((0.38, beam_d * 0.88, 0.20), (sx * 2.34, 0.0, clearance_z + beam_h + 0.03), rot=(0, -sx * 0.22, 0), bevel=0.035))
+        merge_bm(bm, make_box_bm((0.22, beam_d * 0.76, 0.18), (sx * 2.48, 0.0, clearance_z + beam_h + 0.14), rot=(0, -sx * 0.42, 0), bevel=0.03))
+
+        # Smooth 7-station S-curved sculpted pillar legs at |x| ~ 1.88m
         leg_pts = [
-            (sx * 1.90, 0.0, 0.06,  0.22, 0.24),
-            (sx * 1.98, 0.0, 0.36,  0.20, 0.22),
-            (sx * 1.82, 0.0, 0.72,  0.18, 0.22),
-            (sx * 1.92, 0.0, 1.08,  0.20, 0.22),
-            (sx * 1.88, 0.0, 1.37,  0.24, 0.24),
+            (sx * 1.90, 0.0, 0.10, 0.24, 0.26),
+            (sx * 1.98, 0.0, 0.30, 0.21, 0.23),
+            (sx * 1.95, 0.0, 0.54, 0.19, 0.22),
+            (sx * 1.83, 0.0, 0.80, 0.18, 0.22),
+            (sx * 1.86, 0.0, 1.06, 0.20, 0.22),
+            (sx * 1.90, 0.0, 1.38, 0.24, 0.24),
         ]
         rings = []
         for lx, ly, lz, wx, wy in leg_pts:
             rings.append([
-                bm.verts.new((lx - wx*0.5, ly - wy*0.5, lz)),
-                bm.verts.new((lx + wx*0.5, ly - wy*0.5, lz)),
-                bm.verts.new((lx + wx*0.5, ly + wy*0.5, lz)),
-                bm.verts.new((lx - wx*0.5, ly + wy*0.5, lz)),
+                bm.verts.new((lx - wx * 0.5, ly - wy * 0.5, lz)),
+                bm.verts.new((lx + wx * 0.5, ly - wy * 0.5, lz)),
+                bm.verts.new((lx + wx * 0.5, ly + wy * 0.5, lz)),
+                bm.verts.new((lx - wx * 0.5, ly + wy * 0.5, lz)),
             ])
         for ri in range(len(rings) - 1):
             r0, r1 = rings[ri], rings[ri + 1]
@@ -206,136 +221,210 @@ def build_brush_rack():
         bm.faces.new(rings[0][::-1])
         bm.faces.new(rings[-1])
 
-        # Broad stabilizing splayed rosewood feet (matching ortho_landmarks side view!)
-        merge_bm(bm, make_box_bm((0.46, 0.92, 0.14), (sx * 1.90, 0.0, 0.07), bevel=0.03))
-        merge_bm(bm, make_box_bm((0.36, 0.62, 0.12), (sx * 1.90, 0.0, 0.18), bevel=0.025))
-        # Inner decorative scroll bracket near top corners
-        merge_bm(bm, make_box_bm((0.32, 0.16, 0.22), (sx * 1.62, 0.0, clearance_z - 0.10), bevel=0.03))
+        # Stepped splayed trestle feet + carved scroll toes
+        merge_bm(bm, make_box_bm((0.48, 1.02, 0.13), (sx * 1.90, 0.0, 0.065), bevel=0.03))
+        merge_bm(bm, make_box_bm((0.36, 0.66, 0.12), (sx * 1.90, 0.0, 0.17), bevel=0.025))
+        for sy in (-0.48, 0.48):
+            merge_bm(bm, make_box_bm((0.32, 0.16, 0.14), (sx * 1.90, sy, 0.13), bevel=0.025))
 
-    # Top brush-rest pegs along upper ridge
-    for px in (-1.35, -0.70, 0.0, 0.70, 1.35):
-        merge_bm(bm, make_box_bm((0.18, 0.18, 0.12), (px, 0.0, clearance_z + beam_h + 0.05), bevel=0.025))
+        # Openwork cloud spandrel brackets tucked strictly near pillars (|x| > 1.54m so central 3.0m lane is 100% 1.35m clear!)
+        merge_bm(bm, make_box_bm((0.34, 0.14, 0.22), (sx * 1.66, 0.0, clearance_z - 0.10), bevel=0.025))
+        merge_bm(bm, make_box_bm((0.18, 0.12, 0.18), (sx * 1.76, 0.0, clearance_z - 0.24), bevel=0.02))
+
+    # 5 brush-rest pegs along top ridge
+    for px in (-1.40, -0.70, 0.0, 0.70, 1.40):
+        merge_bm(bm, make_box_bm((0.20, 0.20, 0.14), (px, 0.0, clearance_z + beam_h + 0.10), bevel=0.03))
 
     finalize_mesh("Landmark_BrushRack", bm, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.8)
+
+    # Central White Jade Cloud Plaque & Bronze Foot Caps + 2 Outer Decorative Hanging Mini-Brushes (at x=+-1.62m)
+    bm_jade = make_box_bm((0.46, 0.30, 0.18), (0.0, 0.0, clearance_z + beam_h * 0.5), bevel=0.03)
+    finalize_mesh("BrushRack_JadePlaque", bm_jade, mats["Mat_WhiteJade"], smooth=True, weighted_normal=True, uv_scale=1.2)
+
+    bm_bronze = bmesh.new()
+    for sx in (-1.62, 1.62):
+        # Small hanging hook & ferrule on outer sides (kept well out of middle rolling lane)
+        add_lathe_to_bm(bm_bronze, [(0.025, 0.0), (0.03, -0.10), (0.045, -0.46), (0.04, -0.52)], segs=8, center=(sx, 0.18, clearance_z + 0.02))
+    finalize_mesh("BrushRack_BronzeAccents", bm_bronze, mats["Mat_AncientBronze"], smooth=True, weighted_normal=False, uv_scale=1.0)
+
+    bm_hair = bmesh.new()
+    for sx in (-1.62, 1.62):
+        add_lathe_to_bm(bm_hair, [(0.042, 0.0), (0.046, -0.08), (0.024, -0.19), (0.004, -0.26)], segs=8, center=(sx, 0.18, clearance_z - 0.50))
+    finalize_mesh("BrushRack_HangingTips", bm_hair, mats["Mat_InkWet"], smooth=True, weighted_normal=False, uv_scale=1.0)
+
     save_blend("landmark_brush_rack.blend")
 
 
 # ---------------------------------------------------------------------------
-# 3. LANDMARK: ANTIQUE BRONZE BOSHAN MOUNTAIN CENSER (dia 1.6m, height 2.4m)
-#    Matches ortho_landmarks.png & scene_02_censer.png!
+# 3. LANDMARK: ORNATE TWIN-EAR ANTIQUE BRONZE BOSHAN MOUNTAIN CENSER (dia 1.7m, h 2.45m)
 # ---------------------------------------------------------------------------
 def build_censer():
     mats = reset_scene_with_materials()
     bm = bmesh.new()
-    segs = 12  # crisp faceted octagonal/dodecagonal cast bronze aesthetic
-    # Lathe profile (radius, z) from flared pedestal foot -> stem -> bowl -> rim
-    lathe = [
-        (0.58, 0.00), (0.56, 0.10), (0.34, 0.24),
-        (0.24, 0.56), (0.30, 0.72), (0.64, 0.96),
-        (0.80, 1.24), (0.82, 1.34), (0.76, 1.40),
-        (0.68, 1.36), (0.60, 1.24),
-    ]
-    rings = []
-    for r, z in lathe:
-        rv = []
-        for i in range(segs):
-            ang = i * (2 * math.pi / segs)
-            rv.append(bm.verts.new((math.cos(ang) * r, math.sin(ang) * r, z)))
-        rings.append(rv)
-    for ri in range(len(rings) - 1):
-        r0, r1 = rings[ri], rings[ri + 1]
-        for i in range(segs):
-            ni = (i + 1) % segs
-            bm.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
+    segs = 16
 
-    # Tiered overlapping sculpted mountain peaks (博山叠峰) forming the iconic lid up to z = 2.40m
-    def add_peak(cx, cy, cz, rx, ry, h):
-        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=1.0, radius2=0.08, depth=h)
-        vs = ret["verts"]
-        for v in vs:
-            v.co.x *= rx
-            v.co.y *= ry
+    # Carved bronze lotus-petal drip pedestal dish (仰莲承盘) at z = 0..0.14m
+    dish_prof = [(0.82, 0.00), (0.92, 0.06), (0.95, 0.13), (0.86, 0.14), (0.76, 0.07), (0.0, 0.06)]
+    add_lathe_to_bm(bm, dish_prof, segs=segs)
+
+    # Main censer chalice body
+    lathe = [
+        (0.58, 0.06), (0.56, 0.14), (0.42, 0.22), (0.28, 0.38),
+        (0.25, 0.56), (0.34, 0.72), (0.68, 0.94),
+        (0.84, 1.18), (0.87, 1.30), (0.82, 1.39), (0.72, 1.36), (0.62, 1.22),
+    ]
+    add_lathe_to_bm(bm, lathe, segs=segs)
+
+    # 3 sculpted cabriole beast-paw tripod legs + taotie shoulder masks
+    for i in range(3):
+        ang = i * (2 * math.pi / 3)
+        ca, sa = math.cos(ang), math.sin(ang)
+        merge_bm(bm, make_box_bm((0.24, 0.28, 0.26), (ca * 0.68, sa * 0.68, 0.84), rot=(0, 0, ang), bevel=0.03))
+        merge_bm(bm, make_box_bm((0.18, 0.22, 0.56), (ca * 0.64, sa * 0.64, 0.44), rot=(0.18 * sa, -0.18 * ca, ang), bevel=0.03))
+        merge_bm(bm, make_box_bm((0.24, 0.28, 0.12), (ca * 0.70, sa * 0.70, 0.12), rot=(0, 0, ang), bevel=0.02))
+
+    for sx in (-1.0, 1.0):
+        merge_bm(bm, make_box_bm((0.26, 0.18, 0.24), (sx * 0.92, 0.0, 1.20), bevel=0.03))
+        tmp_r = bmesh.new()
+        r_maj, r_min = 0.18, 0.034
+        ring_loops = []
+        for a_i in range(10):
+            a = a_i * (2 * math.pi / 10)
+            c_pt = Vector((sx * 1.00, math.cos(a) * r_maj, 1.04 + math.sin(a) * r_maj))
+            n_rad = Vector((0, math.cos(a), math.sin(a)))
+            n_perp = Vector((1, 0, 0))
+            ring_loops.append([
+                tmp_r.verts.new(c_pt + (n_rad * math.cos(b * 2 * math.pi / 6) + n_perp * math.sin(b * 2 * math.pi / 6)) * r_min)
+                for b in range(6)
+            ])
+        for a_i in range(10):
+            na = (a_i + 1) % 10
+            for b in range(6):
+                nb = (b + 1) % 6
+                tmp_r.faces.new((ring_loops[a_i][b], ring_loops[na][b], ring_loops[na][nb], ring_loops[a_i][nb]))
+        merge_bm(bm, tmp_r)
+
+    def add_peak_to(target_bm, cx, cy, cz, rx, ry, h, twist=0.0):
+        tmp = bmesh.new()
+        bmesh.ops.create_cone(tmp, cap_ends=True, segments=6, radius1=1.0, radius2=0.05, depth=h)
+        for v in tmp.verts:
+            zf = (v.co.z + h * 0.5) / h
+            v.co.x = v.co.x * rx + math.sin(zf * 3.0 + twist) * 0.035
+            v.co.y = v.co.y * ry + math.cos(zf * 3.0 + twist) * 0.035
             v.co.z += cz + h * 0.5
             v.co.x += cx
             v.co.y += cy
+        merge_bm(target_bm, tmp)
 
-    # Outer ring of 8 lower peaks
-    for i in range(8):
-        ang = i * (2 * math.pi / 8)
-        add_peak(math.cos(ang)*0.48, math.sin(ang)*0.48, 1.32, 0.26, 0.22, 0.56)
-    # Middle ring of 6 taller jagged peaks
+    # Golden bronze inner summit & 6 tall peaks
     for i in range(6):
-        ang = i * (2 * math.pi / 6) + 0.35
-        add_peak(math.cos(ang)*0.28, math.sin(ang)*0.28, 1.48, 0.24, 0.22, 0.72)
-    # Central summit peak reaching 2.40m
-    add_peak(0.0, 0.0, 1.56, 0.26, 0.26, 0.86)
+        ang = i * (2 * math.pi / 6) + 0.32
+        add_peak_to(bm, math.cos(ang) * 0.31, math.sin(ang) * 0.31, 1.46, 0.22, 0.20, 0.78, twist=i + 2)
+    add_peak_to(bm, 0.0, 0.0, 1.56, 0.26, 0.26, 0.90, twist=0.5)
 
     finalize_mesh("Censer_BronzeBody", bm, mats["Mat_AncientBronze"], smooth=False, weighted_normal=False, uv_scale=0.8)
 
-    # Glowing golden incense ember core inside censer peak openings
+    # Verdigris patinated outer ring of 8 lower peaks + waist relief band for rich 2-tone antique depth!
+    bm_pat = bmesh.new()
+    add_lathe_to_bm(bm_pat, [(0.855, 1.13), (0.885, 1.24), (0.865, 1.31), (0.82, 1.31)], segs=16)
+    for i in range(8):
+        ang = i * (2 * math.pi / 8)
+        add_peak_to(bm_pat, math.cos(ang) * 0.55, math.sin(ang) * 0.55, 1.32, 0.23, 0.20, 0.56, twist=i)
+    finalize_mesh("Censer_PatinaBand", bm_pat, mats["Mat_BronzePatina"], smooth=False, weighted_normal=False, uv_scale=1.1)
+
+    # Glowing golden incense ember core + 6 cave-mouth firelight vents visible from 40-deg camera!
     bm_glow = bmesh.new()
-    bmesh.ops.create_icosphere(bm_glow, subdivisions=2, radius=0.38)
-    bmesh.ops.translate(bm_glow, verts=bm_glow.verts, vec=(0.0, 0.0, 1.62))
+    bmesh.ops.create_icosphere(bm_glow, subdivisions=2, radius=0.44)
+    bmesh.ops.translate(bm_glow, verts=bm_glow.verts, vec=(0.0, 0.0, 1.60))
+    for i in range(6):
+        ang = i * (2 * math.pi / 6)
+        merge_bm(bm_glow, make_box_bm((0.16, 0.16, 0.22), (math.cos(ang) * 0.44, math.sin(ang) * 0.44, 1.58), rot=(0, 0, ang), bevel=0.03))
     finalize_mesh("Censer_EmberCore", bm_glow, mats["Mat_GoldEmber"], smooth=True, weighted_normal=False, uv_scale=1.0)
 
     save_blend("landmark_censer.blend")
 
 
 # ---------------------------------------------------------------------------
-# 4. LANDMARK: WHITE JADE IMPERIAL SEAL GOAL PLATFORM
-#    3.2 x 3.2m rosewood dais + translucent white jade seal block + coiled dragon knob
+# 4. LANDMARK: WHITE JADE COILED-DRAGON IMPERIAL SEAL GOAL DAIS
 # ---------------------------------------------------------------------------
 def build_jade_seal():
     mats = reset_scene_with_materials()
 
-    # Stepped dark rosewood stamp dais (3.2 x 3.2 x 0.44m)
+    # Two-tier palace Rosewood Dais + antique bronze corner cloud mounts
     bm_base = bmesh.new()
-    merge_bm(bm_base, make_box_bm((3.20, 3.20, 0.24), (0.0, 0.0, 0.12), bevel=0.05))
-    merge_bm(bm_base, make_box_bm((2.64, 2.64, 0.20), (0.0, 0.0, 0.34), bevel=0.04))
+    merge_bm(bm_base, make_box_bm((3.28, 3.28, 0.22), (0.0, 0.0, 0.11), bevel=0.05))
+    merge_bm(bm_base, make_box_bm((2.72, 2.72, 0.22), (0.0, 0.0, 0.33), bevel=0.04))
     finalize_mesh("JadeSeal_Dais", bm_base, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.6)
 
-    # Cinnabar red seal-pad ring framing the jade dais
-    bm_pad = make_box_bm((2.16, 2.16, 0.05), (0.0, 0.0, 0.455), bevel=0.02)
+    bm_br = bmesh.new()
+    for sx in (-1.54, 1.54):
+        for sy in (-1.54, 1.54):
+            merge_bm(bm_br, make_box_bm((0.36, 0.36, 0.25), (sx, sy, 0.12), bevel=0.02))
+    finalize_mesh("JadeSeal_BronzeCorners", bm_br, mats["Mat_AncientBronze"], smooth=True, weighted_normal=True, uv_scale=1.0)
+
+    # Vermilion cinnabar stamp cushion bed + recessed cinnabar seal underside rim
+    bm_pad = make_box_bm((2.24, 2.24, 0.06), (0.0, 0.0, 0.46), bevel=0.025)
+    # Sculpted Vermilion Red Silk Tassel Cord (朱砂绶带双流苏) looped through dragon arch & draped down seal front!
+    tassel_pts = [
+        (0.00,  0.02, 1.32, 0.07),
+        (0.32,  0.32, 1.26, 0.065),
+        (0.72,  0.68, 1.18, 0.06),
+        (0.84,  0.80, 0.94, 0.06),
+        (0.86,  0.84, 0.62, 0.075),
+        (0.94,  0.94, 0.49, 0.11),
+    ]
+    for px, py, pz, r in tassel_pts:
+        merge_bm(bm_pad, make_box_bm((r * 2.1, r * 1.8, r * 2.0), (px, py, pz), rot=(0.2, 0.2, 0.78), bevel=0.015))
     finalize_mesh("JadeSeal_CinnabarPad", bm_pad, mats["Mat_Cinnabar"], smooth=True, weighted_normal=True, uv_scale=1.0)
 
-    # White Jade square seal body + sculpted low-poly coiled dragon knob (蟠螭钮)
-    bm_jade = bmesh.new()
-    merge_bm(bm_jade, make_box_bm((1.56, 1.56, 0.72), (0.0, 0.0, 0.84), bevel=0.06, segments=2))
+    # Celadon-Jade carved cloud-relief side panels & dorsal dragon spine fins for rich 2-tone jade contrast!
+    bm_cyan = bmesh.new()
+    for rot_z, cx, cy in [(0, 0, 0.805), (0, 0, -0.805), (math.pi / 2, 0.805, 0), (math.pi / 2, -0.805, 0)]:
+        merge_bm(bm_cyan, make_box_bm((1.16, 0.035, 0.42), (cx, cy, 0.85), rot=(0, 0, rot_z), bevel=0.01))
+    # 5 emerald-celadon dorsal spine crests along the coiled dragon arch
+    for fin_pos in [(-0.42, 0.06, 1.62), (-0.18, 0.22, 1.88), (0.08, 0.04, 2.04), (0.32, -0.06, 1.84), (0.20, 0.34, 1.94)]:
+        merge_bm(bm_cyan, make_box_bm((0.045, 0.14, 0.15), fin_pos, rot=(0.25, 0, 0.2), bevel=0.01))
+    finalize_mesh("JadeSeal_CyanInlay", bm_cyan, mats["Mat_CyanJade"], smooth=True, weighted_normal=True, uv_scale=0.9)
 
-    # Coiled dragon body arch (segmented sculpted octagonal tube curving in S-arch above seal)
+    # Translucent Mutton-Fat White Jade square seal block + Coiled Song Dragon (蟠龙钮)
+    bm_jade = bmesh.new()
+    merge_bm(bm_jade, make_box_bm((1.60, 1.60, 0.72), (0.0, 0.0, 0.85), bevel=0.065, segments=2))
+    merge_bm(bm_jade, make_box_bm((1.28, 1.28, 0.11), (0.0, 0.0, 1.24), bevel=0.03))
+
     dragon_pts = [
-        (Vector((-0.42, -0.35, 1.18)), 0.11),
-        (Vector((-0.50, -0.05, 1.36)), 0.14),
-        (Vector((-0.30,  0.22, 1.62)), 0.16),
-        (Vector(( 0.00,  0.10, 1.82)), 0.17),
-        (Vector(( 0.28, -0.14, 1.68)), 0.16),
-        (Vector(( 0.44,  0.08, 1.48)), 0.15),
-        (Vector(( 0.24,  0.34, 1.72)), 0.15),
-        (Vector(( 0.04,  0.42, 1.94)), 0.17),  # dragon head
-        (Vector(( 0.02,  0.60, 1.90)), 0.11),  # dragon snout
+        (Vector((-0.44, -0.38, 1.26)), 0.085),
+        (Vector((-0.52, -0.06, 1.46)), 0.135),
+        (Vector((-0.32,  0.24, 1.72)), 0.160),
+        (Vector(( 0.00,  0.10, 1.92)), 0.175),
+        (Vector(( 0.30, -0.16, 1.76)), 0.160),
+        (Vector(( 0.46,  0.08, 1.56)), 0.150),
+        (Vector(( 0.26,  0.34, 1.80)), 0.155),
+        (Vector(( 0.04,  0.44, 2.04)), 0.185),  # dragon head
+        (Vector(( 0.02,  0.68, 1.98)), 0.120),  # dragon snout
     ]
     d_rings = []
     for p, rad in dragon_pts:
         rv = []
-        for i in range(6):
-            ang = i * (2 * math.pi / 6)
-            rv.append(bm_jade.verts.new(p + Vector((math.cos(ang)*rad, math.sin(ang)*rad*0.7, math.sin(ang)*rad))))
+        for i in range(8):
+            ang = i * (2 * math.pi / 8)
+            spine_spike = 1.28 if i == 2 else 1.0
+            rv.append(bm_jade.verts.new(p + Vector((math.cos(ang) * rad, math.sin(ang) * rad * 0.74, math.sin(ang) * rad * spine_spike))))
         d_rings.append(rv)
     for ri in range(len(d_rings) - 1):
         r0, r1 = d_rings[ri], d_rings[ri + 1]
-        for i in range(6):
-            ni = (i + 1) % 6
+        for i in range(8):
+            ni = (i + 1) % 8
             bm_jade.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
     bm_jade.faces.new(d_rings[0][::-1])
     bm_jade.faces.new(d_rings[-1])
 
-    # Dragon twin horns / crest
+    for lx, ly in [(-0.38, 0.26), (0.38, 0.26), (-0.36, -0.26), (0.36, -0.26)]:
+        merge_bm(bm_jade, make_box_bm((0.16, 0.19, 0.36), (lx, ly, 1.38), rot=(0.2, -lx * 0.4, 0), bevel=0.03))
+
     for sx in (-1.0, 1.0):
-        ret = bmesh.ops.create_cone(bm_jade, cap_ends=True, segments=4, radius1=0.045, radius2=0.012, depth=0.22)
-        bmesh.ops.rotate(bm_jade, verts=ret["verts"], cent=(0,0,0), matrix=Euler((math.radians(-35), sx*0.35, 0)).to_matrix())
-        bmesh.ops.translate(bm_jade, verts=ret["verts"], vec=(0.04 + sx*0.09, 0.36, 2.08))
+        merge_bm(bm_jade, make_box_bm((0.06, 0.30, 0.06), (0.04 + sx * 0.11, 0.28, 2.18), rot=(0.48, 0, sx * 0.30), bevel=0.015))
+        # Flowing dragon whiskers
+        merge_bm(bm_jade, make_box_bm((0.24, 0.04, 0.04), (0.02 + sx * 0.18, 0.62, 1.95), rot=(0, 0.2 * sx, sx * 0.35), bevel=0.008))
 
     finalize_mesh("JadeSeal_Jade", bm_jade, mats["Mat_WhiteJade"], smooth=True, weighted_normal=True, uv_scale=0.8)
     save_blend("landmark_jade_seal.blend")
@@ -347,109 +436,114 @@ def build_jade_seal():
 def build_cutter_blade():
     mats = reset_scene_with_materials()
 
-    # Brass hinge hub at (0,0,0) + rosewood pendulum arm down to z = -3.4m
     bm_arm = bmesh.new()
-    ret = bmesh.ops.create_cone(bm_arm, cap_ends=True, segments=12, radius1=0.22, radius2=0.22, depth=0.36)
-    bmesh.ops.rotate(bm_arm, verts=ret["verts"], cent=(0,0,0), matrix=Euler((0, math.pi/2, 0)).to_matrix())
-    merge_bm(bm_arm, make_box_bm((0.14, 0.22, 3.15), (0.0, 0.0, -1.62), bevel=0.025))
-    # Decorative bronze blade collar
-    merge_bm(bm_arm, make_box_bm((0.20, 0.34, 0.26), (0.0, 0.0, -3.10), bevel=0.03))
+    merge_bm(bm_arm, make_box_bm((0.14, 0.22, 3.10), (0.0, 0.0, -1.60), bevel=0.028))
     finalize_mesh("Cutter_Arm", bm_arm, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.8)
 
-    # Gleaming curved crescent/axe steel paper-cutter blade at bottom (z = -3.15 .. -3.85, width 1.3m along X)
+    # Ornate bronze hinge drum & dragon-bolster blade clamp
+    bm_br = bmesh.new()
+    add_lathe_to_bm(bm_br, [(0.24, -0.24), (0.24, 0.24)], segs=14, rot=(0, math.pi / 2, 0))
+    merge_bm(bm_br, make_box_bm((0.46, 0.32, 0.28), (0.0, 0.0, -3.08), bevel=0.035))
+    for rx in (-0.36, 0.0, 0.36):
+        merge_bm(bm_br, make_box_bm((0.08, 0.16, 0.08), (rx, 0.0, -3.22), bevel=0.015))
+    finalize_mesh("Cutter_BronzeBolster", bm_br, mats["Mat_AncientBronze"], smooth=True, weighted_normal=True, uv_scale=1.0)
+
+    # Gleaming crescent steel guillotine blade (z = -3.14..-3.85, width 1.38m)
     bm_blade = bmesh.new()
-    segs = 10
-    top_f, top_b, bot_edge = [], [], []
+    segs = 14
+    top_f, top_b, mid_f, mid_b, bot_edge = [], [], [], [], []
     for i in range(segs + 1):
-        t = (i / segs) * 2.0 - 1.0  # -1..1
-        x = t * 0.68
-        z_top = -3.12 - 0.10 * (t * t)
-        z_bot = -3.84 + 0.22 * (t * t)
-        thick = 0.048 * (1.0 - 0.35 * abs(t))
-        top_f.append(bm_blade.verts.new((x,  thick, z_top)))
-        top_b.append(bm_blade.verts.new((x, -thick, z_top)))
+        t = (i / segs) * 2.0 - 1.0
+        x = t * 0.70
+        z_top = -3.12 - 0.08 * (t * t)
+        z_mid = -3.56 + 0.14 * (t * t)
+        z_bot = -3.85 + 0.24 * (t * t)
+        th = 0.052 * (1.0 - 0.32 * abs(t))
+        top_f.append(bm_blade.verts.new((x,  th, z_top)))
+        top_b.append(bm_blade.verts.new((x, -th, z_top)))
+        mid_f.append(bm_blade.verts.new((x,  th * 0.72, z_mid)))
+        mid_b.append(bm_blade.verts.new((x, -th * 0.72, z_mid)))
         bot_edge.append(bm_blade.verts.new((x, 0.0, z_bot)))
     for i in range(segs):
-        bm_blade.faces.new((top_f[i], top_f[i+1], bot_edge[i+1], bot_edge[i]))
-        bm_blade.faces.new((top_b[i+1], top_b[i], bot_edge[i], bot_edge[i+1]))
-        bm_blade.faces.new((top_b[i], top_b[i+1], top_f[i+1], top_f[i]))
-    bm_blade.faces.new((top_b[0], top_f[0], bot_edge[0]))
-    bm_blade.faces.new((top_f[-1], top_b[-1], bot_edge[-1]))
+        bm_blade.faces.new((top_f[i], top_f[i + 1], mid_f[i + 1], mid_f[i]))
+        bm_blade.faces.new((mid_f[i], mid_f[i + 1], bot_edge[i + 1], bot_edge[i]))
+        bm_blade.faces.new((top_b[i + 1], top_b[i], mid_b[i], mid_b[i + 1]))
+        bm_blade.faces.new((mid_b[i + 1], mid_b[i], bot_edge[i], bot_edge[i + 1]))
+        bm_blade.faces.new((top_b[i], top_b[i + 1], top_f[i + 1], top_f[i]))
+    bm_blade.faces.new((top_b[0], top_f[0], mid_f[0], bot_edge[0], mid_b[0]))
+    bm_blade.faces.new((top_f[-1], top_b[-1], mid_b[-1], bot_edge[-1], mid_f[-1]))
     finalize_mesh("Cutter_SteelBlade", bm_blade, mats["Mat_SteelBlade"], smooth=False, weighted_normal=False, uv_scale=1.2)
 
     save_blend("mech_cutter_blade.blend")
 
 
 # ---------------------------------------------------------------------------
-# 6. MECHANISM: HANGING BRONZE BELL (Origin strictly at top suspension ring (0,0,0))
+# 6. MECHANISM: SONG TEMPLE BRONZE BELL WITH ACOUSTIC STUDS (Origin at top ring (0,0,0))
 # ---------------------------------------------------------------------------
 def build_bronze_bell():
     mats = reset_scene_with_materials()
     bm = bmesh.new()
-    segs = 16
-    # Bell lathe hanging downward from z=0 to z=-0.95m, mouth dia 0.78m (r=0.39)
+    segs = 18
     profile = [
-        (0.08,  0.00), (0.14, -0.08), (0.10, -0.14),
-        (0.24, -0.22), (0.28, -0.36), (0.31, -0.38), (0.29, -0.42),
-        (0.32, -0.66), (0.36, -0.70), (0.34, -0.74),
-        (0.40, -0.92), (0.39, -0.96), (0.33, -0.96),
-        (0.27, -0.74), (0.21, -0.30), (0.04, -0.24),
+        (0.08,  0.00), (0.15, -0.08), (0.11, -0.15),
+        (0.25, -0.22), (0.29, -0.36), (0.32, -0.38), (0.30, -0.42),
+        (0.34, -0.66), (0.38, -0.70), (0.36, -0.74),
+        (0.42, -0.92), (0.41, -0.97), (0.34, -0.97),
+        (0.28, -0.74), (0.21, -0.30), (0.04, -0.24),
     ]
-    rings = []
-    for r, z in profile:
-        rv = []
-        for i in range(segs):
-            ang = i * (2 * math.pi / segs)
-            rv.append(bm.verts.new((math.cos(ang)*r, math.sin(ang)*r, z)))
-        rings.append(rv)
-    for ri in range(len(rings) - 1):
-        r0, r1 = rings[ri], rings[ri + 1]
-        for i in range(segs):
-            ni = (i + 1) % segs
-            bm.faces.new((r0[i], r1[i], r1[ni], r0[ni]))
-    bm.faces.new(rings[0])
-    bm.faces.new(rings[-1][::-1])
+    add_lathe_to_bm(bm, profile, segs=segs)
 
-    # Bell clapper sphere inside mouth
-    ret_c = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.11)
-    bmesh.ops.translate(bm, verts=ret_c["verts"], vec=(0.0, 0.0, -0.88))
+    # Twin-dragon suspension arch (蒲牢钮) at top + 18 acoustic bronze bosses (乳丁) around bell waist!
+    for sx in (-0.11, 0.11):
+        merge_bm(bm, make_box_bm((0.06, 0.14, 0.18), (sx, 0.0, -0.10), rot=(0, sx * 1.8, 0), bevel=0.015))
+    for row_z, rad in [(-0.48, 0.315), (-0.58, 0.33)]:
+        for k in range(9):
+            ang = k * (2 * math.pi / 9)
+            merge_bm(bm, make_box_bm((0.045, 0.045, 0.045), (math.cos(ang) * rad, math.sin(ang) * rad, row_z), rot=(0, 0, ang), bevel=0.0))
+
+    # Hanging bronze clapper rod & striker ball
+    add_lathe_to_bm(bm, [(0.025, -0.28), (0.025, -0.82), (0.11, -0.89), (0.08, -0.96)], segs=10)
 
     finalize_mesh("Mech_BronzeBell", bm, mats["Mat_AncientBronze"], smooth=True, weighted_normal=True, uv_scale=1.2)
     save_blend("mech_bronze_bell.blend")
 
 
 # ---------------------------------------------------------------------------
-# 7. TRACK MODULES: BRUSH RAIL, SONG BOOK PLATFORM, BRONZE RULER, TEA TRAY, SCROLL ROLLER
+# 7. UPGRADED TRACK MODULES (Brush Rail, Song Books, Bronze Ruler, Tea Tray, Scroll Roller)
 # ---------------------------------------------------------------------------
 def build_brush_rail():
-    """8.0m polished rosewood brush shaft along Y (centered at 0) with ferrule & calligraphy ink tip."""
     mats = reset_scene_with_materials()
     bm = bmesh.new()
-    segs = 14
-    # Shaft from y=-4.0 to y=+3.2, radius 0.22m
-    stations = [
-        (-4.00, 0.14), (-3.92, 0.21), (-2.00, 0.22),
-        ( 0.00, 0.22), ( 2.00, 0.22), ( 3.10, 0.23), (3.22, 0.25), (3.28, 0.21),
-    ]
-    rings = []
-    for y, r in stations:
-        rings.append([bm.verts.new((math.cos(i*2*math.pi/segs)*r, y, math.sin(i*2*math.pi/segs)*r)) for i in range(segs)])
+    segs = 16
+    stations = [(-4.00, 0.15), (-3.92, 0.215), (-1.8, 0.22), (0.0, 0.22), (1.8, 0.22), (3.08, 0.225)]
+    rings = [[bm.verts.new((math.cos(i * 2 * math.pi / segs) * r, y, math.sin(i * 2 * math.pi / segs) * r)) for i in range(segs)] for y, r in stations]
     for ri in range(len(rings) - 1):
         for i in range(segs):
             ni = (i + 1) % segs
-            bm.faces.new((rings[ri][i], rings[ri+1][i], rings[ri+1][ni], rings[ri][ni]))
+            bm.faces.new((rings[ri][i], rings[ri + 1][i], rings[ri + 1][ni], rings[ri][ni]))
     bm.faces.new(rings[0])
     bm.faces.new(rings[-1][::-1])
     finalize_mesh("BrushRail_Shaft", bm, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=0.5)
 
-    # Tapered ink-dipped brush hair tip from y=+3.28 to y=+4.15
+    # White jade & bronze ferrule collar (笔斗玉箍)
+    bm_fer = bmesh.new()
+    f_st = [(3.08, 0.24), (3.22, 0.255), (3.30, 0.23)]
+    fr = [[bm_fer.verts.new((math.cos(i * 2 * math.pi / segs) * r, y, math.sin(i * 2 * math.pi / segs) * r)) for i in range(segs)] for y, r in f_st]
+    for ri in range(len(fr) - 1):
+        for i in range(segs):
+            ni = (i + 1) % segs
+            bm_fer.faces.new((fr[ri][i], fr[ri + 1][i], fr[ri + 1][ni], fr[ri][ni]))
+    bm_fer.faces.new(fr[0])
+    bm_fer.faces.new(fr[-1][::-1])
+    finalize_mesh("BrushRail_JadeCollar", bm_fer, mats["Mat_WhiteJade"], smooth=True, weighted_normal=True, uv_scale=1.0)
+
     bm_tip = bmesh.new()
-    t_st = [(3.28, 0.20), (3.55, 0.18), (3.85, 0.11), (4.15, 0.015)]
-    tr = [[bm_tip.verts.new((math.cos(i*2*math.pi/12)*r, y, math.sin(i*2*math.pi/12)*r)) for i in range(12)] for y, r in t_st]
+    t_st = [(3.28, 0.21), (3.56, 0.19), (3.86, 0.11), (4.16, 0.015)]
+    tr = [[bm_tip.verts.new((math.cos(i * 2 * math.pi / 14) * r, y, math.sin(i * 2 * math.pi / 14) * r)) for i in range(14)] for y, r in t_st]
     for ri in range(len(tr) - 1):
-        for i in range(12):
-            ni = (i + 1) % 12
-            bm_tip.faces.new((tr[ri][i], tr[ri+1][i], tr[ri+1][ni], tr[ri][ni]))
+        for i in range(14):
+            ni = (i + 1) % 14
+            bm_tip.faces.new((tr[ri][i], tr[ri + 1][i], tr[ri + 1][ni], tr[ri][ni]))
     bm_tip.faces.new(tr[0])
     bm_tip.faces.new(tr[-1][::-1])
     finalize_mesh("BrushRail_HairTip", bm_tip, mats["Mat_InkWet"], smooth=True, weighted_normal=False, uv_scale=1.0)
@@ -457,84 +551,94 @@ def build_brush_rail():
 
 
 def build_book_platform():
-    """5.0 x 4.0 x 1.2m stack of 3 thread-bound Song Dynasty indigo books."""
     mats = reset_scene_with_materials()
     bm_cover = bmesh.new()
     bm_pages = bmesh.new()
     bm_stitch = bmesh.new()
+    bm_gold = bmesh.new()
     for idx in range(3):
         z0 = idx * 0.40
-        yaw_shift = (idx - 1) * 0.05
-        # Cream Xuan paper page block recessed slightly inside cover
-        merge_bm(bm_pages, make_box_bm((4.86, 3.84, 0.30), (yaw_shift, 0.0, z0 + 0.20), bevel=0.02))
-        # Indigo cloth top/bottom cover boards + spine
-        merge_bm(bm_cover, make_box_bm((5.00, 4.00, 0.055), (yaw_shift, 0.0, z0 + 0.028), bevel=0.015))
-        merge_bm(bm_cover, make_box_bm((5.00, 4.00, 0.055), (yaw_shift, 0.0, z0 + 0.372), bevel=0.015))
-        merge_bm(bm_cover, make_box_bm((0.36, 4.00, 0.39), (yaw_shift - 2.34, 0.0, z0 + 0.20), bevel=0.02))
-        # Four white silk binding stitches on spine
-        for sy in (-1.4, -0.5, 0.5, 1.4):
-            merge_bm(bm_stitch, make_box_bm((0.40, 0.05, 0.41), (yaw_shift - 2.28, sy, z0 + 0.20), bevel=0.008))
-    # Cream paper book title slip on top cover
-    merge_bm(bm_stitch, make_box_bm((0.55, 1.55, 0.02), (1.45, 0.85, 1.205), bevel=0.005))
+        sh = (idx - 1) * 0.06
+        merge_bm(bm_pages, make_box_bm((4.86, 3.84, 0.30), (sh, 0.0, z0 + 0.20), bevel=0.02))
+        merge_bm(bm_cover, make_box_bm((5.02, 4.02, 0.058), (sh, 0.0, z0 + 0.029), bevel=0.016))
+        merge_bm(bm_cover, make_box_bm((5.02, 4.02, 0.058), (sh, 0.0, z0 + 0.371), bevel=0.016))
+        merge_bm(bm_cover, make_box_bm((0.36, 4.02, 0.39), (sh - 2.34, 0.0, z0 + 0.20), bevel=0.025))
+        for sy in (-1.45, -0.50, 0.50, 1.45):
+            merge_bm(bm_stitch, make_box_bm((0.42, 0.048, 0.415), (sh - 2.28, sy, z0 + 0.20), bevel=0.008))
+        # Protective silk corner wraps on right fore-edge corners
+        for sy in (-1.86, 1.86):
+            merge_bm(bm_gold, make_box_bm((0.32, 0.32, 0.41), (sh + 2.36, sy, z0 + 0.20), bevel=0.015))
+
+    # Top title slip (书签题笺) with double border
+    merge_bm(bm_gold, make_box_bm((0.64, 1.72, 0.018), (1.35, 0.85, 1.206), bevel=0.004))
+    merge_bm(bm_stitch, make_box_bm((0.54, 1.62, 0.024), (1.35, 0.85, 1.210), bevel=0.004))
 
     finalize_mesh("Book_IndigoCover", bm_cover, mats["Mat_IndigoCloth"], smooth=True, weighted_normal=True, uv_scale=0.5)
     finalize_mesh("Book_XuanPages", bm_pages, mats["Mat_XuanPaper"], smooth=True, weighted_normal=True, uv_scale=0.6)
     finalize_mesh("Book_SilkStitch", bm_stitch, mats["Mat_XuanPaper"], smooth=False, weighted_normal=False, uv_scale=1.0)
+    finalize_mesh("Book_BrocadeCorners", bm_gold, mats["Mat_SilkBrocade"], smooth=True, weighted_normal=True, uv_scale=1.0)
     save_blend("prop_book_platform.blend")
 
 
 def build_bronze_ruler():
-    """9.0m long x 1.35m wide x 0.18m thick antique bronze ruler bridge with engraved tick bars."""
     mats = reset_scene_with_materials()
-    bm = make_box_bm((1.35, 9.00, 0.18), (0.0, 0.0, 0.0), bevel=0.03)
-    # Raised decorative side border trims & measurement ticks
+    bm = make_box_bm((1.36, 9.00, 0.18), (0.0, 0.0, 0.0), bevel=0.032)
     for sx in (-0.61, 0.61):
-        merge_bm(bm, make_box_bm((0.08, 8.84, 0.03), (sx, 0.0, 0.10), bevel=0.008))
+        merge_bm(bm, make_box_bm((0.09, 8.88, 0.035), (sx, 0.0, 0.10), bevel=0.01))
     finalize_mesh("BronzeRuler_Body", bm, mats["Mat_AncientBronze"], smooth=True, weighted_normal=True, uv_scale=0.45)
 
-    # Dark engraved scale lines across top face
+    bm_pat = make_box_bm((1.06, 8.76, 0.012), (0.0, 0.0, 0.091), bevel=0.004)
+    finalize_mesh("BronzeRuler_Inlay", bm_pat, mats["Mat_BronzePatina"], smooth=True, weighted_normal=False, uv_scale=0.6)
+
     bm_ticks = bmesh.new()
-    for ti in range(-8, 9):
-        w = 0.42 if ti % 2 == 0 else 0.26
-        merge_bm(bm_ticks, make_box_bm((w, 0.04, 0.015), (-0.42 + w*0.5, ti * 0.50, 0.095), bevel=0.003))
-    finalize_mesh("BronzeRuler_Ticks", bm_ticks, mats["Mat_BronzeDark"], smooth=False, weighted_normal=False, uv_scale=1.0)
+    for ti in range(-16, 17):
+        w = 0.44 if ti % 2 == 0 else 0.26
+        merge_bm(bm_ticks, make_box_bm((w, 0.032, 0.018), (-0.48 + w * 0.5, ti * 0.26, 0.098), bevel=0.0))
+    finalize_mesh("BronzeRuler_Ticks", bm_ticks, mats["Mat_AncientBronze"], smooth=False, weighted_normal=False, uv_scale=1.0)
     save_blend("prop_bronze_ruler.blend")
 
 
 def build_tea_tray():
-    """10.0m long x 4.8m wide Huali lacquered tea tray slide with 0.38m raised side rims."""
     mats = reset_scene_with_materials()
     bm = bmesh.new()
-    # Flat lacquered floor slab (top at z = 0.0, thick 0.24m)
     merge_bm(bm, make_box_bm((4.80, 10.00, 0.24), (0.0, 0.0, -0.12), bevel=0.04))
-    # Left & Right raised guardrails (0.38m above tray deck)
     for sx in (-2.28, 2.28):
         merge_bm(bm, make_box_bm((0.28, 10.00, 0.46), (sx, 0.0, 0.15), bevel=0.04))
     finalize_mesh("TeaTray_Wood", bm, mats["Mat_HualiWood"], smooth=True, weighted_normal=True, uv_scale=0.35)
 
-    # Corner antique bronze bracket inlays
+    # Recessed bamboo drainage slats flush at z=0.005 so rolling stays buttery smooth!
+    bm_slat = bmesh.new()
+    for sy in range(-4, 5):
+        merge_bm(bm_slat, make_box_bm((3.60, 0.08, 0.012), (0.0, sy * 1.0, 0.004), bevel=0.003))
+    finalize_mesh("TeaTray_BambooInlay", bm_slat, mats["Mat_BambooGold"], smooth=True, weighted_normal=False, uv_scale=0.8)
+
     bm_br = bmesh.new()
     for sx in (-2.30, 2.30):
         for sy in (-4.75, 4.75):
-            merge_bm(bm_br, make_box_bm((0.34, 0.55, 0.50), (sx, sy, 0.16), bevel=0.02))
+            merge_bm(bm_br, make_box_bm((0.35, 0.58, 0.50), (sx, sy, 0.16), bevel=0.022))
     finalize_mesh("TeaTray_BronzeTrim", bm_br, mats["Mat_AncientBronze"], smooth=True, weighted_normal=True, uv_scale=0.8)
     save_blend("prop_tea_tray.blend")
 
 
 def build_scroll_roller():
-    """Decorative Xuan scroll roller cylinder with rosewood & white jade end knobs (width 5.4m along X)."""
     mats = reset_scene_with_materials()
     bm_p = bmesh.new()
-    ret = bmesh.ops.create_cone(bm_p, cap_ends=True, segments=16, radius1=0.34, radius2=0.34, depth=4.60)
-    bmesh.ops.rotate(bm_p, verts=ret["verts"], cent=(0,0,0), matrix=Euler((0, math.pi/2, 0)).to_matrix())
+    add_lathe_to_bm(bm_p, [(0.33, -2.25), (0.33, 2.25)], segs=18, rot=(0, math.pi / 2, 0))
     finalize_mesh("ScrollRoller_Paper", bm_p, mats["Mat_XuanPaper"], smooth=True, weighted_normal=True, uv_scale=0.5)
 
+    # Celadon silk brocade border collars at both edges of scroll
+    bm_silk = bmesh.new()
+    for sx in (-1.95, 1.95):
+        add_lathe_to_bm(bm_silk, [(0.338, -0.28), (0.338, 0.28)], segs=18, center=(sx, 0, 0), rot=(0, math.pi / 2, 0))
+    finalize_mesh("ScrollRoller_SilkBands", bm_silk, mats["Mat_SilkBrocade"], smooth=True, weighted_normal=True, uv_scale=1.0)
+
     bm_cap = bmesh.new()
+    bm_jade = bmesh.new()
     for sx in (-1.0, 1.0):
-        r1 = bmesh.ops.create_cone(bm_cap, cap_ends=True, segments=12, radius1=0.18, radius2=0.18, depth=0.42)
-        bmesh.ops.rotate(bm_cap, verts=r1["verts"], cent=(0,0,0), matrix=Euler((0, math.pi/2, 0)).to_matrix())
-        bmesh.ops.translate(bm_cap, verts=r1["verts"], vec=(sx * 2.50, 0, 0))
+        add_lathe_to_bm(bm_cap, [(0.20, -0.20), (0.17, 0.16)], segs=14, center=(sx * 2.46, 0, 0), rot=(0, sx * math.pi / 2, 0))
+        add_lathe_to_bm(bm_jade, [(0.17, 0.0), (0.22, 0.08), (0.16, 0.22), (0.04, 0.26)], segs=14, center=(sx * 2.62, 0, 0), rot=(0, sx * math.pi / 2, 0))
     finalize_mesh("ScrollRoller_Caps", bm_cap, mats["Mat_Rosewood"], smooth=True, weighted_normal=True, uv_scale=1.0)
+    finalize_mesh("ScrollRoller_JadeKnobs", bm_jade, mats["Mat_WhiteJade"], smooth=True, weighted_normal=True, uv_scale=1.0)
     save_blend("prop_scroll_roller.blend")
 
 
@@ -550,4 +654,4 @@ if __name__ == "__main__":
     build_bronze_ruler()
     build_tea_tray()
     build_scroll_roller()
-    print("[STAGE3-B] All landmarks & mechanisms built.")
+    print("[STAGE3-B v2] All upgraded landmarks & mechanisms built.")

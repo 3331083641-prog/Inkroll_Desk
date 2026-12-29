@@ -14,8 +14,8 @@
 | **1:1 方形游戏图标** | `assets/submission/s5_icon_1x1.png` | `1024×1024` PNG，高辨识度无文字 | `1024×1024` PNG（Nano Banana 3 生成） | ✅ 通过 |
 | **9:16 竖版宣传封面** | `assets/submission/s5_cover_9x16.png` | `9:16` 竖版 PNG，定格微缩宋明书案风格 | `756×1344` PNG（Nano Banana 3 生成） | ✅ 通过 |
 | **概念图与正交三视图** | `assets/concept_art/` (12 张) | 3 关卡概念图 + 3 正交三视图 + 4 PBR 材质板 + 2 UI/海报稿 | 12 张完整落盘（10 张含封面图标由 Nano Banana 3 生成，4 张配额后由 Blender 5.2.2 同色板无缝补齐） | ✅ 通过 |
-| **Blender 5.2.2 资产与管线** | `assets/blender_source/` + `blender_pipeline/` | 共享材质库 `materials_library.blend` + 19 个 `.blend` 源文件 + 自动化导出脚本 | 17 套共享 PBR 材质，19 个源模型全部规范建模 | ✅ 通过 |
-| **Draco 压缩 3D 模型** | `public/models/*.glb` (19 个) | Draco Level 6 压缩，全部符合面数红线，总计 `≤ 4~6 MB` | **19 个全部达标面数预算**，总计 **`0.63 MB (645.52 KB)`** | ✅ 通过 |
+| **Blender 5.2.2 资产与管线** | `assets/blender_source/` + `blender_pipeline/` | 共享材质库 `materials_library.blend` + 26 个 `.blend` 源文件 + 自动化导出脚本 | **27 套共享 PBR 材质**，26 个精细多材质源模型全部规范建模 | ✅ 通过 |
+| **Draco 压缩 3D 模型** | `public/models/*.glb` (26 个) | Draco Level 6 压缩，全部符合面数红线，总计 `≤ 4~6 MB` | **26 个全部达标面数预算**，总计 **`1.259 MB (1,288.76 KB)`** | ✅ 通过 |
 | **离线 Draco 解码器** | `public/draco/*` | 随包本地部署，零外网 CDN 依赖 | `draco_decoder.wasm` + `wrapper` + JS fallback (`745 KB`) | ✅ 通过 |
 | **高压缩贴图与 BGM** | `public/textures/` + `public/audio/bgm_song_desk.mp3` | 512px 无缝贴图/法线 + 单条古风循环 BGM | 贴图+法线+海报底图共 `195 KB`；古风循环 MP3 `139.6 KB` | ✅ 通过 |
 

@@ -99,6 +99,8 @@ export const App: React.FC = () => {
               <span>🎋 算筹拄拐颠簸</span>
               <span>🫧 瓷珠修圆提速</span>
               <span>🧲 磁石吸青铜尺</span>
+              <span>🥮 1-4 四款座驾换乘（麻团掉酥屑）</span>
+              <span>🐾 S键狸奴翻身倒踩急刹</span>
             </div>
           </div>
         </div>

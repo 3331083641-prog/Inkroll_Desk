@@ -1,7 +1,9 @@
 import React from 'react';
 import { useGameStore } from '../store/gameStore';
 import { PROP_CATALOG, PROP_TYPE_LIST } from '../entities/PropCatalog';
+import { MOUNT_LIST } from '../core/physicsConfig';
 import type { GameEngine } from '../core/GameEngine';
+import { PhysicsDebugPanel } from './PhysicsDebugPanel';
 
 interface ScrollHUDProps {
   engineRef: React.MutableRefObject<GameEngine | null>;
@@ -23,6 +25,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
     falls,
     inkRadiusRatio,
     eccentricity,
+    speed,
     chargeRatio,
     isCharging,
     nearLowGate,
@@ -31,7 +34,9 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
     hintBanner,
     propCounts,
     activeEffects,
+    activeMountId,
     danmaku,
+    skillPopup,
     muted,
     bgmEnabled,
     toggleMute,
@@ -42,6 +47,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
   const eccPct = Math.round(eccentricity * 100);
   const inkPct = Math.round(inkRadiusRatio * 100);
   const needleDeg = -120 + eccentricity * 240;
+  const speedlineOpacity = speed > 7.6 ? Math.min(0.78, (speed - 7.6) / 4.8) : 0;
 
   const handleToggleMute = () => {
     toggleMute();
@@ -59,6 +65,22 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
 
   return (
     <div className="hud-layer">
+      {/* Dynamic Song Ink-Brush Speedlines Overlay at High Rolling / Gliding Speeds */}
+      {speedlineOpacity > 0.02 && (
+        <div className="ink-speedlines-overlay" style={{ opacity: speedlineOpacity }} aria-hidden="true" />
+      )}
+
+      {/* Arcade Vermilion Stamp Skill Callout Pop (inspired by Rolly momentum feedback) */}
+      {skillPopup && (
+        <div key={skillPopup.id} className="skill-stamp-popup" aria-live="polite">
+          <span className="skill-stamp-seal">{skillPopup.stamp}</span>
+          <div className="skill-stamp-body">
+            <strong>{skillPopup.title}</strong>
+            <small>{skillPopup.sub}</small>
+          </div>
+        </div>
+      )}
+
       {/* Top-Left: Song Silk Scroll Level Banner & Controls */}
       <div className="hud-top-left">
         <div className="scroll-banner">
@@ -111,6 +133,9 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
             暂停
           </button>
         </div>
+
+        {/* Built-in Collapsible F2 Physics Debug Panel */}
+        <PhysicsDebugPanel engineRef={engineRef} />
       </div>
 
       {/* Top-Right: AI Anling Cinnabar Marginalia Commentary (朱批弹幕) */}
@@ -125,7 +150,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
         </div>
       </div>
 
-      {/* Top-Center Contextual Hint Banner */}
+      {/* Contextual Hint Banner */}
       {(hintBanner || nearLowGate || inWindZone || inMagneticField) && (
         <div className={`hud-hint-banner ${nearLowGate ? 'warn' : ''}`}>
           {nearLowGate
@@ -180,8 +205,23 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
         </div>
       </div>
 
-      {/* Bottom-Right: Desktop Ink-Brush Charge Fling Button & Controls Legend */}
+      {/* Bottom-Right: Switchable Rolling Mounts [1-4], Charge Fling Button & Controls Legend */}
       <div className="hud-bottom-right desktop-only">
+        <div className="mount-switcher-bar" title="按数字键 1-4 随时切换脚下座驾（不同转向速率与碎屑特效）">
+          {MOUNT_LIST.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={`mount-chip ${activeMountId === m.id ? 'active' : ''}`}
+              onClick={() => engineRef.current?.selectMount(m.id)}
+              title={`${m.name}：${m.desc}`}
+            >
+              <span className="mount-key">{m.keyNum}</span>
+              <span>{m.shortName}</span>
+            </button>
+          ))}
+        </div>
+
         <button
           type="button"
           className={`ink-action-btn ${isCharging ? 'charging' : ''}`}
@@ -206,15 +246,15 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
               transform="rotate(-90 50 50)"
             />
           </svg>
-          <span className="ink-btn-char">{isCharging ? (chargeRatio >= 0.35 ? '炮' : '蓄') : '甩'}</span>
+          <span className="ink-btn-char">{isCharging ? (chargeRatio >= 0.38 ? '炮' : '蓄') : '甩'}</span>
           <span className="ink-btn-sub">{isCharging ? `${Math.round(chargeRatio * 100)}%` : 'SPACE'}</span>
         </button>
 
         <div className="pc-legend">
-          <span>WASD 滚动</span>
+          <span>WASD 滚动 · S 倒踩急刹</span>
+          <span>1-4 换座驾</span>
           <span>Space 短甩瘦身 / 长蓄炮弹</span>
-          <span>Q/E/右键 转视角</span>
-          <span>F 印泥跃 · R 复位</span>
+          <span>Q/E/右键 视角 · F2/Tab 调参</span>
         </div>
       </div>
     </div>

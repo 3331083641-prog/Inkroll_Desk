@@ -186,8 +186,10 @@ export class SoundEngine {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     if (mode === 'cannon') {
+      // Crisp metallic wind-slice + heavy bronze launch thump
       this.cinnabarSynth?.triggerAttackRelease('A2', '8n', now);
       this.paperNoise?.triggerAttackRelease('8n', now);
+      this.coinSynth?.triggerAttackRelease('G5', '16n', now + 0.015);
     } else {
       this.bambooSynth?.triggerAttackRelease('D5', '32n', now);
       this.paperNoise?.triggerAttackRelease('32n', now);

@@ -1,6 +1,6 @@
 """
-setup_palette.py — Blender 5.2.2 Unified Shared Material Library
-Creates assets/blender_source/materials_library.blend containing all 14 Song-Ming
+setup_palette.py — Blender 5.2.2 Unified Shared Material Library (v2 Deep Polish)
+Creates assets/blender_source/materials_library.blend containing 24 Song-Ming
 scholar's desk Principled BSDF materials linked to our 512px seamless textures.
 """
 import os
@@ -36,6 +36,7 @@ def make_mat(
     coat_rough=0.15,
     sheen=0.0,
     subsurface=0.0,
+    alpha=1.0,
     emission_hex=None,
     emission_strength=0.0,
     albedo_file=None,
@@ -45,6 +46,8 @@ def make_mat(
 ):
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
+    if alpha < 0.999:
+        mat.surface_render_method = "BLENDED"
     nt = mat.node_tree
     nt.nodes.clear()
 
@@ -62,6 +65,8 @@ def make_mat(
     bsdf.inputs["Coat Roughness"].default_value = coat_rough
     bsdf.inputs["Sheen Weight"].default_value = sheen
     bsdf.inputs["Subsurface Weight"].default_value = subsurface
+    bsdf.inputs["Alpha"].default_value = alpha
+
     if emission_hex and emission_strength > 0.0:
         bsdf.inputs["Emission Color"].default_value = srgb_to_linear(emission_hex)
         bsdf.inputs["Emission Strength"].default_value = emission_strength
@@ -99,35 +104,48 @@ def make_mat(
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    # 14 unified Song-Ming scholar desk materials
-    make_mat("Mat_HualiWood", "#5A3A28", roughness=0.44, coat=0.14, coat_rough=0.22,
+    # Core wood, Xuan paper, wet ink, cinnabar, bronze, celadon, bamboo, jade
+    make_mat("Mat_HualiWood", "#6A442E", roughness=0.40, coat=0.18, coat_rough=0.20,
              albedo_file="wood_huali_albedo.jpg", normal_file="wood_huali_normal.jpg", normal_strength=0.45)
-    make_mat("Mat_Rosewood", "#3D1F18", roughness=0.30, coat=0.28, coat_rough=0.16,
-             albedo_file="wood_huali_albedo.jpg", normal_file="wood_huali_normal.jpg", normal_strength=0.35, tint_mix=0.65)
-    make_mat("Mat_XuanPaper", "#F2EAD8", roughness=0.84, sheen=0.25,
+    make_mat("Mat_Rosewood", "#3D1F18", roughness=0.28, coat=0.34, coat_rough=0.14,
+             albedo_file="wood_huali_albedo.jpg", normal_file="wood_huali_normal.jpg", normal_strength=0.32, tint_mix=0.68)
+    make_mat("Mat_XuanPaper", "#F4ECD8", roughness=0.82, sheen=0.28,
              albedo_file="xuan_paper_albedo.jpg", normal_file="xuan_paper_normal.jpg", normal_strength=0.30)
-    make_mat("Mat_InkWet", "#1A1B1E", roughness=0.20, coat=0.72, coat_rough=0.12,
-             albedo_file="ink_wet_albedo.jpg", normal_file="ink_wet_normal.jpg", normal_strength=0.55)
-    make_mat("Mat_Cinnabar", "#C83E2B", roughness=0.52, coat=0.12, sheen=0.18, subsurface=0.08)
-    make_mat("Mat_AncientBronze", "#8C7042", roughness=0.36, metallic=0.84, coat=0.08)
-    make_mat("Mat_BronzeDark", "#584830", roughness=0.48, metallic=0.76)
-    make_mat("Mat_Celadon", "#8FAEB2", roughness=0.16, coat=0.82, coat_rough=0.08,
-             albedo_file="celadon_crackle_albedo.jpg", normal_file="celadon_crackle_normal.jpg", normal_strength=0.40)
-    make_mat("Mat_Bamboo", "#78926E", roughness=0.48, coat=0.10, sheen=0.08)
-    make_mat("Mat_BambooGold", "#BFA46A", roughness=0.44, coat=0.12)
-    make_mat("Mat_WhiteJade", "#E8F1EB", roughness=0.17, coat=0.55, coat_rough=0.10, subsurface=0.22,
-             emission_hex="#EBF5EE", emission_strength=0.06)
-    make_mat("Mat_SteelBlade", "#C6CED6", roughness=0.18, metallic=0.95)
-    make_mat("Mat_Lodestone", "#2C3546", roughness=0.52, metallic=0.48,
-             emission_hex="#4C82C4", emission_strength=0.18)
-    make_mat("Mat_InkStone", "#2B2A31", roughness=0.48, coat=0.10)
-    make_mat("Mat_IndigoCloth", "#314866", roughness=0.82, sheen=0.35)
-    make_mat("Mat_InkEye", "#121215", roughness=0.15, coat=0.60)
-    make_mat("Mat_GoldEmber", "#F4B452", roughness=0.30, emission_hex="#FFB954", emission_strength=2.2)
+    make_mat("Mat_ScrollPainting", "#F3EAD7", roughness=0.80, sheen=0.26,
+             albedo_file="scroll_landscape_albedo.jpg", normal_file="xuan_paper_normal.jpg", normal_strength=0.28)
+    make_mat("Mat_PaperKraft", "#B38A58", roughness=0.84, sheen=0.22)
+    make_mat("Mat_PlumBlossom", "#D84A44", roughness=0.58, sheen=0.30, subsurface=0.14)
+    make_mat("Mat_CatInnerEar", "#E39B88", roughness=0.78, sheen=0.25)
+    make_mat("Mat_InkWet", "#18191D", roughness=0.14, coat=0.88, coat_rough=0.08,
+             albedo_file="ink_wet_albedo.jpg", normal_file="ink_wet_normal.jpg", normal_strength=0.50)
+    make_mat("Mat_Cinnabar", "#CC3D29", roughness=0.46, coat=0.16, sheen=0.18, subsurface=0.10)
+    make_mat("Mat_AncientBronze", "#B38E50", roughness=0.30, metallic=0.86, coat=0.12)
+    make_mat("Mat_BronzeDark", "#5E4B2F", roughness=0.46, metallic=0.74)
+    make_mat("Mat_BronzePatina", "#567568", roughness=0.58, metallic=0.42)
+    make_mat("Mat_Celadon", "#93B5B9", roughness=0.14, coat=0.86, coat_rough=0.06,
+             albedo_file="celadon_crackle_albedo.jpg", normal_file="celadon_crackle_normal.jpg", normal_strength=0.38)
+    make_mat("Mat_Bamboo", "#73946B", roughness=0.44, coat=0.14, sheen=0.08)
+    make_mat("Mat_BambooGold", "#C8AB6E", roughness=0.40, coat=0.16)
+    make_mat("Mat_FoliagePine", "#4D6F4B", roughness=0.68, sheen=0.18)
+    make_mat("Mat_ZishaClay", "#683C31", roughness=0.62, coat=0.08)
+    make_mat("Mat_WhiteJade", "#E4EEE7", roughness=0.18, coat=0.58, coat_rough=0.10, subsurface=0.26,
+             emission_hex="#EBF5EE", emission_strength=0.015)
+    make_mat("Mat_CyanJade", "#538B7E", roughness=0.24, coat=0.48, subsurface=0.20)
+    make_mat("Mat_SteelBlade", "#D4DCE4", roughness=0.15, metallic=0.95)
+    make_mat("Mat_Lodestone", "#2B3445", roughness=0.48, metallic=0.52)
+    make_mat("Mat_LodestoneVein", "#5DA8F0", roughness=0.22, metallic=0.30,
+             emission_hex="#4D9BFF", emission_strength=1.45)
+    make_mat("Mat_InkStone", "#32303A", roughness=0.42, coat=0.16)
+    make_mat("Mat_IndigoCloth", "#2F4768", roughness=0.80, sheen=0.38)
+    make_mat("Mat_SilkBrocade", "#7D9EA2", roughness=0.56, sheen=0.48, coat=0.10)
+    make_mat("Mat_InkEye", "#111114", roughness=0.12, coat=0.72)
+    make_mat("Mat_GoldEmber", "#F7B955", roughness=0.28, emission_hex="#FFB84D", emission_strength=2.6)
+    make_mat("Mat_LanternGlow", "#FFF1D0", roughness=0.45, emission_hex="#FFC978", emission_strength=2.1)
+    make_mat("Mat_WaterInk", "#5F7A7E", roughness=0.08, coat=0.95, alpha=0.84)
 
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
-    print(f"[PALETTE] Saved shared material library: {OUT_BLEND} ({len(bpy.data.materials)} materials)")
+    print(f"[PALETTE v2] Saved shared material library: {OUT_BLEND} ({len(bpy.data.materials)} materials)")
 
 
 if __name__ == "__main__":

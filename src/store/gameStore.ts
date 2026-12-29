@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import type { PropType } from '../entities/PropCatalog';
 import type { LevelConfig } from '../levels/schema';
+import {
+  DEFAULT_LIVE_TUNING,
+  type LivePhysicsTuning,
+  type MountId,
+} from '../core/physicsConfig';
 
 export type GamePhase = 'title' | 'loading' | 'playing' | 'paused' | 'victory' | 'workshop';
 
@@ -15,6 +20,28 @@ export interface DanmakuItem {
   text: string;
   mood: 'tease' | 'hype' | 'warn' | 'wisdom';
   createdAt: number;
+}
+
+export interface SkillPopupItem {
+  id: number;
+  stamp: string;
+  title: string;
+  sub: string;
+  createdAt: number;
+}
+
+export interface PhysicsDebugStats {
+  fps: number;
+  activeColliders: number;
+  baselineColliders: number;
+  activeBodies: number;
+  horizSpeed: number;
+  unstickMultiplier: number;
+  isUnsticking: boolean;
+  virtualComMm: number;
+  coreRadius: number;
+  envelopeRadius: number;
+  activeProjectiles: number;
 }
 
 export interface PosterResult {
@@ -51,6 +78,20 @@ const DEFAULT_AI_CONFIG: AiApiConfig = {
   endpoint: 'https://api.openai.com/v1/chat/completions',
   apiKey: '',
   model: 'gpt-4o-mini',
+};
+
+const DEFAULT_DEBUG_STATS: PhysicsDebugStats = {
+  fps: 60,
+  activeColliders: 0,
+  baselineColliders: 0,
+  activeBodies: 0,
+  horizSpeed: 0,
+  unstickMultiplier: 1.0,
+  isUnsticking: false,
+  virtualComMm: 0,
+  coreRadius: 0.5,
+  envelopeRadius: 0.5,
+  activeProjectiles: 0,
 };
 
 function loadAiConfig(): AiApiConfig {
@@ -92,6 +133,14 @@ interface GameState {
   propCounts: Record<PropType, number>;
   activeEffects: ActiveEffects;
 
+  activeMountId: MountId;
+  liveTuning: LivePhysicsTuning;
+  physicsDebug: boolean;
+  debugStats: PhysicsDebugStats;
+  regressionRunning: boolean;
+  regressionReport: string;
+  skillPopup: SkillPopupItem | null;
+
   danmaku: DanmakuItem[];
   poster: PosterResult | null;
   muted: boolean;
@@ -122,7 +171,15 @@ interface GameState {
     | 'attachedProps'
     | 'propCounts'
     | 'activeEffects'
+    | 'debugStats'
   >>) => void;
+  setActiveMountId: (mountId: MountId) => void;
+  setLiveTuning: (patch: Partial<LivePhysicsTuning>) => void;
+  resetLiveTuning: () => void;
+  togglePhysicsDebug: () => void;
+  setPhysicsDebug: (enabled: boolean) => void;
+  setRegressionState: (running: boolean, report?: string) => void;
+  pushSkillPopup: (stamp: string, title: string, sub: string) => void;
   pushDanmaku: (text: string, mood?: DanmakuItem['mood']) => void;
   clearDanmaku: () => void;
   setPoster: (poster: PosterResult | null) => void;
@@ -142,6 +199,7 @@ const EMPTY_COUNTS: Record<PropType, number> = {
 };
 
 let danmakuSeq = 1;
+let skillSeq = 1;
 
 export const useGameStore = create<GameState>((set) => ({
   phase: 'title',
@@ -179,6 +237,14 @@ export const useGameStore = create<GameState>((set) => ({
     magnetic: false,
   },
 
+  activeMountId: 'ink',
+  liveTuning: { ...DEFAULT_LIVE_TUNING },
+  physicsDebug: false,
+  debugStats: { ...DEFAULT_DEBUG_STATS },
+  regressionRunning: false,
+  regressionReport: '',
+  skillPopup: null,
+
   danmaku: [],
   poster: null,
   muted: false,
@@ -191,6 +257,27 @@ export const useGameStore = create<GameState>((set) => ({
     set({ currentLevelIndex, currentLevelTitle, currentLevelSubtitle }),
   setCustomLevel: (customLevel) => set({ customLevel }),
   updateTelemetry: (patch) => set(patch),
+  setActiveMountId: (activeMountId) => set({ activeMountId }),
+  setLiveTuning: (patch) =>
+    set((s) => ({ liveTuning: { ...s.liveTuning, ...patch } })),
+  resetLiveTuning: () => set({ liveTuning: { ...DEFAULT_LIVE_TUNING } }),
+  togglePhysicsDebug: () => set((s) => ({ physicsDebug: !s.physicsDebug })),
+  setPhysicsDebug: (physicsDebug) => set({ physicsDebug }),
+  setRegressionState: (regressionRunning, report) =>
+    set((s) => ({
+      regressionRunning,
+      regressionReport: report !== undefined ? report : s.regressionReport,
+    })),
+  pushSkillPopup: (stamp, title, sub) =>
+    set({
+      skillPopup: {
+        id: skillSeq++,
+        stamp,
+        title,
+        sub,
+        createdAt: performance.now(),
+      },
+    }),
   pushDanmaku: (text, mood = 'tease') =>
     set((state) => {
       const next: DanmakuItem = {
@@ -201,7 +288,7 @@ export const useGameStore = create<GameState>((set) => ({
       };
       return { danmaku: [...state.danmaku.slice(-2), next] };
     }),
-  clearDanmaku: () => set({ danmaku: [] }),
+  clearDanmaku: () => set({ danmaku: [], skillPopup: null }),
   setPoster: (poster) => set({ poster }),
   toggleMute: () => set((s) => ({ muted: !s.muted })),
   toggleBgm: () => set((s) => ({ bgmEnabled: !s.bgmEnabled })),
@@ -242,6 +329,7 @@ export const useGameStore = create<GameState>((set) => ({
         smooth: false,
         magnetic: false,
       },
+      skillPopup: null,
       poster: null,
     }),
 }));

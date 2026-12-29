@@ -14,16 +14,18 @@
 
 玩家操控一只戴着飘动朱砂红巾的**微缩纸艺小狸奴（宋代书房小猫）**，踩在一颗充满粘性的**生松烟墨团**上，在放大 50 倍的老花梨木宋明书案上翻滚闯关：
 
-1. **复合刚体实时局部坐标焊接（Local Collider Welding）**  
-   基于 `@dimforge/rapier3d-compat`（Rust WASM）原生刚体 API，滚过的一切文房小物均按真实世界碰撞姿态转换至墨团局部坐标系，略微内嵌 **12%** 陷入软墨表面，并原子挂载子 Collider 形成歪七扭八的复合刚体。
-2. **受控失衡钳制算法（Controlled Eccentricity Clamping）**  
-   实时汇总附着物偏心矢量并计算偏心率（`0%~100%`），将物理等效质心偏移钳制在核心半径 **25%~35%** 的黄金区间并叠加防卡死辅助滚动力矩，确保“视觉歪斜颠簸笑点拉满，手感始终可控可救”。
-3. **蓄力离心甩墨（短按瘦身 × 长按炮弹）**  
-   按住 `Space`（移动端按住右侧大按钮）原地高速自转并显示朱砂切线瞄准线：
-   - **短按（< 0.35s）战术瘦身**：优先甩掉最外层碍事的竹算筹/多余铜钱，丝滑钻过净高严格 **1.35m** 的紫檀笔架矮门；
-   - **长按（≥ 0.35s）离心炮弹**：将开元通宝等重物按切线高速射出，远程击响悬空青铜大铃放下熟宣纸吊桥。
-4. **纸艺小狸奴二阶弹簧阻尼控制器 & 动态损耗吸墨恢复**  
-   小狸奴纯视觉不卡门，随复合墨团动态最高包络点实时踏步、歪身救球、低门蹲身与红巾随风飘动；撞击裁纸刀摆锤或跌落时触发 `0.28s` 慢动作附着物爆散并使核心墨团缩小 `12%`（下限 `55%`），滚过墨洼可吸墨回血。
+1. **复合刚体原子化焊接与防穿模抬升（Zero-Clip Local Collider Welding）**  
+   基于 `@dimforge/rapier3d-compat`（Rust WASM，`60Hz` 固定步长，`gravity = [0, -18, 0]`，`numSolverIterations = 8`，主刚体 `CCD` 常开），严禁动态刚体使用 `trimesh`（铜钱 `cylinder`、竹算筹 `capsule`、印泥/磁石 `roundCuboid`、瓷珠/纸鹤 `ball`、毛笔双轨 `capsule`）。触发粘附同一物理帧内原子注销旧刚体、软墨径向内嵌 **15%**，并通过向下支撑射线自动检测与法向平稳抬升主刚体，彻底根治贴地猛粘弹飞。
+2. **虚拟质量 + 22%~30% 受控偏心 + 70/30 混合驱动 + 自动脱困**  
+   焊接子碰撞体统一设为极小物理质量（`0.001`）保护惯性张量不失控，在代码层实时汇总虚拟质量矢量并将等效质心偏移严格钳制在 **`0.11m~0.15m`（`22%~30% R`）**；采用 **70% 相对相机滚动扭矩 + 30% 质心水平助推** 与 `0.35s` 低速最高 `1.8×` 爬坡自动脱困，单侧满粘重物仍可在 `1.47s` 内欢乐摇摆冲上 `15°` 熟宣斜坡。
+3. **定身蓄力甩墨（阻尼 `4.0` 防滑崖 × 优先级剥离 × 铜铃磁吸弹道 × 150ms 免碰）**  
+   按住 `Space`（移动端按住右侧大按钮）立即拉升水平阻尼至 `4.0` 稳住崖边位移：
+   - **短按（< 0.30s）战术瘦身**：优先剥离最外层竹算筹与轻杂物，一秒瘦身钻过净高 **1.35m** 紫檀笔架矮门；
+   - **长按（0.50s~0.80s 满蓄）重炮破铃**：优先发射开元通宝（`14~20 m/s + vy 3.0` 抛物线 + `14° / 1.5m` 悬空铜铃智能磁吸纠偏 + `150ms` 本体免碰 + `600ms` 防二次粘附 + `40ms` 微顿帧），远程击响彼岸青铜大铃放下熟宣吊桥。
+4. **借鉴 xQc《Rolly》的四款 `[1-4]` 可换乘座驾、关节化小狸奴 `S` 键翻身倒踩急刹与 `F2/Tab` 实时物理调参**  
+   - **关节化小狸奴**：独立双臂与双后足枢轴，滚动时交替蹬踏、高偏心时双臂水平张开走钢丝救球，高速按 `S` 刹车时原地 **180° 翻身倒踩急刹**；
+   - **`[1-4]` 实时换乘座驾**：`1 生松烟墨团`、`2 鎏金徽墨轮`（洒金箔屑）、`3 桂花麻团酥`（立体芝麻点心精模，滚动时向地面物理掉落芝麻酥屑）、`4 汝窑天青球`（`1.28×` 极速切弯）；
+   - **`F2 / Tab` 物理调试与实时调参面板**：一键开关 Rapier 原生碰撞体线框、3D 虚拟质心箭头、离心抛物线预览、实时重力/驱动/转向/偏心滑块及内置 4 项 60Hz 回归自检器。
 
 ### 六大文房小物物理词条矩阵
 
@@ -62,13 +64,13 @@
 flowchart LR
   subgraph Pipeline["离线资产管线 (Nano Banana 3 + Blender 5.2.2)"]
     NB["概念图 / 三视图 / 材质板"] --> TEX["512px 无缝贴图 & 法线"]
-    TEX --> MAT["materials_library.blend (17 PBR材质)"]
-    MAT --> BL["Blender 5.2.2 自动化建模脚本"]
-    BL --> DRACO["Draco Level 6 GLB (19模型 / 0.63MB)"]
+    TEX --> MAT["materials_library.blend (29 PBR材质)"]
+    MAT --> BL["Blender 5.2.2 自动化多材质精模脚本"]
+    BL --> DRACO["Draco Level 6 GLB (31模型 / 1.66MB)"]
   end
 
   subgraph Runtime["H5 前端运行时 (Vite 6 + React 19 + TS)"]
-    THREE["Three.js 渲染与离屏3D摄影棚"]
+    THREE["Three.js 渲染 + PMREM 宋室光环境 + 离屏3D摄影棚"]
     RAPIER["@dimforge/rapier3d-compat (60Hz 复合刚体)"]
     CAT["PaperCatController (二阶弹簧阻尼)"]
     MECH["Mechanisms (风场/热气流/磁轨/摆锤/铜铃吊桥)"]
@@ -102,18 +104,20 @@ $BLENDER = "D:\Codex\blender-5.2.2\blender-5.2.2-windows-x64\blender.exe"
 # 1. 生成 512px 无缝贴图、法线图与海报底图
 & $BLENDER --background --python blender_pipeline/prepare_textures.py
 
-# 2. 构建唯一共享材质库 assets/blender_source/materials_library.blend (17 PBR材质)
+# 2. 构建唯一共享材质库 assets/blender_source/materials_library.blend (27 PBR材质)
 & $BLENDER --background --python blender_pipeline/setup_palette.py
 
-# 3. 批量建模主角、6大文房小物、4大地标与动态机关
+# 3. 批量精细化建模主角、6大文房小物、4大地标、动态机关与7套宋代书案立体景观陈设
 & $BLENDER --background --python blender_pipeline/build_hero_and_props.py
 & $BLENDER --background --python blender_pipeline/build_landmarks_and_mechs.py
+& $BLENDER --background --python blender_pipeline/build_study_environment.py
 
 # 4. 自动化法线校验、面数预算质检与 Draco Level 6 压缩导出 (public/models/)
 & $BLENDER --background --python blender_pipeline/export_glb_draco.py
 ```
 
-- **面数与体积审计报告**：详见 [docs/blender_asset_audit.json](docs/blender_asset_audit.json)（19 个 Draco GLB 100% 通过单件面数预算，总计仅 **`0.63 MB`**）。
+- **面数与体积审计报告**：详见 [docs/blender_asset_audit.json](docs/blender_asset_audit.json)（**31 个 Draco GLB** 100% 通过单件面数预算，涵盖关节化双臂双足纸艺小狸奴、4 款可换乘座驾、多材质浮雕开元通宝、雕匣端砚、双耳活环博山炉、蟠龙白玉玺、紫檀青铜龙门悬架、汝窑红梅胆瓶、半展千里江山手卷、青绿叠嶂折纸笔山、紫砂迎客松盆景、点茶执壶盏托与暖光宣纸灯台，总计仅 **`1.664 MB`**）。
+- **物理审计与 4/4 回归测试报告**：详见 [docs/04_physics_audit_and_fix.md](docs/04_physics_audit_and_fix.md)。
 
 ---
 
@@ -139,12 +143,12 @@ npm run preview
 ```
 
 ### 操控指南
-- **PC 端**：`WASD` / 方向键相对视角滚动 · `Q / E` 或鼠标右键拖拽旋转视角（`Shift + Q/E` 90° 快速切视角） · `Space` 短按甩外层杂物瘦身 / 长按蓄力发射重物炮弹 · `F` 印泥弹跳 · `R` 秒回检查点 · `Esc` 暂停
+- **PC 端**：`WASD` / 方向键相对视角滚动（高速按 `S` 触发小狸奴 180° 翻身倒踩急刹） · `1 / 2 / 3 / 4` 实时换乘四款文房座驾 · `Q / E` 或鼠标右键拖拽旋转视角（`Shift + Q/E` 90° 快速切视角） · `Space` 短按甩外层杂物瘦身 / 长按蓄力发射重物炮弹 · `F` 印泥弹跳 · `R` 秒回检查点 · `F2 / Tab` 物理线框调试与实时手感调参面板 · `Esc` 暂停
 - **移动端**：左手半透明宣纸虚拟摇杆控球 · 滑屏平滑转视角 · 右手大按钮按住蓄力/松手甩墨
 
 ### 百度 S5 H5 合规交付包
 - 成品压缩包路径：`dist_submission/Inkroll_Desk_BaiduS5_H5.zip`
-- 最终压缩体积：**`2.11 MB`**（远低于 50 MB 赛事红线与 18 MB 冲刺目标），内含本地离线 Draco 解码器，零外网 CDN 依赖，全相对路径即解压即运行。
+- 最终压缩体积：**`3.11 MB`**（含全部 31 件 Draco 3D 精模、无缝贴图法线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
 
 ---
 

@@ -15,6 +15,8 @@ export class CameraRig {
   private desiredPos = new THREE.Vector3();
   private forwardXZ = new THREE.Vector3(0, 0, -1);
   private rightXZ = new THREE.Vector3(1, 0, 0);
+  private baseFov = 45;
+  private currentFovBoost = 0;
   private shakeTimer = 0;
   private shakeIntensity = 0;
 
@@ -27,18 +29,19 @@ export class CameraRig {
     this.camera.aspect = aspect;
     // Automatically widen FOV & pull back slightly on tall portrait phones so tracks stay legible
     if (aspect < 0.85) {
-      this.camera.fov = 56;
+      this.baseFov = 56;
       this.distance = 10.6;
       this.pitch = 0.64;
     } else if (aspect < 1.2) {
-      this.camera.fov = 50;
+      this.baseFov = 50;
       this.distance = 9.4;
       this.pitch = 0.60;
     } else {
-      this.camera.fov = 45;
+      this.baseFov = 45;
       this.distance = 8.4;
       this.pitch = 0.56;
     }
+    this.camera.fov = this.baseFov + this.currentFovBoost;
     this.camera.updateProjectionMatrix();
   }
 
@@ -72,9 +75,17 @@ export class CameraRig {
     return out.copy(this.rightXZ);
   }
 
-  public update(dt: number, targetPos: THREE.Vector3, isCharging: boolean, chargeRatio: number): void {
+  public update(dt: number, targetPos: THREE.Vector3, isCharging: boolean, chargeRatio: number, speed = 0): void {
     const smooth = 1 - Math.exp(-8.5 * Math.min(dt, 0.05));
     const yawSmooth = 1 - Math.exp(-10.0 * Math.min(dt, 0.05));
+
+    // Subtle exhilarating dynamic FOV widening at high speed (Tea Tray rush & Thermal soar!)
+    const desiredBoost = isCharging ? -1.8 * chargeRatio : THREE.MathUtils.clamp((speed - 4.5) * 0.55, 0, 4.2);
+    if (Math.abs(desiredBoost - this.currentFovBoost) > 0.02) {
+      this.currentFovBoost += (desiredBoost - this.currentFovBoost) * Math.min(1, dt * 5.0);
+      this.camera.fov = this.baseFov + this.currentFovBoost;
+      this.camera.updateProjectionMatrix();
+    }
 
     this.yaw += (this.targetYaw - this.yaw) * yawSmooth;
     this.currentFocus.lerp(targetPos, smooth);
