@@ -1,0 +1,2053 @@
+{
+  "id": "level_07",
+  "title": "第七回 · 典籍机枢",
+  "subtitle": "御府金匮榫卯库 · 五行顺解、金匮滑轮、双阀青铜链与御府三钟共鸣十五机枢",
+  "themeColor": "#dfb152",
+  "environmentTheme": "imperial_clockwork",
+  "atmosphere": {
+    "preset": "imperial_gold",
+    "skyColor": "#322011",
+    "fogColor": "#402916",
+    "fogDensity": 0.0052,
+    "sunColor": "#ffe099",
+    "sunIntensity": 3.05,
+    "deskTint": "#d6ab74",
+    "ambientTint": "#ffe8b8",
+    "label": "典籍机枢 · 御府鎏金"
+  },
+  "spawn": [
+    0,
+    1.27,
+    1
+  ],
+  "fallY": -8.2,
+  "initialHint": "御府金匮机枢库开启！勘破五行顺锁、推块滑轮吊桥、双阀青铜履带、穿墙暗镜与御府三钟终极共鸣！",
+  "goal": {
+    "position": [
+      8.64,
+      8.37,
+      -232.6
+    ],
+    "radius": 1.75
+  },
+  "stages": [
+    {
+      "obstacleId": "OBS_091",
+      "stageIndex": 1,
+      "name": "青铜链条齿轮履带",
+      "position": [
+        0,
+        0.82,
+        -9.3
+      ],
+      "radius": 4.6,
+      "hint": "之字形左右牵引青铜链履带，跨缝反压稳走中轴！"
+    },
+    {
+      "obstacleId": "OBS_092",
+      "stageIndex": 2,
+      "name": "五行机枢顺解金锁",
+      "position": [
+        0,
+        0.82,
+        -23.7
+      ],
+      "radius": 4.6,
+      "hint": "依五行相生“金→水→木→火→土”顺次点亮解锁金库大门！"
+    },
+    {
+      "obstacleId": "OBS_093",
+      "stageIndex": 3,
+      "name": "金匮双滑轮重块吊桥",
+      "position": [
+        0,
+        0.82,
+        -44
+      ],
+      "radius": 4.6,
+      "hint": "推镇库玄铁压定 A 号吊盘锁死高位，乘 B 盘登阁！"
+    },
+    {
+      "obstacleId": "OBS_094",
+      "stageIndex": 4,
+      "name": "青铜撞锤三连冲压廊",
+      "position": [
+        2.6,
+        4.62,
+        -65.7
+      ],
+      "radius": 4.6,
+      "hint": "三具 120° 错相青铜撞锤，追随首锤回缩连穿长廊！"
+    },
+    {
+      "obstacleId": "OBS_095",
+      "stageIndex": 5,
+      "name": "双阀切轨青铜传送阵",
+      "position": [
+        13.3,
+        4.62,
+        -78.22
+      ],
+      "radius": 4.6,
+      "hint": "连射两座龙首风阀统一双段青铜履带流向，全速东驰！"
+    },
+    {
+      "obstacleId": "OBS_096",
+      "stageIndex": 6,
+      "name": "八卦奇偶磁涡机房",
+      "position": [
+        23.86,
+        4.62,
+        -93.8
+      ],
+      "radius": 4.6,
+      "hint": "前半程携磁稳过奇涡，中台脱磁无视偶涡侧推！"
+    },
+    {
+      "obstacleId": "OBS_097",
+      "stageIndex": 7,
+      "name": "三联齿轮罗盘换乘台",
+      "position": [
+        23.86,
+        4.62,
+        -118.8
+      ],
+      "radius": 4.6,
+      "hint": "三座 + / - / + 咬合巨型八卦齿轮，顺切线流畅接力！"
+    },
+    {
+      "obstacleId": "OBS_098",
+      "stageIndex": 8,
+      "name": "金匮暗门穿墙传送谜",
+      "position": [
+        23.86,
+        4.62,
+        -135
+      ],
+      "radius": 4.6,
+      "hint": "穿西侧暗镜越过鎏金厚壁，撞开内侧总阀敞开主门！"
+    },
+    {
+      "obstacleId": "OBS_099",
+      "stageIndex": 9,
+      "name": "青铜凸轮交错翘桥",
+      "position": [
+        13.5,
+        4.62,
+        -141
+      ],
+      "radius": 4.6,
+      "hint": "双段青铜凸轮翘桥配中央御用摆锤，双周期读秒过桥！"
+    },
+    {
+      "obstacleId": "OBS_100",
+      "stageIndex": 10,
+      "name": "天平压板联锁金库",
+      "position": [
+        -3,
+        4.62,
+        -143.4
+      ],
+      "radius": 4.6,
+      "hint": "下层推块锁定天平，上层收齐铜钱压开八卦重门！"
+    },
+    {
+      "obstacleId": "OBS_101",
+      "stageIndex": 11,
+      "name": "鎏金铜鼓机关弹射厅",
+      "position": [
+        -9.02,
+        8.42,
+        -162.5
+      ],
+      "radius": 4.6,
+      "hint": "青铜链送球直入三角鎏金战鼓阵，借势切出北口！"
+    },
+    {
+      "obstacleId": "OBS_102",
+      "stageIndex": 12,
+      "name": "机枢脆铜格顺序踏阵",
+      "position": [
+        -9.02,
+        8.42,
+        -173.5
+      ],
+      "radius": 4.6,
+      "hint": "踩下限时板后沿单线全速疾冲机枢脆铜格抢过金闸！"
+    },
+    {
+      "obstacleId": "OBS_103",
+      "stageIndex": 13,
+      "name": "双龙阀停双印捣连廊",
+      "position": [
+        -9.02,
+        8.42,
+        -191.1
+      ],
+      "radius": 4.6,
+      "hint": "一发铜钱狙停双竖向印捣，从容穿行青铜横锤！"
+    },
+    {
+      "obstacleId": "OBS_104",
+      "stageIndex": 14,
+      "name": "引力弹弓穿镜跃金台",
+      "position": [
+        -9.02,
+        8.42,
+        -203.1
+      ],
+      "radius": 4.6,
+      "hint": "沿青铜引力井外圈公转提速甩入金镜，飞跃 17m 深渊！"
+    },
+    {
+      "obstacleId": "OBS_105",
+      "stageIndex": 15,
+      "name": "御府三钟机枢共鸣桥",
+      "position": [
+        8.64,
+        8.42,
+        -212
+      ],
+      "radius": 4.6,
+      "hint": "精准三连击响左·中上·右三面皇家巨钟，荣登第七回玉玺！"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "t7_start",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        6.8,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t7_wuxing_hall",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        0,
+        -23.68
+      ],
+      "size": [
+        15,
+        0.44,
+        16
+      ]
+    },
+    {
+      "id": "t7_wuxing_exit",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        0,
+        0,
+        -33.7
+      ],
+      "size": [
+        6.2,
+        0.44,
+        4
+      ]
+    },
+    {
+      "id": "t7_cwt_chamber_1",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        0,
+        0,
+        -41.22
+      ],
+      "size": [
+        10.6,
+        0.44,
+        11
+      ]
+    },
+    {
+      "id": "t7_ram_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        2.6,
+        3.8,
+        -53.68
+      ],
+      "size": [
+        6.4,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t7_ram_corridor",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        2.6,
+        3.8,
+        -65.7
+      ],
+      "size": [
+        5.6,
+        0.44,
+        18
+      ]
+    },
+    {
+      "id": "t7_dual_valve_deck",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        2.6,
+        3.8,
+        -78.22
+      ],
+      "size": [
+        7.4,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t7_vortex_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        23.86,
+        3.8,
+        -78.22
+      ],
+      "size": [
+        7,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t7_mag_ruler_1",
+      "shape": "box",
+      "surface": "bronze",
+      "position": [
+        23.86,
+        3.92,
+        -86.24
+      ],
+      "size": [
+        1.65,
+        0.2,
+        9
+      ],
+      "modelOverride": "./models/prop_bronze_ruler.glb",
+      "friction": 0.78
+    },
+    {
+      "id": "t7_mag_relay",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        23.86,
+        3.8,
+        -93.76
+      ],
+      "size": [
+        6.2,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t7_mag_ruler_2",
+      "shape": "box",
+      "surface": "bronze",
+      "position": [
+        23.86,
+        3.92,
+        -101.28
+      ],
+      "size": [
+        1.65,
+        0.2,
+        9
+      ],
+      "modelOverride": "./models/prop_bronze_ruler.glb",
+      "friction": 0.78
+    },
+    {
+      "id": "t7_gear_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        23.86,
+        3.8,
+        -108.3
+      ],
+      "size": [
+        6.2,
+        0.44,
+        5
+      ]
+    },
+    {
+      "id": "t7_backdoor_front",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        23.86,
+        3.8,
+        -130.8
+      ],
+      "size": [
+        7.6,
+        0.44,
+        8
+      ]
+    },
+    {
+      "id": "t7_backdoor_inner",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        23.86,
+        3.8,
+        -139.82
+      ],
+      "size": [
+        7.6,
+        0.44,
+        10
+      ]
+    },
+    {
+      "id": "t7_cam_pier",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        13.5,
+        3.8,
+        -141
+      ],
+      "size": [
+        2.8,
+        0.44,
+        4.4
+      ]
+    },
+    {
+      "id": "t7_cwt_chamber_2",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        2.94,
+        3.8,
+        -141
+      ],
+      "size": [
+        8,
+        0.44,
+        9
+      ]
+    },
+    {
+      "id": "t7_upper_scale_vault",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -9.02,
+        7.6,
+        -143.4
+      ],
+      "size": [
+        8,
+        0.44,
+        9
+      ]
+    },
+    {
+      "id": "t7_drum_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -9.02,
+        7.6,
+        -150.42
+      ],
+      "size": [
+        6.6,
+        0.44,
+        5
+      ]
+    },
+    {
+      "id": "t7_drum_arena",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -9.02,
+        7.6,
+        -163.96
+      ],
+      "size": [
+        9.4,
+        0.44,
+        10
+      ]
+    },
+    {
+      "id": "t7_dual_threat_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -9.02,
+        7.6,
+        -181.1
+      ],
+      "size": [
+        6.4,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t7_dual_threat_hall",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -9.02,
+        7.6,
+        -191.12
+      ],
+      "size": [
+        6,
+        0.44,
+        14
+      ]
+    },
+    {
+      "id": "t7_slingshot_plaza",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -9.02,
+        7.6,
+        -203.14
+      ],
+      "size": [
+        9.4,
+        0.44,
+        10
+      ]
+    },
+    {
+      "id": "t7_bell_sanctuary",
+      "shape": "box",
+      "surface": "book",
+      "position": [
+        8.64,
+        7.26,
+        -210.6
+      ],
+      "size": [
+        8.4,
+        1.12,
+        12
+      ],
+      "modelOverride": "./models/prop_book_platform.glb",
+      "modelOffset": [
+        0,
+        -0.56,
+        0
+      ],
+      "modelScale": [
+        1.6,
+        1,
+        2.7
+      ]
+    },
+    {
+      "id": "t7_goal_island",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        8.64,
+        7.6,
+        -231.2
+      ],
+      "size": [
+        8.4,
+        0.44,
+        9.6
+      ]
+    }
+  ],
+  "conveyors": [
+    {
+      "id": "cv7_zig_1",
+      "position": [
+        0,
+        0.02,
+        -5.12
+      ],
+      "size": [
+        6,
+        0.4,
+        4.2
+      ],
+      "velocity": [
+        3.2,
+        0,
+        -1.2
+      ],
+      "reversibleBySwitch": false,
+      "style": "bronze_chain",
+      "obstacleId": "OBS_091"
+    },
+    {
+      "id": "cv7_zig_2",
+      "position": [
+        0,
+        0.02,
+        -9.34
+      ],
+      "size": [
+        6,
+        0.4,
+        4.2
+      ],
+      "velocity": [
+        -3.2,
+        0,
+        -1.2
+      ],
+      "reversibleBySwitch": false,
+      "style": "bronze_chain",
+      "obstacleId": "OBS_091"
+    },
+    {
+      "id": "cv7_zig_3",
+      "position": [
+        0,
+        0.02,
+        -13.56
+      ],
+      "size": [
+        6,
+        0.4,
+        4.2
+      ],
+      "velocity": [
+        3.2,
+        0,
+        -1.2
+      ],
+      "reversibleBySwitch": false,
+      "style": "bronze_chain",
+      "obstacleId": "OBS_091"
+    },
+    {
+      "id": "cv7_align_1",
+      "position": [
+        9.82,
+        3.82,
+        -78.22
+      ],
+      "size": [
+        7,
+        0.4,
+        5.2
+      ],
+      "velocity": [
+        -4.2,
+        0,
+        0
+      ],
+      "reversibleBySwitch": true,
+      "style": "bronze_chain",
+      "obstacleId": "OBS_095"
+    },
+    {
+      "id": "cv7_align_2",
+      "position": [
+        16.84,
+        3.82,
+        -78.22
+      ],
+      "size": [
+        7,
+        0.4,
+        5.2
+      ],
+      "velocity": [
+        -4.2,
+        0,
+        0
+      ],
+      "reversibleBySwitch": true,
+      "style": "bronze_chain",
+      "obstacleId": "OBS_095"
+    },
+    {
+      "id": "cv7_drum_feed",
+      "position": [
+        -9.02,
+        7.62,
+        -155.94
+      ],
+      "size": [
+        5.4,
+        0.4,
+        6
+      ],
+      "velocity": [
+        0,
+        0,
+        -4.2
+      ],
+      "reversibleBySwitch": false,
+      "style": "bronze_chain",
+      "obstacleId": "OBS_101"
+    }
+  ],
+  "sequenceLocks": [
+    {
+      "id": "sl7_five_elements",
+      "nodes": [
+        {
+          "id": "n7_jin",
+          "position": [
+            -4.8,
+            0.22,
+            -19.2
+          ],
+          "label": "金",
+          "colorHex": "#f0c954"
+        },
+        {
+          "id": "n7_shui",
+          "position": [
+            4.8,
+            0.22,
+            -19.2
+          ],
+          "label": "水",
+          "colorHex": "#4ca8e8"
+        },
+        {
+          "id": "n7_mu",
+          "position": [
+            5.2,
+            0.22,
+            -26.2
+          ],
+          "label": "木",
+          "colorHex": "#52c484"
+        },
+        {
+          "id": "n7_huo",
+          "position": [
+            0,
+            0.22,
+            -29.2
+          ],
+          "label": "火",
+          "colorHex": "#e8543c"
+        },
+        {
+          "id": "n7_tu",
+          "position": [
+            -5.2,
+            0.22,
+            -26.2
+          ],
+          "label": "土",
+          "colorHex": "#c4944e"
+        }
+      ],
+      "triggerRadius": 1.2,
+      "targetType": "gate",
+      "targetPos": [
+        0,
+        1.32,
+        -32.6
+      ],
+      "targetSize": [
+        5.5,
+        2.2,
+        0.5
+      ],
+      "hint": "五行相生（金→水→木→火→土）全亮！御府金库正门开启！",
+      "obstacleId": "OBS_092"
+    }
+  ],
+  "puzzleBlocks": [
+    {
+      "id": "pb7_crane_block",
+      "spawn": [
+        -2.6,
+        0.7,
+        -40.2
+      ],
+      "size": 0.96,
+      "socketPos": [
+        -2.6,
+        0.22,
+        -48.7
+      ],
+      "socketRadius": 1.05,
+      "targetType": "none",
+      "targetPos": [
+        -2.6,
+        0.22,
+        -48.7
+      ],
+      "targetSize": [
+        1,
+        0.2,
+        1
+      ],
+      "hint": "镇库玄铁压定 A 号吊盘！金匮吊桥已稳升至 +4.02m！"
+    },
+    {
+      "id": "pb7_vault_weight",
+      "spawn": [
+        2.2,
+        4.5,
+        -138.6
+      ],
+      "size": 0.96,
+      "socketPos": [
+        -3.04,
+        4.02,
+        -138.6
+      ],
+      "socketRadius": 1.05,
+      "targetType": "none",
+      "targetPos": [
+        -3.04,
+        4.02,
+        -138.6
+      ],
+      "targetSize": [
+        1,
+        0.2,
+        1
+      ],
+      "hint": "下层天平已锁死！快乘 B 盘升上 +7.82m 上层金库压开八卦重门！"
+    }
+  ],
+  "counterweights": [
+    {
+      "id": "cw7_imperial_crane",
+      "platformA": [
+        -2.6,
+        0.22,
+        -48.7
+      ],
+      "platformB": [
+        2.6,
+        0.22,
+        -48.7
+      ],
+      "sizeA": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "sizeB": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "travelY": 3.8,
+      "requiredDeltaMass": 10,
+      "latchOnBlock": true,
+      "hint": "金匮滑轮起升！由 B 盘步入御府青铜撞锤长廊！",
+      "obstacleId": "OBS_093"
+    },
+    {
+      "id": "cw7_vault_lock",
+      "platformA": [
+        -3.04,
+        4.02,
+        -138.6
+      ],
+      "platformB": [
+        -3.04,
+        4.02,
+        -143.4
+      ],
+      "sizeA": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "sizeB": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "travelY": 3.8,
+      "requiredDeltaMass": 10,
+      "latchOnBlock": true,
+      "hint": "双阶天平联动升顶！上层重门需以铜钱压沉八卦衡盘！",
+      "obstacleId": "OBS_100"
+    }
+  ],
+  "pushWalls": [
+    {
+      "id": "pw7_ram_1",
+      "basePos": [
+        2.6,
+        5.06,
+        -60.5
+      ],
+      "size": [
+        2.2,
+        2,
+        2
+      ],
+      "axis": "x",
+      "travel": 1.6,
+      "speed": 1.65,
+      "phase": 0,
+      "style": "bronze_ram",
+      "obstacleId": "OBS_094"
+    },
+    {
+      "id": "pw7_ram_2",
+      "basePos": [
+        2.6,
+        5.06,
+        -65.7
+      ],
+      "size": [
+        2.2,
+        2,
+        2
+      ],
+      "axis": "x",
+      "travel": 1.6,
+      "speed": 1.65,
+      "phase": 2.094,
+      "style": "bronze_ram",
+      "obstacleId": "OBS_094"
+    },
+    {
+      "id": "pw7_ram_3",
+      "basePos": [
+        2.6,
+        5.06,
+        -70.9
+      ],
+      "size": [
+        2.2,
+        2,
+        2
+      ],
+      "axis": "x",
+      "travel": 1.6,
+      "speed": 1.65,
+      "phase": 4.189,
+      "style": "bronze_ram",
+      "obstacleId": "OBS_094"
+    },
+    {
+      "id": "pw7_dual_1",
+      "basePos": [
+        -9.02,
+        8.81,
+        -186.2
+      ],
+      "size": [
+        2,
+        1.9,
+        1.8
+      ],
+      "axis": "x",
+      "travel": 1.65,
+      "speed": 1.55,
+      "phase": 0,
+      "style": "bronze_ram",
+      "obstacleId": "OBS_103"
+    },
+    {
+      "id": "pw7_dual_2",
+      "basePos": [
+        -9.02,
+        8.81,
+        -195.8
+      ],
+      "size": [
+        2,
+        1.9,
+        1.8
+      ],
+      "axis": "x",
+      "travel": 1.65,
+      "speed": 1.55,
+      "phase": 3.14,
+      "style": "bronze_ram",
+      "obstacleId": "OBS_103"
+    }
+  ],
+  "switches": [
+    {
+      "id": "sw7_align_1",
+      "position": [
+        5.2,
+        4.02,
+        -76.2
+      ],
+      "triggerBy": "projectile",
+      "action": "reverse_conveyor",
+      "targetId": "cv7_align_1",
+      "hint": "第一段青铜链履带已调顺！再击南侧令旗统一全线流向！"
+    },
+    {
+      "id": "sw7_align_2",
+      "position": [
+        5.2,
+        4.02,
+        -80.2
+      ],
+      "triggerBy": "projectile",
+      "action": "reverse_conveyor",
+      "targetId": "cv7_align_2",
+      "hint": "第二段青铜链履带已调顺！双段金链全速东驰！"
+    },
+    {
+      "id": "sw7_backdoor_open",
+      "position": [
+        26.2,
+        4.02,
+        -138.2
+      ],
+      "triggerBy": "bump",
+      "action": "open_gate",
+      "targetPos": [
+        23.86,
+        5.12,
+        -134.9
+      ],
+      "targetSize": [
+        6.9,
+        2.2,
+        0.5
+      ],
+      "hint": "内侧总阀已撞开！金匮暗门轰然升起，请向西挑战青铜凸轮翘桥！"
+    },
+    {
+      "id": "sw7_freeze_crushers",
+      "position": [
+        -6.6,
+        7.82,
+        -182.6
+      ],
+      "triggerBy": "projectile",
+      "action": "pause_piston",
+      "targetIds": [
+        "piston7_dual_1",
+        "piston7_dual_2"
+      ],
+      "durationSec": 10,
+      "hint": "双玉印捣柱已高悬冻结 10 秒！专心闪避青铜横锤穿越长廊！"
+    }
+  ],
+  "magneticZones": [
+    {
+      "id": "mz7_ruler_1",
+      "center": [
+        23.86,
+        4.92,
+        -86.24
+      ],
+      "halfSize": [
+        1.5,
+        1.5,
+        4.7
+      ]
+    },
+    {
+      "id": "mz7_ruler_2",
+      "center": [
+        23.86,
+        4.92,
+        -101.28
+      ],
+      "halfSize": [
+        1.5,
+        1.5,
+        4.7
+      ]
+    }
+  ],
+  "vortexWells": [
+    {
+      "id": "vw7_odd_invert",
+      "center": [
+        20.6,
+        4.02,
+        -86.24
+      ],
+      "radius": 4.8,
+      "strength": 12,
+      "polarity": "magnet_invert",
+      "obstacleId": "OBS_096"
+    },
+    {
+      "id": "vw7_even_invert",
+      "center": [
+        27.2,
+        4.02,
+        -101.28
+      ],
+      "radius": 4.8,
+      "strength": 12,
+      "polarity": "magnet_invert",
+      "affectsOnlyMagnetic": true,
+      "obstacleId": "OBS_096"
+    },
+    {
+      "id": "vw7_slingshot",
+      "center": [
+        -9.02,
+        7.82,
+        -203.14
+      ],
+      "radius": 4.4,
+      "strength": 12,
+      "polarity": "attract",
+      "obstacleId": "OBS_104"
+    }
+  ],
+  "turntables": [
+    {
+      "id": "tt7_gear_1",
+      "center": [
+        23.86,
+        4.02,
+        -113.5
+      ],
+      "radius": 2.6,
+      "height": 0.28,
+      "speed": 0.92,
+      "clockwise": true
+    },
+    {
+      "id": "tt7_gear_2",
+      "center": [
+        23.86,
+        4.02,
+        -118.8
+      ],
+      "radius": 2.6,
+      "height": 0.28,
+      "speed": 0.98,
+      "clockwise": false
+    },
+    {
+      "id": "tt7_gear_3",
+      "center": [
+        23.86,
+        4.02,
+        -124.1
+      ],
+      "radius": 2.6,
+      "height": 0.28,
+      "speed": 0.95,
+      "clockwise": true
+    }
+  ],
+  "portals": [
+    {
+      "id": "pt7_vault_backdoor",
+      "entryPos": [
+        21.2,
+        4.02,
+        -132.4
+      ],
+      "exitPos": [
+        21.2,
+        4.02,
+        -138.2
+      ],
+      "radius": 1.15,
+      "exitDir": [
+        0,
+        0,
+        -1
+      ],
+      "exitSpeed": 5.5,
+      "bidirectional": true,
+      "colorHex": "#f4b942",
+      "hint": "暗门穿墙成功！快撞开东侧金匮总阀开启正门！",
+      "obstacleId": "OBS_098"
+    },
+    {
+      "id": "pt7_slingshot_jump",
+      "entryPos": [
+        -9.02,
+        7.82,
+        -206.6
+      ],
+      "exitPos": [
+        8.64,
+        7.82,
+        -206.8
+      ],
+      "radius": 1.25,
+      "exitDir": [
+        0,
+        0,
+        -1
+      ],
+      "exitSpeed": 8.5,
+      "bidirectional": false,
+      "colorHex": "#ffcb47",
+      "hint": "引力弹弓飞跃金库深渊！直抵御府三钟机枢圣台！",
+      "obstacleId": "OBS_104"
+    }
+  ],
+  "tiltingBridges": [
+    {
+      "id": "tb7_cam_1",
+      "pivot": [
+        17.48,
+        3.88,
+        -141
+      ],
+      "size": [
+        5,
+        0.28,
+        3.8
+      ],
+      "axis": "x",
+      "maxAngle": 0.19,
+      "speed": 1.3,
+      "phase": 0,
+      "style": "huali_cam",
+      "obstacleId": "OBS_099"
+    },
+    {
+      "id": "tb7_cam_2",
+      "pivot": [
+        9.52,
+        3.88,
+        -141
+      ],
+      "size": [
+        5,
+        0.28,
+        3.8
+      ],
+      "axis": "x",
+      "maxAngle": 0.19,
+      "speed": 1.3,
+      "phase": 2.4,
+      "style": "huali_cam",
+      "obstacleId": "OBS_099"
+    }
+  ],
+  "pendulums": [
+    {
+      "id": "pend7_cam_mid",
+      "pivot": [
+        13.5,
+        8.38,
+        -141
+      ],
+      "armLength": 3.55,
+      "amplitude": 0.68,
+      "speed": 1.75,
+      "phase": 0.4,
+      "axis": "x"
+    }
+  ],
+  "pressurePlates": [
+    {
+      "id": "pp7_upper_vault",
+      "position": [
+        -9.02,
+        7.82,
+        -144.2
+      ],
+      "radius": 1.3,
+      "requiredMass": 9,
+      "latch": true,
+      "targetType": "gate",
+      "targetPos": [
+        -9.02,
+        8.92,
+        -147.4
+      ],
+      "targetSize": [
+        7.3,
+        2.2,
+        0.5
+      ],
+      "hint": "二层金库重门洞开！前方迎接鎏金铜鼓弹射厅！"
+    },
+    {
+      "id": "pp7_crumble_sprint",
+      "position": [
+        -9.02,
+        7.82,
+        -167.2
+      ],
+      "radius": 1.25,
+      "requiredMass": 3.8,
+      "latch": false,
+      "timedSec": 7.2,
+      "targetType": "gate",
+      "targetPos": [
+        -9.02,
+        8.92,
+        -179.6
+      ],
+      "targetSize": [
+        5.6,
+        2.2,
+        0.5
+      ],
+      "hint": "限时金闸仅启 7.2 秒！直线疾冲机枢脆铜格抢门！"
+    }
+  ],
+  "bumpers": [
+    {
+      "id": "bm7_drum_1",
+      "position": [
+        -9.02,
+        7.82,
+        -161.8
+      ],
+      "radius": 0.68,
+      "height": 1.05,
+      "impulse": 12.2,
+      "style": "bronze_drum",
+      "obstacleId": "OBS_101"
+    },
+    {
+      "id": "bm7_drum_2",
+      "position": [
+        -11.6,
+        7.82,
+        -164.8
+      ],
+      "radius": 0.65,
+      "height": 1.05,
+      "impulse": 12,
+      "style": "bronze_drum",
+      "obstacleId": "OBS_101"
+    },
+    {
+      "id": "bm7_drum_3",
+      "position": [
+        -6.44,
+        7.82,
+        -164.8
+      ],
+      "radius": 0.65,
+      "height": 1.05,
+      "impulse": 12,
+      "style": "bronze_drum",
+      "obstacleId": "OBS_101"
+    }
+  ],
+  "crumbleTiles": [
+    {
+      "id": "ct7_grid_1l",
+      "position": [
+        -10.52,
+        7.68,
+        -170.5
+      ],
+      "size": [
+        2.8,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_102"
+    },
+    {
+      "id": "ct7_grid_1r",
+      "position": [
+        -7.52,
+        7.68,
+        -170.5
+      ],
+      "size": [
+        2.8,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_102"
+    },
+    {
+      "id": "ct7_grid_2l",
+      "position": [
+        -10.52,
+        7.68,
+        -173.52
+      ],
+      "size": [
+        2.8,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_102"
+    },
+    {
+      "id": "ct7_grid_2r",
+      "position": [
+        -7.52,
+        7.68,
+        -173.52
+      ],
+      "size": [
+        2.8,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_102"
+    },
+    {
+      "id": "ct7_grid_3l",
+      "position": [
+        -10.52,
+        7.68,
+        -176.54
+      ],
+      "size": [
+        2.8,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_102"
+    },
+    {
+      "id": "ct7_grid_3r",
+      "position": [
+        -7.52,
+        7.68,
+        -176.54
+      ],
+      "size": [
+        2.8,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_102"
+    }
+  ],
+  "pistons": [
+    {
+      "id": "piston7_dual_1",
+      "base": [
+        -9.02,
+        7.86,
+        -189.2
+      ],
+      "size": [
+        2,
+        2.4,
+        2
+      ],
+      "travelY": 2.8,
+      "speed": 1.7,
+      "phase": 0,
+      "mode": "crusher"
+    },
+    {
+      "id": "piston7_dual_2",
+      "base": [
+        -9.02,
+        7.86,
+        -193.2
+      ],
+      "size": [
+        2,
+        2.4,
+        2
+      ],
+      "travelY": 2.8,
+      "speed": 1.7,
+      "phase": 3.14,
+      "mode": "crusher"
+    }
+  ],
+  "bellBridges": [
+    {
+      "id": "bell7_imperial_triple",
+      "bellPivot": [
+        8.64,
+        10.77,
+        -221
+      ],
+      "extraBellPivots": [
+        [
+          4.04,
+          10.37,
+          -222.6
+        ],
+        [
+          13.24,
+          10.37,
+          -222.6
+        ]
+      ],
+      "bridgePivot": [
+        8.64,
+        7.74,
+        -226.4
+      ],
+      "bridgeSize": [
+        3.3,
+        0.16,
+        10
+      ]
+    }
+  ],
+  "inkPuddles": [
+    {
+      "id": "ip7_1",
+      "center": [
+        2.4,
+        0.24,
+        -37.2
+      ],
+      "radius": 0.95
+    },
+    {
+      "id": "ip7_2",
+      "center": [
+        21.8,
+        4.04,
+        -93.8
+      ],
+      "radius": 0.92
+    },
+    {
+      "id": "ip7_3",
+      "center": [
+        -11.2,
+        7.84,
+        -200.2
+      ],
+      "radius": 0.92
+    }
+  ],
+  "checkpoints": [
+    {
+      "index": 1,
+      "position": [
+        0,
+        1.16,
+        -34.2
+      ],
+      "hint": "五行金锁已开！推玄铁块稳落 A 号吊盘升上 +4.02m 撞锤长廊！"
+    },
+    {
+      "index": 2,
+      "position": [
+        2.6,
+        4.96,
+        -78.22
+      ],
+      "hint": "双阀切轨青铜阵：粘铜钱连射双龙首阀将逆流履带全翻顺行，随后迎战奇偶磁涡机房！"
+    },
+    {
+      "index": 3,
+      "position": [
+        23.86,
+        4.96,
+        -129.6
+      ],
+      "hint": "金匮暗门封道！探查西侧暗角金镜穿墙入内撞开总阀，再跨凸轮翘桥与二层天平！"
+    },
+    {
+      "index": 4,
+      "position": [
+        -9.02,
+        8.76,
+        -150.42
+      ],
+      "hint": "已登 +7.82m 上层金库！过铜鼓阵踩限时板疾冲脆铜格，再狙击令旗冻结双印捣！"
+    },
+    {
+      "index": 5,
+      "position": [
+        -9.02,
+        8.76,
+        -200
+      ],
+      "hint": "借青铜引力井弹弓提速冲入鎏金镜飞跃深渊，迎来御府三钟机枢共鸣终战！"
+    }
+  ],
+  "props": [
+    {
+      "id": "l7_cel1",
+      "type": "celadon",
+      "position": [
+        0,
+        0.47,
+        -1.8
+      ]
+    },
+    {
+      "id": "l7_c1",
+      "type": "coin",
+      "position": [
+        1,
+        4.28,
+        -76.4
+      ]
+    },
+    {
+      "id": "l7_c2",
+      "type": "coin",
+      "position": [
+        2.6,
+        4.28,
+        -75.8
+      ]
+    },
+    {
+      "id": "l7_c3",
+      "type": "coin",
+      "position": [
+        1,
+        4.28,
+        -79.8
+      ]
+    },
+    {
+      "id": "l7_c4",
+      "type": "coin",
+      "position": [
+        3.4,
+        4.28,
+        -80.4
+      ]
+    },
+    {
+      "id": "l7_c5",
+      "type": "coin",
+      "position": [
+        4,
+        4.28,
+        -78.2
+      ]
+    },
+    {
+      "id": "l7_mag1",
+      "type": "magnet",
+      "position": [
+        22.4,
+        4.28,
+        -79.6
+      ]
+    },
+    {
+      "id": "l7_mag2",
+      "type": "magnet",
+      "position": [
+        25.2,
+        4.28,
+        -79.6
+      ]
+    },
+    {
+      "id": "l7_mag3",
+      "type": "magnet",
+      "position": [
+        23.86,
+        4.28,
+        -80.6
+      ]
+    },
+    {
+      "id": "l7_c6",
+      "type": "coin",
+      "position": [
+        -11,
+        8.08,
+        -141.2
+      ]
+    },
+    {
+      "id": "l7_c7",
+      "type": "coin",
+      "position": [
+        -9.02,
+        8.08,
+        -140.4
+      ]
+    },
+    {
+      "id": "l7_c8",
+      "type": "coin",
+      "position": [
+        -7,
+        8.08,
+        -141.2
+      ]
+    },
+    {
+      "id": "l7_c9",
+      "type": "coin",
+      "position": [
+        -10.8,
+        8.08,
+        -143.4
+      ]
+    },
+    {
+      "id": "l7_c10",
+      "type": "coin",
+      "position": [
+        -10.8,
+        8.08,
+        -181.2
+      ]
+    },
+    {
+      "id": "l7_c11",
+      "type": "coin",
+      "position": [
+        -9.02,
+        8.08,
+        -182.2
+      ]
+    },
+    {
+      "id": "l7_c12",
+      "type": "coin",
+      "position": [
+        -10.6,
+        8.08,
+        -182.8
+      ]
+    },
+    {
+      "id": "l7_c13",
+      "type": "coin",
+      "position": [
+        -7.8,
+        8.08,
+        -181
+      ]
+    },
+    {
+      "id": "l7_c14",
+      "type": "coin",
+      "position": [
+        6.4,
+        8.08,
+        -210
+      ]
+    },
+    {
+      "id": "l7_c15",
+      "type": "coin",
+      "position": [
+        8.64,
+        8.08,
+        -210.8
+      ]
+    },
+    {
+      "id": "l7_c16",
+      "type": "coin",
+      "position": [
+        10.8,
+        8.08,
+        -210
+      ]
+    },
+    {
+      "id": "l7_c17",
+      "type": "coin",
+      "position": [
+        7,
+        8.08,
+        -212.6
+      ]
+    },
+    {
+      "id": "l7_c18",
+      "type": "coin",
+      "position": [
+        10.2,
+        8.08,
+        -212.6
+      ]
+    },
+    {
+      "id": "l7_c19",
+      "type": "coin",
+      "position": [
+        8.64,
+        8.08,
+        -214
+      ]
+    },
+    {
+      "id": "l7_c20",
+      "type": "coin",
+      "position": [
+        8.64,
+        8.08,
+        -215.2
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "model": "./models/landmark_inkstone.glb",
+      "position": [
+        0,
+        0.06,
+        1
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        -2.5,
+        0.22,
+        2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        2.5,
+        0.22,
+        2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        -6.4,
+        0.22,
+        -17.2
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        6.4,
+        0.22,
+        -17.2
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        0.4,
+        4.02,
+        -51.6
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    {
+      "model": "./models/env_mini_bonsai.glb",
+      "position": [
+        26.4,
+        4.02,
+        -76
+      ],
+      "rotation": [
+        0,
+        -0.5,
+        0
+      ],
+      "scale": [
+        0.54,
+        0.54,
+        0.54
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        26.4,
+        4.02,
+        -132.4
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        5.6,
+        7.82,
+        -215.2
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        11.7,
+        7.82,
+        -215.2
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_pagoda_censer.glb",
+      "position": [
+        -0.2,
+        -9.6,
+        -231.2
+      ],
+      "rotation": [
+        0,
+        0.4,
+        0
+      ],
+      "scale": [
+        1.35,
+        1.98,
+        1.35
+      ]
+    },
+    {
+      "model": "./models/env_pagoda_censer.glb",
+      "position": [
+        17.5,
+        -9.6,
+        -231.2
+      ],
+      "rotation": [
+        0,
+        -0.4,
+        0
+      ],
+      "scale": [
+        1.35,
+        1.98,
+        1.35
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        5.6,
+        7.82,
+        -234.4
+      ],
+      "scale": [
+        0.66,
+        0.66,
+        0.66
+      ]
+    },
+    {
+      "model": "./models/env_mini_bonsai.glb",
+      "position": [
+        11.7,
+        7.82,
+        -234.4
+      ],
+      "rotation": [
+        0,
+        -0.5,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    {
+      "model": "./models/landmark_jade_seal.glb",
+      "position": [
+        8.64,
+        7.82,
+        -234
+      ],
+      "rotation": [
+        0,
+        3.1416,
+        0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ]
+    }
+  ]
+}

@@ -2,13 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { PROP_CATALOG, PROP_TYPE_LIST } from '../entities/PropCatalog';
 import { MOUNT_CATALOG, MOUNT_LIST } from '../core/physicsConfig';
-import type { GameEngine } from '../core/GameEngine';
+import { BUILTIN_LEVELS, type GameEngine } from '../core/GameEngine';
 import { PhysicsDebugPanel } from './PhysicsDebugPanel';
 
 interface ScrollHUDProps {
   engineRef: React.MutableRefObject<GameEngine | null>;
   onOpenWorkshop: () => void;
+  onOpenGuide?: () => void;
 }
+
+const CHAPTER_SHORT_NUMS = ['一回', '二回', '三回', '四回', '五回', '六回', '七回', '八回'];
 
 function formatClock(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -16,10 +19,15 @@ function formatClock(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop }) => {
+export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop, onOpenGuide }) => {
   const {
     currentLevelIndex,
     currentLevelTitle,
+    currentStageIndex,
+    currentObstacleId,
+    currentObstacleName,
+    totalStages,
+    activeAtmosphereLabel,
     elapsedTime,
     falls,
     inkRadiusRatio,
@@ -137,6 +145,8 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
   const needleDeg = -120 + eccentricity * 240;
   const speedlineOpacity = speed > 7.8 ? Math.min(0.72, (speed - 7.8) / 4.8) : 0;
   const activeMount = MOUNT_CATALOG[activeMountId];
+  const shortEnvLabel = activeAtmosphereLabel ? activeAtmosphereLabel.split(' · ')[0] : '';
+  const hasStageProgress = Boolean(currentObstacleName || currentObstacleId);
 
   const activeHazardText = nearLowGate
     ? '前方紫檀矮门净高 1.35m · 短按 Space 轻甩瘦身钻过'
@@ -226,27 +236,85 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop 
           </button>
         </div>
 
+        {/* Unobtrusive Minimal Song Stage Progress & Environment Badge */}
+        {(hasStageProgress || shortEnvLabel) && (
+          <div
+            className="hud-stage-badge"
+            title={`${currentObstacleId ? `${currentObstacleId} · ` : ''}${currentObstacleName || currentLevelTitle}${activeAtmosphereLabel ? `（${activeAtmosphereLabel}）` : ''}`}
+          >
+            {hasStageProgress && (
+              <>
+                <span className="hud-stage-count tabular">
+                  机枢 {Math.max(1, currentStageIndex)}/{Math.max(1, totalStages)}
+                </span>
+                {currentObstacleName && (
+                  <>
+                    <span className="hud-sep" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="hud-stage-name">{currentObstacleName}</span>
+                  </>
+                )}
+              </>
+            )}
+            {shortEnvLabel && (
+              <span className="hud-env-tag">{shortEnvLabel}</span>
+            )}
+          </div>
+        )}
+
         {/* Collapsible 案卷 Drawer */}
         {drawerOpen && (
           <nav className="hud-drawer" aria-label="案卷菜单">
             <div className="hud-drawer-group">
-              <div className="hud-segmented" role="tablist" aria-label="切换章节">
-                {['一回', '二回', '三回'].map((label, idx) => (
-                  <button
-                    key={label}
-                    type="button"
-                    role="tab"
-                    aria-selected={currentLevelIndex === idx}
-                    className={`hud-seg-item ${currentLevelIndex === idx ? 'is-active' : ''}`}
-                    onClick={() => handleSelectLevel(idx)}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className="hud-drawer-section-head">
+                <span>切换章节（{BUILTIN_LEVELS.length}回）</span>
+                <span className="hud-drawer-active-ch">
+                  {currentLevelIndex >= 0 && BUILTIN_LEVELS[currentLevelIndex]
+                    ? BUILTIN_LEVELS[currentLevelIndex].title.split(' · ')[1] || BUILTIN_LEVELS[currentLevelIndex].title
+                    : 'AI 定制案'}
+                </span>
+              </div>
+              <div
+                className={`hud-segmented ${BUILTIN_LEVELS.length > 4 ? 'is-grid-8' : ''}`}
+                role="tablist"
+                aria-label="切换章节"
+              >
+                {BUILTIN_LEVELS.map((lv, idx) => {
+                  const shortNum = CHAPTER_SHORT_NUMS[idx] ?? `${idx + 1}回`;
+                  const shortName = lv.title.split(' · ')[1] ?? '';
+                  return (
+                    <button
+                      key={lv.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={currentLevelIndex === idx}
+                      title={`${lv.title}${lv.subtitle ? ` — ${lv.subtitle}` : ''}`}
+                      className={`hud-seg-item ${currentLevelIndex === idx ? 'is-active' : ''}`}
+                      onClick={() => handleSelectLevel(idx)}
+                    >
+                      <span className="hud-seg-num">{shortNum}</span>
+                      {shortName && <span className="hud-seg-sub">{shortName.slice(0, 2)}</span>}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="hud-drawer-list">
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  className="hud-drawer-row"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onOpenGuide();
+                  }}
+                >
+                  <span>百廿机枢图鉴 (120)</span>
+                  <span className="hud-row-meta">图鉴</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="hud-drawer-row is-gold"

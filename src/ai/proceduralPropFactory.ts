@@ -1531,10 +1531,13 @@ export function buildProceduralMiniature(
 // ============================================================================
 
 const ATMOSPHERE_RULES: { preset: AtmospherePreset; regex: RegExp; weight: number }[] = [
-  { preset: 'moonlit_lantern', regex: /月夜|夜晚|灯笼|红灯|夜市|元宵|孤月|明月|星夜|星空|夜色|night|moon|lantern/i, weight: 3 },
+  { preset: 'celestial_observatory', regex: /九霄|观星|星轨|星空|银河|浑天仪|天枢|星辰|失重|紫微|宇宙|仙境|cosmos|star|celestial|gravity/i, weight: 3 },
+  { preset: 'autumn_bamboo', regex: /霜枫|竹涧|丹枫|枫叶|秋林|悬竹|竹崖|峡谷|竹林|翠竹|修竹|autumn|maple|bamboo|canyon/i, weight: 3 },
+  { preset: 'incense_pavilion', regex: /博山|熏风|香炉|沉香|熏阁|热风|香烟|琥珀|香塔|incense|censer|thermal/i, weight: 3 },
+  { preset: 'moonlit_lantern', regex: /月夜|夜晚|灯笼|红灯|夜市|元宵|孤月|明月|星夜|夜色|night|moon|lantern/i, weight: 3 },
   { preset: 'snow_plum', regex: /白雪|雪落|寒梅|冬日|凛冬|玄冰|冰晶|冰雪|寒冰|霜雪|飞雪|snow|winter|frost|ice|plum/i, weight: 3 },
-  { preset: 'misty_rain', regex: /烟雨|江南|竹林|茶馆|荷花|细雨|雨|雾|云雾|水乡|青瓷|rain|mist|bamboo|lotus|tea/i, weight: 3 },
-  { preset: 'imperial_gold', regex: /御书房|金殿|皇宫|宫廷|长安|鎏金|黄金|宝库|元宝|方鼎|战鼓|imperial|palace|gold|royal/i, weight: 2 },
+  { preset: 'misty_rain', regex: /烟雨|江南|汝窑|水榭|茶馆|荷花|细雨|雨|雾|云雾|水乡|青瓷|rain|mist|lotus|tea|celadon/i, weight: 3 },
+  { preset: 'imperial_gold', regex: /御书房|金殿|皇宫|宫廷|机枢|典籍|金匮|御府|五行|长安|鎏金|黄金|宝库|元宝|方鼎|战鼓|imperial|palace|gold|royal|clockwork/i, weight: 2.5 },
   { preset: 'cinnabar_dream', regex: /朱砂|幻梦|地狱|绯红|丹霞|甜品|桂花糕|奶酪|冰糖葫芦|庙会|狂欢|dream|cinnabar|hell|candy|dessert|cheese/i, weight: 2 },
   { preset: 'song_noon', regex: /书案|午后|暖阳|文房|宣纸|宋韵|墨|noon|sun|study/i, weight: 1 },
 ];
@@ -1547,6 +1550,10 @@ const THEME_FALLBACK_ITEMS: Record<
     props: ['teacup', 'folding_fan', 'chess_piece'],
     decor: ['scroll_painting', 'book_tower', 'bonsai_pine', 'taihu_rock'],
   },
+  incense_pavilion: {
+    props: ['teapot', 'folding_fan', 'cloud_totem'],
+    decor: ['bronze_ding', 'pavilion', 'pagoda', 'taihu_rock'],
+  },
   moonlit_lantern: {
     props: ['lantern', 'star_orb', 'folding_fan'],
     decor: ['lantern', 'arch_gate', 'pavilion', 'pagoda'],
@@ -1555,6 +1562,10 @@ const THEME_FALLBACK_ITEMS: Record<
     props: ['teacup', 'lotus', 'teapot'],
     decor: ['bamboo_grove', 'taihu_rock', 'pavilion', 'lotus'],
   },
+  autumn_bamboo: {
+    props: ['windmill', 'folding_fan', 'bamboo_grove'],
+    decor: ['bamboo_grove', 'war_drum', 'pavilion', 'taihu_rock'],
+  },
   imperial_gold: {
     props: ['gold_ingot', 'jade_pendant', 'sword'],
     decor: ['bronze_ding', 'arch_gate', 'cloud_totem', 'war_drum'],
@@ -1562,6 +1573,10 @@ const THEME_FALLBACK_ITEMS: Record<
   snow_plum: {
     props: ['plum_branch', 'jade_pendant', 'ice_crystal'],
     decor: ['plum_branch', 'ice_crystal', 'book_tower', 'pagoda'],
+  },
+  celestial_observatory: {
+    props: ['star_orb', 'bagua_disc', 'jade_pendant'],
+    decor: ['star_orb', 'cloud_totem', 'pagoda', 'arch_gate'],
   },
   cinnabar_dream: {
     props: ['pastry_cake', 'candied_haw', 'koi_fish'],
@@ -1796,10 +1811,13 @@ export function extractPromptConcepts(prompt: string): PromptConceptPreview {
   // Compose natural poetic 6-8 char Song title without broken character slicing
   const moodPrefix: Record<AtmospherePreset, string> = {
     song_noon: '暖日',
+    incense_pavilion: '熏风',
     moonlit_lantern: '月夜',
     misty_rain: '烟雨',
+    autumn_bamboo: '霜枫',
     imperial_gold: '御殿',
     snow_plum: '雪梅',
+    celestial_observatory: '九霄',
     cinnabar_dream: '绯梦',
   };
   const shortenNoun = (s: string): string => {

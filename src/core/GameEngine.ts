@@ -27,9 +27,12 @@ import { useGameStore } from '../store/gameStore';
 import { buildProceduralMiniature } from '../ai/proceduralPropFactory';
 import {
   DEFAULT_ATMOSPHERES,
+  THEME_TO_ATMOSPHERE,
   type CustomPropSpawnSpec,
+  type EnvironmentTheme,
   type LevelAtmosphereSpec,
   type LevelConfig,
+  type LevelStageMarkerSpec,
   type SurfaceType,
   type TrackSegmentSpec,
 } from '../levels/schema';
@@ -37,11 +40,32 @@ import {
 import level01Json from '../levels/level_01.json';
 import level02Json from '../levels/level_02.json';
 import level03Json from '../levels/level_03.json';
+import level04Json from '../levels/level_04.json';
+import level05Json from '../levels/level_05.json';
+import level06Json from '../levels/level_06.json';
+import level07Json from '../levels/level_07.json';
+import level08Json from '../levels/level_08.json';
 
 export const BUILTIN_LEVELS: LevelConfig[] = [
   level01Json as unknown as LevelConfig,
   level02Json as unknown as LevelConfig,
   level03Json as unknown as LevelConfig,
+  level04Json as unknown as LevelConfig,
+  level05Json as unknown as LevelConfig,
+  level06Json as unknown as LevelConfig,
+  level07Json as unknown as LevelConfig,
+  level08Json as unknown as LevelConfig,
+];
+
+const CHAPTER_FALLBACK_THEMES: EnvironmentTheme[] = [
+  'morning_study',
+  'incense_pavilion',
+  'midnight_lantern',
+  'celadon_water_court',
+  'autumn_bamboo_canyon',
+  'snow_plum_loft',
+  'imperial_clockwork',
+  'celestial_observatory',
 ];
 
 const MODEL_PATHS = [
@@ -114,6 +138,18 @@ export class GameEngine {
   private sunbeamMats: THREE.MeshBasicMaterial[] = [];
   private dustMat!: THREE.PointsMaterial;
   private dustParticles!: THREE.Points;
+  private dustBaseY = new Float32Array(340);
+  private windowWallGroup!: THREE.Group;
+  private rugGroup!: THREE.Group;
+  private themeEnvGroup = new THREE.Group();
+  private themeSpinners: { obj: THREE.Object3D; axis: 'x' | 'y' | 'z'; speed: number }[] = [];
+  private activeEnvTheme: EnvironmentTheme = 'morning_study';
+  private floorWoodTex!: THREE.Texture;
+  private floorWoodNorm!: THREE.Texture;
+  private celadonTex!: THREE.Texture;
+  private celadonNorm!: THREE.Texture;
+  private bronzeTex!: THREE.Texture;
+  private bronzeNorm!: THREE.Texture;
   private pmremGenerator!: THREE.PMREMGenerator;
   private studyEnvRT: THREE.WebGLRenderTarget | null = null;
 
@@ -148,6 +184,8 @@ export class GameEngine {
 
   private worldProps = new Map<string, WorldPropEntity>();
   private checkpointRings: { index: number; pos: THREE.Vector3; hint?: string; mesh: THREE.Mesh; reached: boolean }[] = [];
+  private stageMarkers: LevelStageMarkerSpec[] = [];
+  private activeStageIndex = 0;
   private goalRing: THREE.Mesh | null = null;
   private activeCheckpointPos: [number, number, number] = [0, 1.35, 0];
   private activeLevel: LevelConfig = BUILTIN_LEVELS[0];
@@ -200,6 +238,7 @@ export class GameEngine {
 
     this.cameraRig = new CameraRig(w / h);
     this.scene.add(this.ambientStudyGroup);
+    this.scene.add(this.themeEnvGroup);
     this.scene.add(this.levelGroup);
     this.scene.add(this.inkTrailGroup);
 
@@ -305,13 +344,24 @@ export class GameEngine {
     const woodRough = loadRepTex('./textures/wood_huali_roughness.jpg', 2, 2, false);
     const floorMap = loadRepTex('./textures/wood_floor_albedo.jpg', 26, 30);
     const floorNorm = loadRepTex('./textures/wood_floor_normal.jpg', 26, 30, false);
+    const celadonMap = loadRepTex('./textures/celadon_crackle_albedo.jpg', 24, 28);
+    const celadonNorm = loadRepTex('./textures/celadon_crackle_normal.jpg', 24, 28, false);
     const scrollLandscapeMap = loadRepTex('./textures/scroll_landscape_albedo.jpg', 1, 2.2);
     const paperMap = loadRepTex('./textures/xuan_paper_albedo.jpg', 1.5, 4);
     const paperNorm = loadRepTex('./textures/xuan_paper_normal.jpg', 1.5, 4, false);
     const bronzeMap = loadRepTex('./textures/bronze_patina_albedo.jpg', 2, 2);
     const bronzeNorm = loadRepTex('./textures/bronze_patina_normal.jpg', 2, 2, false);
+    const bronzeFloorMap = loadRepTex('./textures/bronze_patina_albedo.jpg', 24, 28);
+    const bronzeFloorNorm = loadRepTex('./textures/bronze_patina_normal.jpg', 24, 28, false);
     const bambooMatMap = loadRepTex('./textures/bamboo_mat_albedo.jpg', 3, 6);
     const bambooMatNorm = loadRepTex('./textures/bamboo_mat_normal.jpg', 3, 6, false);
+
+    this.floorWoodTex = floorMap;
+    this.floorWoodNorm = floorNorm;
+    this.celadonTex = celadonMap;
+    this.celadonNorm = celadonNorm;
+    this.bronzeTex = bronzeFloorMap;
+    this.bronzeNorm = bronzeFloorNorm;
 
     this.rosewoodTrimMat = new THREE.MeshPhysicalMaterial({
       map: woodMap,
@@ -450,6 +500,7 @@ export class GameEngine {
       color: 0xbda882,
       roughness: 0.72,
     });
+    this.rugGroup = new THREE.Group();
     const rugZCoords = [-26, -96, -166, -226];
     for (const rz of rugZCoords) {
       for (const side of [-1, 1]) {
@@ -457,14 +508,15 @@ export class GameEngine {
         rug.rotation.x = -Math.PI / 2;
         rug.position.set(side * 47.8, -9.55, rz);
         rug.receiveShadow = true;
-        this.scene.add(rug);
+        this.rugGroup.add(rug);
 
         const rugTrim = new THREE.Mesh(new THREE.BoxGeometry(10.9, 0.08, 24.4), this.rosewoodTrimMat);
         rugTrim.position.set(side * 47.8, -9.58, rz);
         rugTrim.receiveShadow = true;
-        this.scene.add(rugTrim);
+        this.rugGroup.add(rugTrim);
       }
     }
+    this.scene.add(this.rugGroup);
 
     // Subtle inlaid rosewood & brass floor border framing the central Ming parquet gallery at |x| = 42.6m
     for (const side of [-1, 1]) {
@@ -503,6 +555,7 @@ export class GameEngine {
 
     // 3. Full-Length Sunlit Song Lattice Window Wall & Golden Volumetric Sunbeam Shafts (X = +52.5m, Z in [+16, -248])
     const windowWallGroup = new THREE.Group();
+    this.windowWallGroup = windowWallGroup;
     this.paperPaneMat = new THREE.MeshStandardMaterial({
       color: 0xfff0cc,
       emissive: new THREE.Color(0xffe7b0),
@@ -549,9 +602,12 @@ export class GameEngine {
     // 4. Soft Bokeh Floating Golden Dust Motes spanning the full 260m Grand Study Hall
     const moteCount = 340;
     const motePos = new Float32Array(moteCount * 3);
+    this.dustBaseY = new Float32Array(moteCount);
     for (let i = 0; i < moteCount; i++) {
       motePos[i * 3] = (Math.random() - 0.5) * 90;
-      motePos[i * 3 + 1] = Math.random() * 20 - 4.5;
+      const my = Math.random() * 20 - 4.5;
+      motePos[i * 3 + 1] = my;
+      this.dustBaseY[i] = my;
       motePos[i * 3 + 2] = -Math.random() * 260 + 16;
     }
     const moteGeo = new THREE.BufferGeometry();
@@ -569,7 +625,370 @@ export class GameEngine {
     this.scene.add(this.dustParticles);
   }
 
-  private applyLevelAtmosphere(atmosphere?: LevelAtmosphereSpec): void {
+  private resolveEnvironmentTheme(level: LevelConfig, levelIndex: number): EnvironmentTheme {
+    if (level.environmentTheme) return level.environmentTheme;
+    if (levelIndex >= 0 && levelIndex < CHAPTER_FALLBACK_THEMES.length) {
+      return CHAPTER_FALLBACK_THEMES[levelIndex];
+    }
+    const preset = level.atmosphere?.preset;
+    switch (preset) {
+      case 'incense_pavilion':
+        return 'incense_pavilion';
+      case 'moonlit_lantern':
+        return 'midnight_lantern';
+      case 'misty_rain':
+        return 'celadon_water_court';
+      case 'autumn_bamboo':
+      case 'cinnabar_dream':
+        return 'autumn_bamboo_canyon';
+      case 'snow_plum':
+        return 'snow_plum_loft';
+      case 'imperial_gold':
+        return 'imperial_clockwork';
+      case 'celestial_observatory':
+        return 'celestial_observatory';
+      default:
+        return 'morning_study';
+    }
+  }
+
+  /**
+   * Dynamically re-dresses the Grand Hall floor, perimeter architecture, lighting, fog, and ambient
+   * particles into 8 genuinely distinct Song-Ming worlds while preserving the 100% obstacle-free
+   * playable corridor X in [-46, +46], Z in [+18, -245], floor Y = -9.6m!
+   */
+  private applyEnvironmentTheme(theme: EnvironmentTheme, customAtmosphere?: LevelAtmosphereSpec): void {
+    this.activeEnvTheme = theme;
+    const baseAtm = customAtmosphere ?? DEFAULT_ATMOSPHERES[THEME_TO_ATMOSPHERE[theme]];
+    this.applyLevelAtmosphere(baseAtm, theme);
+
+    while (this.themeEnvGroup.children.length > 0) {
+      this.themeEnvGroup.remove(this.themeEnvGroup.children[0]);
+    }
+    this.themeSpinners = [];
+
+    const yFloor = -9.6;
+
+    // Reset base floor texture/roughness defaults before applying theme specialty
+    this.sunkenFloorMat.map = this.floorWoodTex;
+    this.sunkenFloorMat.normalMap = this.floorWoodNorm;
+    this.sunkenFloorMat.roughness = 0.44;
+    this.sunkenFloorMat.metalness = 0.03;
+    this.sunkenFloorMat.clearcoat = 0.34;
+    this.sunkenFloorMat.clearcoatRoughness = 0.30;
+    this.rugGroup.visible = theme === 'morning_study' || theme === 'midnight_lantern';
+    this.windowWallGroup.visible = theme !== 'celestial_observatory';
+
+    if (theme === 'morning_study') {
+      this.sunkenFloorMat.color.setHex(0xa47b59);
+      this.dustMat.color.setHex(0xffe8b5);
+      this.dustMat.size = 0.42;
+      this.dustMat.opacity = 0.54;
+    } else if (theme === 'incense_pavilion') {
+      // Slate-amber incense temple hall + extra bronze pagoda censers & curling amber smoke banners along perimeter
+      this.sunkenFloorMat.map = this.bronzeTex;
+      this.sunkenFloorMat.normalMap = this.bronzeNorm;
+      this.sunkenFloorMat.color.setHex(0x6e543d);
+      this.sunkenFloorMat.roughness = 0.52;
+      this.sunkenFloorMat.metalness = 0.18;
+      this.sunkenFloorMat.clearcoat = 0.22;
+      this.dustMat.color.setHex(0xffd088);
+      this.dustMat.size = 0.62;
+      this.dustMat.opacity = 0.46;
+
+      const bannerMat = new THREE.MeshPhysicalMaterial({
+        color: 0xa63c24,
+        roughness: 0.72,
+        sheen: 0.45,
+        side: THREE.DoubleSide,
+      });
+      const smokeMat = new THREE.MeshBasicMaterial({
+        color: 0xffd596,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      for (let z = -12; z >= -236; z -= 36) {
+        for (const side of [-1, 1]) {
+          const pagoda = this.cloneOptionalAsset('./models/env_pagoda_censer.glb');
+          if (pagoda) {
+            pagoda.position.set(side * 48.0, yFloor, z);
+            pagoda.scale.setScalar(1.9);
+            this.themeEnvGroup.add(pagoda);
+          }
+          // Rising ambient incense plume column strictly outside |X| >= 48m
+          const plume = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 3.2, 22, 10, 1, true), smokeMat);
+          plume.position.set(side * 48.0, yFloor + 18, z);
+          this.themeEnvGroup.add(plume);
+          this.themeSpinners.push({ obj: plume, axis: 'y', speed: side * 0.28 });
+
+          const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 8.5), bannerMat);
+          flag.position.set(side * 47.6, 5.2, z - 16);
+          flag.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+          this.themeEnvGroup.add(flag);
+        }
+      }
+    } else if (theme === 'midnight_lantern') {
+      // Dark ebony-rosewood night corridor + glowing vermilion palace lanterns with Bloom halos!
+      this.sunkenFloorMat.color.setHex(0x2c2020);
+      this.sunkenFloorMat.roughness = 0.28;
+      this.sunkenFloorMat.clearcoat = 0.65;
+      this.dustMat.color.setHex(0xffc966);
+      this.dustMat.size = 0.48;
+      this.dustMat.opacity = 0.72;
+
+      const lanternGlowMat = new THREE.MeshPhysicalMaterial({
+        color: 0xff5a2e,
+        emissive: new THREE.Color(0xff4c1e),
+        emissiveIntensity: 2.1,
+        roughness: 0.3,
+      });
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x2a1410, roughness: 0.4 });
+      for (let z = -6; z >= -236; z -= 28) {
+        for (const side of [-1, 1]) {
+          const hangGroup = new THREE.Group();
+          hangGroup.position.set(side * 47.5, 6.2, z);
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12), lanternGlowMat);
+          orb.scale.set(1, 1.35, 1);
+          const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 0.32, 10), capMat);
+          topCap.position.y = 1.52;
+          const botCap = topCap.clone();
+          botCap.position.y = -1.52;
+          hangGroup.add(orb, topCap, botCap);
+          this.themeEnvGroup.add(hangGroup);
+        }
+      }
+    } else if (theme === 'celadon_water_court') {
+      // Mirror-like celadon lotus pond floor + misty porcelain pavilions & floating lotus lanterns!
+      this.sunkenFloorMat.map = this.celadonTex;
+      this.sunkenFloorMat.normalMap = this.celadonNorm;
+      this.sunkenFloorMat.color.setHex(0x528286);
+      this.sunkenFloorMat.roughness = 0.14;
+      this.sunkenFloorMat.metalness = 0.14;
+      this.sunkenFloorMat.clearcoat = 1.0;
+      this.sunkenFloorMat.clearcoatRoughness = 0.06;
+      this.dustMat.color.setHex(0xd6f4f0);
+      this.dustMat.size = 0.45;
+      this.dustMat.opacity = 0.48;
+
+      const padMat = new THREE.MeshPhysicalMaterial({ color: 0x3b725e, roughness: 0.55, clearcoat: 0.35 });
+      const lotusGlowMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffd2de,
+        emissive: new THREE.Color(0xff9eb8),
+        emissiveIntensity: 1.75,
+        roughness: 0.25,
+      });
+      for (let z = -10; z >= -236; z -= 26) {
+        for (const side of [-1, 1]) {
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.12, 18), padMat);
+          pad.position.set(side * 47.8, yFloor + 0.08, z);
+          this.themeEnvGroup.add(pad);
+
+          const flower = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 1), lotusGlowMat);
+          flower.position.set(side * 47.8, yFloor + 0.62, z);
+          this.themeEnvGroup.add(flower);
+          this.themeSpinners.push({ obj: flower, axis: 'y', speed: side * 0.45 });
+
+          const vase = this.cloneOptionalAsset('./models/env_porcelain_vase.glb');
+          if (vase && Math.abs(z) % 52 < 26) {
+            vase.position.set(side * 50.0, yFloor, z - 12);
+            vase.scale.setScalar(2.6);
+            this.themeEnvGroup.add(vase);
+          }
+        }
+      }
+    } else if (theme === 'autumn_bamboo_canyon') {
+      // Mossy canyon basin + towering perimeter emerald bamboo stalks & crimson maple foliage!
+      this.sunkenFloorMat.map = this.bronzeTex;
+      this.sunkenFloorMat.normalMap = this.bronzeNorm;
+      this.sunkenFloorMat.color.setHex(0x4f4335);
+      this.sunkenFloorMat.roughness = 0.68;
+      this.sunkenFloorMat.clearcoat = 0.12;
+      this.dustMat.color.setHex(0xe85a34);
+      this.dustMat.size = 0.56;
+      this.dustMat.opacity = 0.72;
+
+      const bambooMat = new THREE.MeshPhysicalMaterial({ color: 0x4b7444, roughness: 0.42, clearcoat: 0.35 });
+      const mapleMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc93b22,
+        emissive: new THREE.Color(0x5a180c),
+        emissiveIntensity: 0.55,
+        roughness: 0.65,
+      });
+      for (let z = 4; z >= -240; z -= 18) {
+        for (const side of [-1, 1]) {
+          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 28, 8), bambooMat);
+          stalk.position.set(side * 48.2, yFloor + 14, z);
+          stalk.rotation.z = side * -0.05;
+          this.themeEnvGroup.add(stalk);
+
+          if (Math.abs(z) % 36 < 18) {
+            const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), mapleMat);
+            canopy.position.set(side * 49.5, 9.5, z);
+            canopy.scale.set(1.2, 0.65, 1.4);
+            this.themeEnvGroup.add(canopy);
+          }
+        }
+      }
+    } else if (theme === 'snow_plum_loft') {
+      // Frosted glacial ink-ice basin + winter plum blossom clusters + falling snowflakes!
+      this.sunkenFloorMat.map = this.celadonTex;
+      this.sunkenFloorMat.normalMap = this.celadonNorm;
+      this.sunkenFloorMat.color.setHex(0x889cb4);
+      this.sunkenFloorMat.roughness = 0.16;
+      this.sunkenFloorMat.metalness = 0.08;
+      this.sunkenFloorMat.clearcoat = 0.96;
+      this.sunkenFloorMat.clearcoatRoughness = 0.08;
+      this.dustMat.color.setHex(0xf4f9ff);
+      this.dustMat.size = 0.52;
+      this.dustMat.opacity = 0.78;
+
+      const frostMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdcecff,
+        roughness: 0.18,
+        clearcoat: 0.9,
+      });
+      const plumMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe86b82,
+        emissive: new THREE.Color(0x9a2c44),
+        emissiveIntensity: 0.65,
+        roughness: 0.5,
+      });
+      for (let z = -8; z >= -238; z -= 32) {
+        for (const side of [-1, 1]) {
+          const icePillar = new THREE.Mesh(new THREE.ConeGeometry(2.6, 13, 6), frostMat);
+          icePillar.position.set(side * 49.2, yFloor + 6.5, z);
+          this.themeEnvGroup.add(icePillar);
+
+          const blossom = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), plumMat);
+          blossom.position.set(side * 48.0, 2.5, z - 12);
+          this.themeEnvGroup.add(blossom);
+        }
+      }
+    } else if (theme === 'imperial_clockwork') {
+      // Black-gold Bagua bronze tile floor + colossal slowly rotating perimeter golden gears!
+      this.sunkenFloorMat.map = this.bronzeTex;
+      this.sunkenFloorMat.normalMap = this.bronzeNorm;
+      this.sunkenFloorMat.color.setHex(0x453520);
+      this.sunkenFloorMat.roughness = 0.30;
+      this.sunkenFloorMat.metalness = 0.62;
+      this.sunkenFloorMat.clearcoat = 0.55;
+      this.dustMat.color.setHex(0xffda78);
+      this.dustMat.size = 0.48;
+      this.dustMat.opacity = 0.64;
+
+      const gearGoldMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc99c45,
+        emissive: new THREE.Color(0x6e4e16),
+        emissiveIntensity: 0.45,
+        roughness: 0.26,
+        metalness: 0.88,
+        clearcoat: 0.35,
+      });
+      for (let z = -22; z >= -232; z -= 42) {
+        for (const side of [-1, 1]) {
+          const gearGroup = new THREE.Group();
+          gearGroup.position.set(side * 50.5, 2.2, z);
+          gearGroup.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.55, 10, 28), gearGoldMat);
+          gearGroup.add(rim);
+          for (let sp = 0; sp < 6; sp++) {
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.48, 0.42), gearGoldMat);
+            spoke.rotation.z = (sp / 6) * Math.PI;
+            gearGroup.add(spoke);
+          }
+          for (let t = 0; t < 16; t++) {
+            const ang = (t / 16) * Math.PI * 2;
+            const tooth = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.65), gearGoldMat);
+            tooth.position.set(Math.cos(ang) * 7.55, Math.sin(ang) * 7.55, 0);
+            tooth.rotation.z = ang;
+            gearGroup.add(tooth);
+          }
+          this.themeEnvGroup.add(gearGroup);
+          this.themeSpinners.push({ obj: gearGroup, axis: 'z', speed: side * 0.16 });
+        }
+      }
+    } else if (theme === 'celestial_observatory') {
+      // Deep indigo-violet cosmic floor + starfield dome + colossal rotating golden armillary rings!
+      this.sunkenFloorMat.map = this.bronzeTex;
+      this.sunkenFloorMat.normalMap = this.bronzeNorm;
+      this.sunkenFloorMat.color.setHex(0x1f1940);
+      this.sunkenFloorMat.roughness = 0.24;
+      this.sunkenFloorMat.metalness = 0.42;
+      this.sunkenFloorMat.clearcoat = 0.82;
+      this.dustMat.color.setHex(0xd6c8ff);
+      this.dustMat.size = 0.54;
+      this.dustMat.opacity = 0.84;
+
+      const armillaryGold = new THREE.MeshPhysicalMaterial({
+        color: 0xe6c166,
+        emissive: new THREE.Color(0xc99c3c),
+        emissiveIntensity: 1.35,
+        roughness: 0.22,
+        metalness: 0.85,
+      });
+      const astralViolet = new THREE.MeshPhysicalMaterial({
+        color: 0x9f88ff,
+        emissive: new THREE.Color(0x7c62ff),
+        emissiveIntensity: 1.65,
+        roughness: 0.2,
+      });
+
+      // Overhead celestial armillary arches cleanly high above the playable corridor (Y >= 36m or |X| >= 54m)
+      for (const cz of [-45, -125, -205]) {
+        const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(56, 0.45, 10, 64), armillaryGold);
+        ringOuter.position.set(0, 6, cz);
+        ringOuter.rotation.x = 0.42;
+        this.themeEnvGroup.add(ringOuter);
+        this.themeSpinners.push({ obj: ringOuter, axis: 'y', speed: 0.08 });
+
+        const ringInner = new THREE.Mesh(new THREE.TorusGeometry(52, 0.30, 8, 56), astralViolet);
+        ringInner.position.set(0, 6, cz);
+        ringInner.rotation.z = 0.55;
+        this.themeEnvGroup.add(ringInner);
+        this.themeSpinners.push({ obj: ringInner, axis: 'x', speed: -0.10 });
+      }
+
+      // Starfield Points canopy spanning overhead
+      const starCount = 480;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const r = 68 + Math.random() * 55;
+        starPos[i * 3] = Math.cos(theta) * r;
+        starPos[i * 3 + 1] = 18 + Math.random() * 64;
+        starPos[i * 3 + 2] = -115 + Math.sin(theta) * r * 1.45;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({
+        map: getSoftGlowSpriteTexture(),
+        color: 0xeee6ff,
+        size: 1.35,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const stars = new THREE.Points(starGeo, starMat);
+      this.themeEnvGroup.add(stars);
+      this.themeSpinners.push({ obj: stars, axis: 'y', speed: 0.015 });
+    }
+
+    this.sunkenFloorMat.needsUpdate = true;
+  }
+
+  /** Title-screen real-time chapter environment preview when hovering/selecting Chapters 1-8! */
+  public previewChapterTheme(index: number): void {
+    const safeIdx = Math.max(0, Math.min(CHAPTER_FALLBACK_THEMES.length - 1, index));
+    const level = BUILTIN_LEVELS[safeIdx];
+    const theme = level ? this.resolveEnvironmentTheme(level, safeIdx) : CHAPTER_FALLBACK_THEMES[safeIdx];
+    this.applyEnvironmentTheme(theme, level?.atmosphere);
+  }
+
+  private applyLevelAtmosphere(atmosphere?: LevelAtmosphereSpec, envTheme?: EnvironmentTheme): void {
     const atm = atmosphere ?? DEFAULT_ATMOSPHERES.song_noon;
     this.scene.background = new THREE.Color(atm.skyColor);
     this.scene.fog = new THREE.FogExp2(atm.fogColor, atm.fogDensity);
@@ -579,9 +998,7 @@ export class GameEngine {
     this.rimLight.color.set(atm.ambientTint);
     this.surfaceMaterials.wood.color.set(atm.deskTint);
 
-    // Preserve exact default warm sunlit Song noon look on built-in levels, while dramatically shifting
-    // lighting, environment IBL, central bamboo mat, window panes, sunbeams & dust for custom atmospheres!
-    if (atm.preset === 'song_noon' && !atmosphere) {
+    if (atm.preset === 'song_noon' && (!envTheme || envTheme === 'morning_study')) {
       this.scene.fog = new THREE.FogExp2(0x362418, 0.0046);
       this.scene.environmentIntensity = 0.96;
       this.hemiLight.groundColor.setHex(0x7b5034);
@@ -608,45 +1025,55 @@ export class GameEngine {
       const ambC = new THREE.Color(atm.ambientTint);
 
       const envScaleByPreset: Record<string, number> = {
-        moonlit_lantern: 0.36,
-        misty_rain: 0.62,
-        snow_plum: 0.78,
-        cinnabar_dream: 0.64,
-        imperial_gold: 1.05,
+        moonlit_lantern: 0.42,
+        celestial_observatory: 0.48,
+        misty_rain: 0.68,
+        incense_pavilion: 0.82,
+        autumn_bamboo: 0.86,
+        snow_plum: 0.82,
+        cinnabar_dream: 0.68,
+        imperial_gold: 1.04,
         song_noon: 0.96,
       };
       const hemiScaleByPreset: Record<string, number> = {
-        moonlit_lantern: 0.58,
-        misty_rain: 0.92,
-        snow_plum: 1.15,
-        cinnabar_dream: 0.95,
-        imperial_gold: 1.32,
+        moonlit_lantern: 0.68,
+        celestial_observatory: 0.82,
+        misty_rain: 0.98,
+        incense_pavilion: 1.08,
+        autumn_bamboo: 1.12,
+        snow_plum: 1.18,
+        cinnabar_dream: 0.98,
+        imperial_gold: 1.28,
         song_noon: 1.22,
       };
       const expByPreset: Record<string, number> = {
-        moonlit_lantern: 0.92,
-        misty_rain: 1.04,
+        moonlit_lantern: 0.98,
+        celestial_observatory: 1.04,
+        misty_rain: 1.06,
+        incense_pavilion: 1.10,
+        autumn_bamboo: 1.12,
         snow_plum: 1.12,
         cinnabar_dream: 1.06,
-        imperial_gold: 1.20,
+        imperial_gold: 1.18,
         song_noon: 1.14,
       };
 
-      this.scene.environmentIntensity = envScaleByPreset[atm.preset] ?? 0.75;
-      this.hemiLight.intensity = hemiScaleByPreset[atm.preset] ?? 1.0;
+      this.scene.environmentIntensity = envScaleByPreset[atm.preset] ?? 0.78;
+      this.hemiLight.intensity = hemiScaleByPreset[atm.preset] ?? 1.02;
       this.hemiLight.groundColor.copy(skyC).lerp(deskC, 0.38);
-      this.rimLight.intensity = atm.preset === 'moonlit_lantern' ? 1.15 : 0.85;
+      this.rimLight.intensity =
+        atm.preset === 'moonlit_lantern' || atm.preset === 'celestial_observatory' ? 1.25 : 0.88;
       this.renderPipeline.setExposure(expByPreset[atm.preset] ?? 1.10);
 
-      const isNight = atm.preset === 'moonlit_lantern';
+      const isNight = atm.preset === 'moonlit_lantern' || atm.preset === 'celestial_observatory';
       const isSnow = atm.preset === 'snow_plum';
       const isMist = atm.preset === 'misty_rain';
-      const isCinnabar = atm.preset === 'cinnabar_dream';
+      const isCinnabar = atm.preset === 'cinnabar_dream' || atm.preset === 'autumn_bamboo';
 
       this.sunkenFloorMat.color.copy(deskC).lerp(skyC, isNight ? 0.58 : 0.32).multiplyScalar(isNight ? 0.52 : 0.78);
       this.bambooRunnerMat.color.copy(deskC).lerp(isSnow ? new THREE.Color(0xdce9f7) : skyC, isNight ? 0.62 : isSnow ? 0.55 : isMist ? 0.38 : 0.28);
       this.deskWingMat.color.copy(deskC).lerp(skyC, isNight ? 0.55 : 0.25).multiplyScalar(isNight ? 0.55 : 0.82);
-      this.surfaceMaterials.paper.color.setHex(0xfbf5e8).lerp(ambC, isSnow ? 0.28 : isCinnabar ? 0.22 : isNight ? 0.24 : 0.14);
+      this.surfaceMaterials.paper.color.setHex(0xfbf5e8).lerp(ambC, isSnow ? 0.24 : isCinnabar ? 0.18 : isNight ? 0.20 : 0.12);
 
       const paneCol = isNight ? new THREE.Color(0x5274a8) : sunC;
       this.paperPaneMat.color.copy(paneCol);
@@ -1024,6 +1451,8 @@ export class GameEngine {
     }
     this.worldProps.clear();
     this.checkpointRings = [];
+    this.stageMarkers = [];
+    this.activeStageIndex = 0;
     this.goalRing = null;
 
     while (this.levelGroup.children.length > 0) {
@@ -1054,7 +1483,17 @@ export class GameEngine {
     store.setLevelMeta(levelIndex, level.title, level.subtitle);
     const customNames = Array.from(new Set((level.customProps ?? []).map((cp) => cp.name)));
     store.setCustomPropNames(customNames);
-    this.applyLevelAtmosphere(level.atmosphere);
+    const resolvedTheme = this.resolveEnvironmentTheme(level, levelIndex);
+    this.applyEnvironmentTheme(resolvedTheme, level.atmosphere);
+    this.stageMarkers = [...(level.stages ?? [])].sort((a, b) => a.stageIndex - b.stageIndex);
+    if (this.stageMarkers.length > 0) {
+      const first = this.stageMarkers[0];
+      this.activeStageIndex = first.stageIndex;
+      store.setCurrentStage(first.stageIndex, first.obstacleId, first.name, this.stageMarkers.length);
+    } else {
+      this.activeStageIndex = 0;
+      store.setCurrentStage(1, '', level.title, 15);
+    }
     if (level.initialHint) {
       store.updateTelemetry({ hintBanner: level.initialHint });
     }
@@ -1313,6 +1752,97 @@ export class GameEngine {
         bridgeMat: this.surfaceMaterials.wood,
       });
     }
+    // 3B. V6 10 New Interactive Physics & Puzzle Mechanisms
+    for (const cv of level.conveyors ?? []) {
+      this.mechanisms.addConveyor(cv.id, cv.position, cv.size, cv.velocity, {
+        rotation: cv.rotation,
+        reversibleBySwitch: cv.reversibleBySwitch,
+        style: cv.style,
+      });
+    }
+    for (const ct of level.crumbleTiles ?? []) {
+      this.mechanisms.addCrumbleTile(ct.id, ct.position, ct.size, {
+        rotation: ct.rotation,
+        delaySec: ct.delaySec,
+        respawnSec: ct.respawnSec,
+        style: ct.style,
+      });
+    }
+    for (const bp of level.bumpers ?? []) {
+      this.mechanisms.addBumper(bp.id, bp.position, {
+        radius: bp.radius,
+        height: bp.height,
+        impulse: bp.impulse,
+        style: bp.style,
+      });
+    }
+    for (const pr of level.portals ?? []) {
+      this.mechanisms.addPortalPair(pr.id, pr.entryPos, pr.exitPos, {
+        radius: pr.radius,
+        exitDir: pr.exitDir,
+        exitSpeed: pr.exitSpeed,
+        bidirectional: pr.bidirectional,
+        colorHex: pr.colorHex,
+        hint: pr.hint,
+      });
+    }
+    for (const sl of level.sequenceLocks ?? []) {
+      this.mechanisms.addSequenceLock(sl.id, sl.nodes, sl.targetType, sl.targetPos, sl.targetSize, {
+        triggerRadius: sl.triggerRadius,
+        targetRot: sl.targetRot,
+        hint: sl.hint,
+        woodMat: this.rosewoodTrimMat,
+        bridgeMat: this.surfaceMaterials.wood,
+      });
+    }
+    for (const sz of level.surfaceZones ?? []) {
+      this.mechanisms.addSurfaceZone(sz.id, sz.kind, sz.center, sz.halfSize, {
+        direction: sz.direction,
+        strength: sz.strength,
+        label: sz.label,
+      });
+    }
+    for (const tb of level.tiltingBridges ?? []) {
+      this.mechanisms.addTiltingBridge(tb.id, tb.pivot, tb.size, {
+        axis: tb.axis,
+        maxAngle: tb.maxAngle,
+        speed: tb.speed,
+        phase: tb.phase,
+        style: tb.style,
+        woodMat: this.rosewoodTrimMat,
+      });
+    }
+    for (const pw of level.pushWalls ?? []) {
+      this.mechanisms.addPushWall(pw.id, pw.basePos, pw.size, pw.travel, {
+        axis: pw.axis,
+        speed: pw.speed,
+        phase: pw.phase,
+        style: pw.style,
+      });
+    }
+    for (const vw of level.vortexWells ?? []) {
+      this.mechanisms.addVortexWell(vw.id, vw.center, vw.radius, {
+        strength: vw.strength,
+        polarity: vw.polarity,
+        affectsOnlyMagnetic: vw.affectsOnlyMagnetic,
+      });
+    }
+    for (const cw of level.counterweights ?? []) {
+      this.mechanisms.addCounterweightPair(
+        cw.id,
+        cw.platformA,
+        cw.platformB,
+        cw.sizeA,
+        cw.sizeB,
+        cw.travelY,
+        cw.requiredDeltaMass,
+        {
+          latchOnBlock: cw.latchOnBlock,
+          hint: cw.hint,
+          woodMat: this.rosewoodTrimMat,
+        }
+      );
+    }
     for (const lg of level.lowGates ?? []) {
       this.mechanisms.addLowGate(lg.center, lg.halfWidth, lg.clearanceHeight);
     }
@@ -1563,7 +2093,10 @@ export class GameEngine {
     for (const sw of this.mechanisms.switches) {
       if (sw.triggerBy === 'bump') continue;
       const canStillUse =
-        !sw.activated || sw.action === 'reverse_wind' || Boolean(sw.durationSec && sw.durationSec > 0);
+        !sw.activated ||
+        sw.action === 'reverse_wind' ||
+        sw.action === 'reverse_conveyor' ||
+        Boolean(sw.durationSec && sw.durationSec > 0);
       if (canStillUse && spawnPos.distanceTo(sw.position) <= 28.0) return true;
     }
     return false;
@@ -1633,7 +2166,10 @@ export class GameEngine {
       if (sw.triggerBy === 'bump') continue;
       // Keep aim assist active for unactivated switches, toggleable reverse_wind valves, or timed switches ready to refresh
       const actionable =
-        !sw.activated || sw.action === 'reverse_wind' || Boolean(sw.durationSec && sw.durationSec > 0);
+        !sw.activated ||
+        sw.action === 'reverse_wind' ||
+        sw.action === 'reverse_conveyor' ||
+        Boolean(sw.durationSec && sw.durationSec > 0);
       if (!actionable) continue;
       targets.push({
         id: `switch::${sw.id}`,
@@ -1895,6 +2431,12 @@ export class GameEngine {
               title: '令旗展桥 · 断崖贯通',
               sub: '前方联动长桥已铺展',
               banner: sw.hint ?? '令旗旋动，前方断崖长桥已展开！',
+            },
+            reverse_conveyor: {
+              stamp: '逆带',
+              title: sw.activated ? '机枢逆转 · 传送带倒行' : '机枢复正 · 传送带复向',
+              sub: sw.activated ? '长卷履带已反转助推！' : '长卷履带已恢复原向',
+              banner: sw.hint ?? '龙首风阀旋动，前方传送带流向已成功逆转！',
             },
           };
           const meta = actionLabels[sw.action] ?? actionLabels.open_gate;
@@ -2159,6 +2701,20 @@ export class GameEngine {
         turntables: this.mechanisms?.turntables.length ?? 0,
         switches: this.mechanisms?.switches.length ?? 0,
       },
+      v6Mechanisms: {
+        conveyors: this.mechanisms?.conveyors.length ?? 0,
+        crumbleTiles: this.mechanisms?.crumbleTiles.length ?? 0,
+        bumpers: this.mechanisms?.bumpers.length ?? 0,
+        portals: this.mechanisms?.portals.length ?? 0,
+        sequenceLocks: this.mechanisms?.sequenceLocks.length ?? 0,
+        surfaceZones: this.mechanisms?.surfaceZones.length ?? 0,
+        tiltingBridges: this.mechanisms?.tiltingBridges.length ?? 0,
+        pushWalls: this.mechanisms?.pushWalls.length ?? 0,
+        vortexWells: this.mechanisms?.vortexWells.length ?? 0,
+        counterweights: this.mechanisms?.counterweights.length ?? 0,
+      },
+      environmentTheme: this.activeEnvTheme,
+      activeStageIndex: this.activeStageIndex,
       falls: this.falls,
     };
   }
@@ -2308,8 +2864,166 @@ export class GameEngine {
     };
   }
 
+  private buildV6MechanicsRegressionLevel(): LevelConfig {
+    return {
+      id: 'v6_mechanics_regression_arena',
+      title: 'v6 十类新机枢 60Hz 实机验算场',
+      subtitle: '传送带/碎板/弹鼓/墨镜/顺解/特种地表/波浪桥/推墙/太极涡/滑轮配重全检',
+      environmentTheme: 'celestial_observatory',
+      spawn: [0, 1.0, 0],
+      fallY: -8.2,
+      goal: { position: [0, 0.8, -80], radius: 1.8 },
+      tracks: [
+        { id: 't6_main', shape: 'box', surface: 'wood', position: [0, -0.2, -26], size: [14, 0.4, 62] },
+        { id: 't6_side', shape: 'box', surface: 'stone', position: [18, -0.2, -16], size: [12, 0.4, 42] },
+        { id: 't6_cw_base', shape: 'box', surface: 'wood', position: [-18, -0.2, -12], size: [12, 0.4, 24] },
+      ],
+      props: [
+        { id: 't6_c1', type: 'coin', position: [-18, 0.25, -4] },
+        { id: 't6_c2', type: 'coin', position: [-17, 0.25, -4] },
+        { id: 't6_m1', type: 'magnet', position: [18, 0.25, -2] },
+      ],
+      landmarks: [],
+      conveyors: [
+        {
+          id: 't6_conv',
+          position: [0, 0.04, -5.0],
+          size: [4.0, 0.16, 6.0],
+          velocity: [0, 0, -5.5],
+          reversibleBySwitch: true,
+          style: 'star_stream',
+        },
+      ],
+      switches: [
+        {
+          id: 't6_sw_conv',
+          position: [3.2, 0, -5.0],
+          triggerBy: 'any',
+          action: 'reverse_conveyor',
+          targetId: 't6_conv',
+        },
+      ],
+      crumbleTiles: [
+        {
+          id: 't6_crumble',
+          position: [0, 0.05, -13.0],
+          size: [3.0, 0.18, 3.0],
+          delaySec: 0.35,
+          respawnSec: 1.2,
+          style: 'frost_glass',
+        },
+      ],
+      bumpers: [
+        {
+          id: 't6_bumper',
+          position: [0, 0, -20.0],
+          radius: 0.65,
+          height: 0.95,
+          impulse: 15.0,
+          style: 'bronze_drum',
+        },
+      ],
+      portals: [
+        {
+          id: 't6_portal',
+          entryPos: [0, 0, -27.0],
+          exitPos: [0, 0, -36.0],
+          radius: 1.2,
+          exitDir: [0, 0, -1],
+          exitSpeed: 6.5,
+          bidirectional: false,
+          colorHex: '#68e8d8',
+        },
+      ],
+      sequenceLocks: [
+        {
+          id: 't6_seqlock',
+          nodes: [
+            { id: 'n1', position: [-3.0, 0, -42.0], label: '一' },
+            { id: 'n2', position: [0.0, 0, -42.0], label: '二' },
+            { id: 'n3', position: [3.0, 0, -42.0], label: '三' },
+          ],
+          triggerRadius: 1.15,
+          targetType: 'gate',
+          targetPos: [0, 1.1, -46.0],
+          targetSize: [5.0, 2.2, 0.5],
+        },
+      ],
+      surfaceZones: [
+        {
+          id: 't6_accel',
+          kind: 'accel_strip',
+          center: [18, 0.5, -8.0],
+          halfSize: [2.5, 1.0, 3.0],
+          direction: [0, 0, -1],
+          strength: 18.0,
+        },
+        {
+          id: 't6_lowg',
+          kind: 'low_gravity',
+          center: [18, 1.5, -16.0],
+          halfSize: [2.5, 2.2, 2.5],
+          strength: 0.62,
+        },
+      ],
+      tiltingBridges: [
+        {
+          id: 't6_tilt',
+          pivot: [18, 0.25, -24.0],
+          size: [3.2, 0.24, 6.0],
+          axis: 'x',
+          maxAngle: 0.26,
+          speed: 2.2,
+          phase: 0,
+          style: 'star_plank',
+        },
+      ],
+      pushWalls: [
+        {
+          id: 't6_pushwall',
+          basePos: [18, 0.65, -31.0],
+          size: [1.6, 1.3, 1.6],
+          axis: 'x',
+          travel: 3.0,
+          speed: 2.4,
+          phase: 0,
+          style: 'bronze_ram',
+        },
+      ],
+      vortexWells: [
+        {
+          id: 't6_vortex',
+          center: [18, 0.2, -3.5],
+          radius: 4.5,
+          strength: 18.0,
+          polarity: 'magnet_invert',
+        },
+      ],
+      counterweights: [
+        {
+          id: 't6_cw',
+          platformA: [-20.5, 2.5, -12.0],
+          platformB: [-15.5, 0.2, -12.0],
+          sizeA: [3.2, 0.3, 3.2],
+          sizeB: [3.2, 0.3, 3.2],
+          travelY: 2.2,
+          requiredDeltaMass: 8.5,
+          latchOnBlock: true,
+        },
+      ],
+    };
+  }
+
+  public runTest6V6Mechanics(): Promise<string> {
+    return this.runPhysicsRegressionSuite('t6');
+  }
+
+  public runAllRegressionTests(): Promise<string> {
+    return this.runPhysicsRegressionSuite('all');
+  }
+
   public async runPhysicsRegressionSuite(
-    mode: 'all' | 't1' | 't2' | 't3' | 't4' | 't5' = 'all'
+    mode: 'all' | 't1' | 't2' | 't3' | 't4' | 't5' | 't6' = 'all'
   ): Promise<string> {
     const store = useGameStore.getState();
     if (store.regressionRunning) return store.regressionReport;
@@ -2628,6 +3342,126 @@ export class GameEngine {
         // Return cleanly to Level 1 after Test 5
         this.startBuiltinLevel(0);
       }
+
+      // ---------------- TEST 6: v6 十类全新物理机枢全套自动化验证 (60Hz Rapier 真实帧) ----------------
+      if (mode === 'all' || mode === 't6') {
+        const test6Level = this.buildV6MechanicsRegressionLevel();
+        this.loadLevel(test6Level, -1, true);
+        this.setCameraYaw(0);
+        await this.waitSimSeconds(0.12);
+        const t6BaseCols = this.baselineColliderCount;
+
+        // 6.1 Conveyor Belt carry + reverse_conveyor switch toggle
+        const conv = this.mechanisms!.conveyors.find((c) => c.id === 't6_conv')!;
+        this.ball?.teleportTo([0, 0.62, -3.2]);
+        await this.waitSimSeconds(0.45);
+        const zAfterConv = this.ball!.getPosition(new THREE.Vector3()).z;
+        const convCarried = zAfterConv < -4.2;
+        this.mechanisms!.triggerSwitch('t6_sw_conv', 'bump');
+        const convReversed = conv.reversed && conv.velocity.z > 0;
+
+        // 6.2 Crumble Tile shake -> drop -> respawn cleanly
+        const crumble = this.mechanisms!.crumbleTiles.find((t) => t.id === 't6_crumble')!;
+        this.ball?.teleportTo([0, 0.66, -13.0]);
+        await this.waitSimSeconds(0.12);
+        const crumbleShook = crumble.state === 'shaking';
+        this.ball?.teleportTo([4.2, 0.62, -13.0]);
+        await this.waitSimSeconds(0.45);
+        const crumbleFell = crumble.state === 'fallen';
+        await this.waitSimSeconds(1.35);
+        const crumbleRespawned = crumble.state === 'solid';
+
+        // 6.3 Elastic Radial Bumper rebound impulse
+        this.ball?.teleportTo([0, 0.55, -18.92]);
+        await this.waitSimSeconds(0.18);
+        const bumperKicked = this.ball!.getLinearVelocity().z > 1.4;
+
+        // 6.4 Ink-Mirror Portal spatial teleportation
+        this.ball?.teleportTo([0, 0.55, -27.0]);
+        await this.waitSimSeconds(0.16);
+        const pAfterPortal = this.ball!.getPosition(new THREE.Vector3());
+        const portalWarped = pAfterPortal.z < -34.5;
+
+        // 6.5 Ordered Sequence Lock: wrong order resets -> exact order 1->2->3 opens gate
+        const seqLock = this.mechanisms!.sequenceLocks.find((s) => s.id === 't6_seqlock')!;
+        this.ball?.teleportTo([0, 0.55, -42.0]); // Touch node #2 first -> wrong order!
+        await this.waitSimSeconds(0.15);
+        const wrongReset = seqLock.nextIndex === 0 && seqLock.errorFlashTimer > 0;
+        // Move off wrong node while reset cooldown expires, then step cleanly in exact order 1 -> 2 -> 3
+        this.ball?.teleportTo([-3.0, 0.55, -39.5]);
+        await this.waitSimSeconds(0.62);
+        this.ball?.teleportTo([-3.0, 0.55, -42.0]);
+        await this.waitSimSeconds(0.42);
+        this.ball?.teleportTo([0.0, 0.55, -42.0]);
+        await this.waitSimSeconds(0.42);
+        this.ball?.teleportTo([3.0, 0.55, -42.0]);
+        await this.waitSimSeconds(0.65);
+        const seqSolved = seqLock.solved && seqLock.actuator.progress > 0.7;
+
+        // 6.6 Surface Zones (accel_strip + low_gravity)
+        this.ball?.teleportTo([18, 0.55, -7.0]);
+        await this.waitSimSeconds(0.35);
+        const accelBoosted = this.ball!.getLinearVelocity().z < -1.8;
+        this.ball?.teleportTo([18, 1.8, -16.0]);
+        await this.waitSimSeconds(0.28);
+        const lowGravSlowFall = this.ball!.getLinearVelocity().y > -4.2;
+
+        // 6.7 Motorized Tilting Bridge + Horizontal Push Wall kinematic motion
+        const tiltB = this.mechanisms!.tiltingBridges.find((b) => b.id === 't6_tilt')!;
+        const pushW = this.mechanisms!.pushWalls.find((w) => w.id === 't6_pushwall')!;
+        const a0 = tiltB.angle;
+        const x0 = pushW.currentPos.x;
+        await this.waitSimSeconds(0.30);
+        const tiltMoved = Math.abs(tiltB.angle - a0) > 0.03;
+        const pushMoved = Math.abs(pushW.currentPos.x - x0) > 0.15;
+
+        // 6.8 Vortex Well magnet_invert polarity (light ink attracts -> carrying magnet repels!)
+        this.ball?.teleportTo([18, 0.55, -1.2]); // +2.3m south of vortex [18, 0.2, -3.5]
+        await this.waitSimSeconds(0.28);
+        const lightAttracted = this.ball!.getLinearVelocity().z < -0.45;
+        this.attachPropByIdOnSide('t6_m1', [1, 0, 0]);
+        this.ball?.teleportTo([18, 0.55, -1.2]);
+        await this.waitSimSeconds(0.28);
+        const magnetRepelled = this.ball!.getLinearVelocity().z > 0.45;
+
+        // 6.9 Coupled Counterweight Pulley (loading A at Y=2.5 lowers A clearly above floor & raises B!)
+        const cw = this.mechanisms!.counterweights.find((c) => c.id === 't6_cw')!;
+        this.attachPropByIdOnSide('t6_c1', [1, 0, 0]);
+        this.attachPropByIdOnSide('t6_c2', [-1, 0, 0]);
+        this.ball?.teleportTo([-20.5, 3.05, -12.0]);
+        await this.waitSimSeconds(0.95);
+        const cwShifted = cw.active && cw.currentTopA < cw.platformA.y - 0.5 && cw.currentTopB > cw.platformB.y + 0.5;
+
+        // 6.10 Zero collider leak check across all 10 new v6 mechanisms!
+        const t6Cols = this.physics?.getActiveColliderCount() ?? -1;
+        const t6NoLeak = t6Cols === t6BaseCols;
+
+        const pass6 =
+          convCarried &&
+          convReversed &&
+          crumbleShook &&
+          crumbleFell &&
+          crumbleRespawned &&
+          bumperKicked &&
+          portalWarped &&
+          wrongReset &&
+          seqSolved &&
+          accelBoosted &&
+          lowGravSlowFall &&
+          tiltMoved &&
+          pushMoved &&
+          lightAttracted &&
+          magnetRepelled &&
+          cwShifted &&
+          t6NoLeak;
+
+        lines.push(
+          `[Test 6 v6十类新机枢] ${pass6 ? 'PASS' : 'FAIL'} | 传送带=${convCarried && convReversed ? 'OK' : 'FAIL'} | 碎板=${crumbleShook && crumbleFell && crumbleRespawned ? 'OK' : 'FAIL'} | 弹鼓=${bumperKicked ? 'OK' : 'FAIL'} | 墨镜=${portalWarped ? 'OK' : 'FAIL'} | 顺解=${wrongReset && seqSolved ? 'OK' : 'FAIL'} | 特表=${accelBoosted && lowGravSlowFall ? 'OK' : 'FAIL'} | 波桥/推墙=${tiltMoved && pushMoved ? 'OK' : 'FAIL'} | 太极涡=${lightAttracted && magnetRepelled ? 'OK' : 'FAIL'} | 滑轮=${cwShifted ? 'OK' : 'FAIL'} | Colliders=${t6Cols}/${t6BaseCols}`
+        );
+
+        // Restore Level 1 cleanly after Test 6
+        this.startBuiltinLevel(0);
+      }
     } finally {
       this.clearSyntheticInput();
     }
@@ -2795,6 +3629,43 @@ export class GameEngine {
           store.updateTelemetry({ hintBanner: '龙首令旗时效已满，机关已自动复位！' });
         }
       },
+      onCrumbleTile: (_id, dropped) => {
+        this.sound.playCrumble(dropped);
+      },
+      onBumperHit: () => {
+        this.sound.playBumperBounce();
+        this.cameraRig.triggerShake(0.18, 0.14);
+      },
+      onPortalWarp: (_id, hint) => {
+        this.sound.playPortalWarp();
+        this.cameraRig.triggerShake(0.16, 0.14);
+        store.pushSkillPopup('墨镜', '太极墨镜 · 空间折跃', hint ?? '借墨镜折跃穿越险阻！');
+        if (hint) store.updateTelemetry({ hintBanner: hint });
+      },
+      onSequenceStep: (_id, stepIdx, total, complete, hint) => {
+        this.sound.playSequenceStep(stepIdx - 1, complete);
+        if (complete) {
+          this.sound.playGateSlide();
+          this.cameraRig.triggerShake(0.22, 0.18);
+          store.pushSkillPopup('顺解', `五行顺解 ${stepIdx}/${total}`, '全印贯通 · 机关大开！');
+          store.updateTelemetry({ hintBanner: hint ?? '五行印记按序全亮，前方机关已彻底开启！' });
+        } else {
+          store.pushSkillPopup('印启', `顺解印记 ${stepIdx}/${total}`, '请依序触亮下一枚印记！');
+        }
+      },
+      onSequenceReset: () => {
+        this.sound.playSequenceError();
+        this.cameraRig.triggerShake(0.14, 0.12);
+        store.updateTelemetry({ hintBanner: '顺序有误！请依序号自「一」起重新触亮印记！' });
+      },
+      onCounterweightShift: (_id, active, hint) => {
+        this.sound.playCounterweightMove();
+        if (active) {
+          this.cameraRig.triggerShake(0.16, 0.14);
+          store.pushSkillPopup('天平', '双盘滑轮 · 衡重升降', '重降轻升，速登对岸高台！');
+          if (hint) store.updateTelemetry({ hintBanner: hint });
+        }
+      },
     });
 
     const counts = this.ball.getPropCounts();
@@ -2852,6 +3723,33 @@ export class GameEngine {
           checkpointIndex: cp.index,
           hintBanner: cp.hint ?? store.hintBanner,
         });
+      }
+    }
+
+    // Track live player proximity to the 15 chapter obstacle stages (`level.stages[]`)
+    if (this.stageMarkers.length > 0) {
+      let nearestStage: LevelStageMarkerSpec | null = null;
+      let nearestDist = Infinity;
+      for (const st of this.stageMarkers) {
+        const d = Math.hypot(ballPos.x - st.position[0], ballPos.z - st.position[2]);
+        const dy = Math.abs(ballPos.y - st.position[1]);
+        const r = st.radius ?? 5.5;
+        if (d <= r && dy <= 4.2 && d < nearestDist) {
+          nearestDist = d;
+          nearestStage = st;
+        }
+      }
+      if (nearestStage && nearestStage.stageIndex !== this.activeStageIndex) {
+        this.activeStageIndex = nearestStage.stageIndex;
+        store.setCurrentStage(
+          nearestStage.stageIndex,
+          nearestStage.obstacleId,
+          nearestStage.name,
+          this.stageMarkers.length
+        );
+        if (nearestStage.hint) {
+          store.updateTelemetry({ hintBanner: nearestStage.hint });
+        }
       }
     }
 
@@ -2980,6 +3878,28 @@ export class GameEngine {
     }
     if (this.dustParticles) {
       this.dustParticles.rotation.y = Math.sin(tSec * 0.12) * 0.06;
+      if (
+        this.activeEnvTheme === 'snow_plum_loft' ||
+        this.activeEnvTheme === 'autumn_bamboo_canyon' ||
+        this.activeEnvTheme === 'celadon_water_court'
+      ) {
+        const attr = this.dustParticles.geometry.attributes.position as THREE.BufferAttribute;
+        const fallSpeed =
+          this.activeEnvTheme === 'celadon_water_court'
+            ? 4.2
+            : this.activeEnvTheme === 'autumn_bamboo_canyon'
+              ? 1.8
+              : 1.3;
+        for (let i = 0; i < attr.count; i++) {
+          let py = attr.getY(i) - fallSpeed * dt;
+          if (py < -8.8) py = 16.0;
+          attr.setY(i, py);
+        }
+        attr.needsUpdate = true;
+      }
+    }
+    for (const sp of this.themeSpinners) {
+      sp.obj.rotation[sp.axis] += sp.speed * dt;
     }
   }
 

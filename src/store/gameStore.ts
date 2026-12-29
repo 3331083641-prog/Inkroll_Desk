@@ -110,9 +110,13 @@ interface GameState {
   phase: GamePhase;
   loadingProgress: number;
   loadingText: string;
-  currentLevelIndex: number; // 0, 1, 2 or -1 for AI custom level
+  currentLevelIndex: number; // 0..7 or -1 for AI custom level
   currentLevelTitle: string;
   currentLevelSubtitle: string;
+  currentStageIndex: number; // 1..15
+  currentObstacleId: string;
+  currentObstacleName: string;
+  totalStages: number; // default 15
   customLevel: LevelConfig | null;
   customPropNames: string[];
   activeAtmosphereLabel: string;
@@ -157,6 +161,7 @@ interface GameState {
   setPhase: (phase: GamePhase) => void;
   setLoading: (progress: number, text: string) => void;
   setLevelMeta: (index: number, title: string, subtitle: string) => void;
+  setCurrentStage: (stageIndex: number, obstacleId: string, name: string, totalStages?: number) => void;
   setCustomLevel: (level: LevelConfig | null) => void;
   setCustomPropNames: (names: string[]) => void;
   setActiveAtmosphereLabel: (label: string) => void;
@@ -220,6 +225,10 @@ export const useGameStore = create<GameState>((set) => ({
   currentLevelIndex: 0,
   currentLevelTitle: '第一回 · 初出砚池',
   currentLevelSubtitle: '端砚启程 · 甩钱瘦身钻笔架',
+  currentStageIndex: 1,
+  currentObstacleId: '',
+  currentObstacleName: '',
+  totalStages: 15,
   customLevel: null,
   customPropNames: [],
   activeAtmosphereLabel: '宋韵暖午 · 宣窗斜阳',
@@ -272,6 +281,13 @@ export const useGameStore = create<GameState>((set) => ({
   setLoading: (loadingProgress, loadingText) => set({ loadingProgress, loadingText }),
   setLevelMeta: (currentLevelIndex, currentLevelTitle, currentLevelSubtitle) =>
     set({ currentLevelIndex, currentLevelTitle, currentLevelSubtitle }),
+  setCurrentStage: (stageIndex, obstacleId, name, totalStages) =>
+    set((s) => ({
+      currentStageIndex: stageIndex,
+      currentObstacleId: obstacleId,
+      currentObstacleName: name,
+      totalStages: totalStages !== undefined ? totalStages : s.totalStages,
+    })),
   setCustomLevel: (customLevel) => set({ customLevel }),
   setCustomPropNames: (customPropNames) => set({ customPropNames }),
   setActiveAtmosphereLabel: (activeAtmosphereLabel) => set({ activeAtmosphereLabel }),
@@ -327,6 +343,10 @@ export const useGameStore = create<GameState>((set) => ({
       elapsedTime: 0,
       falls: 0,
       checkpointIndex: 0,
+      currentStageIndex: 1,
+      currentObstacleId: '',
+      currentObstacleName: '',
+      totalStages: 15,
       inkRadiusRatio: 1,
       eccentricity: 0,
       eccentricityPeak: 0,

@@ -43,23 +43,25 @@
 - **AI 案灵实时毒舌评书官（朱批弹幕）**：内置 `72` 条按 13 种实时遥测状态（偏心爆表、竹签拄拐、卡门嘲讽、百步打铃、案边救球等）精准分桶的宋代话本 × 现代幽默朱批词库，并支持一键开启 OpenAI 兼容大模型 API 增强。
 - **通关《文房奇物志》AI 藏品海报**：冲入白玉玉玺瞬间，对玩家滚出的独一无二复合墨团执行 Three.js 离屏 3D 定妆拍摄，自动赐名、撰写宋风打油诗、加盖定制朱砂篆印并合成 720×1280 竖版 PNG 海报，支持一键下载分享。
 - **AI“一句话造案”迷你工坊（32 种实时程序化 3D 微缩造物 + 6 大光影氛围）**：输入任意自然语言灵感（如“月夜红灯笼古桥，满桌青铜剑与风车跷跷板”或“雪落寒梅御书房，桂花糕太湖石配移动纸筏与热风”），边打字边实时预览氛围/定制小物/沿途微缩景致与机关配比；支持大模型 API 与零报错本地语义空间引擎双轨输出，实时雕琢 32 种可粘附 3D 定制小物与 12+ 重多层盘旋 3D 机关书案。
-- **v5 开源电影级微缩渲染管线 × 44 件高工艺精模 × 20–23 重益智立体关卡**：集成开源 **`pmndrs/postprocessing` + `N8python/n8ao`（halfRes 暖胡桃色接触阴影 AO）+ `AGX ToneMapping` + 选择性 `Mipmap Bloom` + `SMAA` + `RoomEnvironment` PMREM + `MeshPhysicalMaterial` 清漆/柔绒 PBR**，稳跑 **150–165 FPS**；全面重雕 44 件 Draco Level-6 精模与 1024px 宋明 PBR 贴图（明式实木拼地板、官帽椅案桌组、锐利折纸猫、手揉湿墨团、浮雕端砚、8 册错位线装书台、雕栏拱桥、青铜绿锈香塔）；三大主线关卡扩充至 **20 / 21 / 23 道多变益智立体机关**（新增**八卦衡重压板与限时冲门、玄铁推块入槽展桥、八卦罗盘切线转盘、龙首风阀令旗反风/定印、双青铜悬铃共鸣吊桥** 5 大益智机制），通过 **`audit_levels_v5.mjs` 0 错误 0 警告**与 **5/5 60Hz Rapier 回归自检（20 轮 0 泄漏）**。
+- **v6 百廿机枢（120 种不重复障碍与益智机关）× 8 大迥异宋明意境章节 × 开源微缩电影级 PBR 渲染**：深度借鉴 GitHub 开源滚球与物理解谜项目（`OpenBallance` / `Ballanced` / `BallanceModLoader` / `OpenMBU` / `MarbleItUp` / `Neverball` / `dimforge/rapier` / `SebLague/Portals` 等，详见 [docs/07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md)），在原有 14 类机关基础上新增 **10 大全新互动物理机制**（**织锦/竹滚/青铜链/星河传送带、脆宣/裂瓷/寒冰/脆竹塌落板、弹性青铜鼓/玉莲/星珠弹珠器、太极墨镜双面传送门、五行多节点顺序解谜锁、玄冰/滞墨/疾墨/失重特种地表、电动周期凸轮波浪桥、水平书压/青铜撞锤推墙、太极磁极反斥漩涡、双台滑轮配重升降机**，全引擎共 **24+ 类机制**），拓展为 **8 大完全差异化宋明意境章节 × 每回 15 道不重复机枢 = 120 种独立障碍 (`OBS_001`–`OBS_120`，其中 74 种核心益智解谜)**，内置交互式 **《百廿机枢 · 120 种障碍与益智全图鉴》** 与局内 **`机枢 X/15`** 实时追踪；同时沿用开源 **`pmndrs/postprocessing` + `N8python/n8ao` + `AGX` + `Bloom` + `SMAA` + `MeshPhysicalMaterial`** 渲染管线与 44 件高精 Draco GLB，通过 **`audit_levels_v6.mjs`（120/120 OBS · 8/8 意境 · 0 错误 0 警告）** 与 **6/6 60Hz Rapier 回归全检（20 轮 0 泄漏）**。
 
 ---
 
-## 二、v5 实机运行截图展示（N8AO + AGX + Bloom + SMAA 实时渲染）
+## 二、v6 实机运行截图展示（8 大迥异宋明意境 × 120 种独立机枢 × 6/6 物理全检）
 
-| v5 极简全屏宋韵主界面 | v5 锐利折纸猫 × 手揉生墨团 × 端砚材质特写 |
+| v6 八回极简全屏主界面（实时意境切换） | 《百廿机枢 · 120 种障碍与益智全图鉴》 |
 | :---: | :---: |
-| ![v5 Title Screen](docs/screenshots/v5_01_title_screen.png) | ![v5 Close-up Materials](docs/screenshots/v5_03_closeup_materials.png) |
-| **第一回 · 八卦衡重压板 × 雕花御闸 × 紫檀矮门** | **第一回 · 八卦罗盘转盘 × 悬空毛笔双轨** |
-| ![v5 Pressure Plate Gate](docs/screenshots/v5_04_level1_plate_gate.png) | ![v5 Bagua Turntable](docs/screenshots/v5_04c_level1_turntable.png) |
-| **第二回 · 宋明大书房 × 博山热风 × 龙首风阀** | **第二回 · `+8.5m` 云端雕栏拱桥立交跨轨** |
-| ![v5 Study Wind Valve](docs/screenshots/v5_05_level2_study_wind_valve.png) | ![v5 Sky Overpass](docs/screenshots/v5_05b_level2_sky_overpass.png) |
-| **第三回 · 双青铜悬铃共鸣吊桥（2/2）** | **第三回 · 重檐香塔绝壁终极击铃台** |
-| ![v5 Dual Bells](docs/screenshots/v5_06b_level3_dual_bells.png) | ![v5 Sky Finale](docs/screenshots/v5_06c_level3_sky_finale.png) |
-| **60Hz Rapier 5/5 物理与益智全检 PASS（0 泄漏）** | **移动端竖屏适配（`390×844` 零重叠）** |
-| ![v5 Physics 5 of 5 PASS](docs/screenshots/v5_07_physics_5of5_pass.png) | <img src="docs/screenshots/v5_09_mobile_title.png" width="240" alt="v5 Mobile Title" /> |
+| ![v6 Title 8 Chapters](docs/screenshots/v6_01_title_8chapters.png) | ![v6 Compendium 120](docs/screenshots/v6_02_compendium_120.png) |
+| **第一回 · 初出砚池（晨曦宋明书房）** | **第二回 · 博山熏风（烟雨熏香博山阁）** |
+| ![v6 Ch1 Morning Study](docs/screenshots/v6_03_ch1_morning_study.png) | ![v6 Ch2 Incense Pavilion](docs/screenshots/v6_04_ch2_incense_pavilion.png) |
+| **第三回 · 惊案大逃亡（烛影夜案藏书廊）** | **第四回 · 汝窑水榭（天青窑火水庭榭）** |
+| ![v6 Ch3 Midnight Lantern](docs/screenshots/v6_05_ch3_midnight_lantern.png) | ![v6 Ch4 Celadon Water Court](docs/screenshots/v6_06_ch4_celadon_water_court.png) |
+| **第五回 · 霜枫竹涧（秋林丹枫悬竹崖）** | **第六回 · 踏雪寻梅（寒梅冰砚凌雪楼）** |
+| ![v6 Ch5 Autumn Bamboo](docs/screenshots/v6_07_ch5_autumn_bamboo_canyon.png) | ![v6 Ch6 Snow Plum Loft](docs/screenshots/v6_08_ch6_snow_plum_loft.png) |
+| **第七回 · 典籍机枢（御府金匮榫卯库）** | **第八回 · 九霄观星（天枢星轨九霄台）** |
+| ![v6 Ch7 Imperial Clockwork](docs/screenshots/v6_09_ch7_imperial_clockwork.png) | ![v6 Ch8 Celestial Observatory](docs/screenshots/v6_10_ch8_celestial_observatory.png) |
+| **60Hz Rapier 6/6 全套回归 PASS（0 泄漏）** | **移动端竖屏 8 回选择与九霄观星适配（`390×844`）** |
+| ![v6 Physics 6 of 6 PASS](docs/screenshots/v6_11_physics_6of6_pass.png) | <img src="docs/screenshots/v6_13_mobile_title_8ch.png" width="240" alt="v6 Mobile 8 Chapters" /> |
 
 ---
 
@@ -75,14 +77,14 @@ flowchart LR
   end
 
   subgraph Runtime["H5 前端运行时 (Vite 6 + React 19 + TS)"]
-    THREE["Three.js r175 + N8AO + Postprocessing (AGX/Bloom/SMAA)"]
-    RAPIER["@dimforge/rapier3d-compat (60Hz 复合刚体 · 5/5回归)"]
+    THREE["Three.js r175 + N8AO + Postprocessing (AGX/Bloom/SMAA) + 8大动态意境厅"]
+    RAPIER["@dimforge/rapier3d-compat (60Hz 复合刚体 · 6/6回归)"]
     CAT["PaperCatController (二阶弹簧阻尼)"]
-    MECH["Mechanisms (压板/推块/八卦转盘/龙首风阀/双铃/跷跷板/风车/渡筏/印柱)"]
+    MECH["Mechanisms (24+物理机枢：传送带/碎板/弹鼓/墨镜/顺解/特种地表/波桥/推墙/太极涡/滑轮等)"]
     TONE["Tone.js 程序化材质音效 + 古风BGM"]
-    ZUSTAND["Zustand 节流状态桥 (12Hz HUD遥测)"]
-    AI["三大AI系统 (案灵评书 / 文物海报 / 32原型一句话造案)"]
-    UI["极简全屏宋韵 UI + 97.7% 无遮挡 HUD + 移动端触控"]
+    ZUSTAND["Zustand 节流状态桥 (12Hz HUD遥测 + 机枢X/15进度)"]
+    AI["三大AI系统 (案灵评书 / 文物海报 / v6全机制一句话造案)"]
+    UI["八回极简宋韵 UI + 百廿机枢全图鉴(120) + 移动端触控"]
   end
 
   DRACO --> THREE
@@ -124,8 +126,8 @@ $BLENDER = "D:\Codex\blender-5.2.2\blender-5.2.2-windows-x64\blender.exe"
 ```
 
 - **面数与体积审计报告**：详见 [docs/blender_asset_audit.json](docs/blender_asset_audit.json)（**44 个 Draco Level-6 GLB** 100% 通过单件面数预算，涵盖 5 件 v5 新增益智机关与明式官帽椅书案组，总计 **`6.032 MB`**）。
-- **v5 渲染引擎升级、高工艺 PBR 与 20+ 益智机关全关卡蓝图**：详见 [docs/06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)（第一回 20 关 / 第二回 21 关 / 第三回 23 关，`node scripts/audit_levels_v5.mjs` **0 错误 0 警告**，60Hz 实机回归 **5/5 PASS**，20 轮循环 `0` 碰撞体泄漏）。
-- **v4 *Ballance* 立体关卡与美术定稿**：详见 [docs/05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)。
+- **v6 GitHub 开源调研与百廿机枢（120 障碍 × 8 迥异环境）总设计蓝图**：详见 [docs/07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md) 与 [src/levels/obstacleCatalog.ts](src/levels/obstacleCatalog.ts)（8 大意境章节 × 每回 15 道不重复机枢 = `120/120` 唯一 `OBS_001`–`OBS_120`，`node scripts/audit_levels_v6.mjs` **0 错误 0 警告**，60Hz 实机回归 **6/6 PASS**，20 轮循环 `0` 碰撞体泄漏）。
+- **v5 渲染引擎升级与高工艺 PBR 规格书**：详见 [docs/06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)。
 - **物理审计与回归测试报告**：详见 [docs/04_physics_audit_and_fix.md](docs/04_physics_audit_and_fix.md)。
 
 ---
@@ -157,18 +159,18 @@ npm run preview
 
 ### 百度 S5 H5 合规交付包
 - 成品压缩包路径：`dist_submission/Inkroll_Desk_BaiduS5_H5.zip`
-- 最终压缩体积：**`8.272 MB`**（共 79 个文件，含全部 44 件 Draco Level-6 高精 3D 模型、23 张 1024px 宋明 PBR 贴图/法线/粗糙度、开源 `N8AO + Postprocessing` 渲染管线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
+- 最终压缩体积：**`8.348 MB`**（共 79 个文件，含全部 **8 回 120 道独立障碍与益智机关**、44 件 Draco Level-6 高精 3D 模型、23 张 1024px 宋明 PBR 贴图/法线/粗糙度、开源 `N8AO + Postprocessing` 渲染管线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
 
 ---
 
 ## 六、目录索引
 
-- `docs/`：技术与引擎选型报告（[01_tech_engine_research.md](docs/01_tech_engine_research.md)）、美术与数值圣经（[02_art_bible_and_specs.md](docs/02_art_bible_and_specs.md)）、关卡与物理规格（[03_level_and_physics_spec.md](docs/03_level_and_physics_spec.md)）、参赛核验清单（[04_submission_checklist.md](docs/04_submission_checklist.md)）、v4 *Ballance* 关卡与美术定稿（[05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)）、v5 渲染与 20+ 益智机关总蓝图（[06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)）及 v5 实机截图
-- `scripts/`：v5 零穿模/零死锁几何审计脚本（[audit_levels_v5.mjs](scripts/audit_levels_v5.mjs)）与无头浏览器自动化验收脚本（[verify_v5_browser.py](scripts/verify_v5_browser.py)）
+- `docs/`：技术与引擎选型报告（[01_tech_engine_research.md](docs/01_tech_engine_research.md)）、美术与数值圣经（[02_art_bible_and_specs.md](docs/02_art_bible_and_specs.md)）、关卡与物理规格（[03_level_and_physics_spec.md](docs/03_level_and_physics_spec.md)）、参赛核验清单（[04_submission_checklist.md](docs/04_submission_checklist.md)）、v4 *Ballance* 关卡与美术定稿（[05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)）、v5 渲染与 PBR 规格（[06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)）、v6 GitHub 开源调研与百廿机枢设计蓝图（[07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md)）及 v6 八回实机截图
+- `scripts/`：v6 八回 120 障碍零穿模/零死锁几何审计脚本（[audit_levels_v6.mjs](scripts/audit_levels_v6.mjs)）与无头浏览器自动化验收脚本（[verify_v6_browser.py](scripts/verify_v6_browser.py)）
 - `assets/concept_art/`：17 张概念图、正交三视图、无缝 PBR 材质板、UI 稿与高精参考图
 - `assets/submission/`：百度 S5 1:1 图标与 9:16 竖版封面
 - `assets/blender_source/`：共享材质库 `materials_library.blend`（37 套 PBR 材质）与 44 个高精模型 `.blend` 源文件
 - `blender_pipeline/`：Blender 5.2.2 自动化 1024px 纹理、建模、导出与 BGM 合成脚本
-- `src/`：`core/`（含 `RenderPipeline.ts`）、`entities/`、`levels/`（20 / 21 / 23 重立体关卡）、`ai/`、`audio/`、`ui/`、`store/`
+- `src/`：`core/`（含 `RenderPipeline.ts`）、`entities/`（24+ 物理机制）、`levels/`（8 回 `level_01..08.json` + 120 机枢目录 `obstacleCatalog.ts`）、`ai/`、`audio/`、`ui/`（含 `ObstacleCompendiumModal.tsx`）、`store/`
 - `public/`：`models/`（44 件 Draco GLB）、`textures/`（23 张 1024px 贴图/法线/粗糙度）、`audio/`（循环古风 MP3）、`draco/`（离线解码器）
-- `dist_submission/`：`Inkroll_Desk_BaiduS5_H5.zip`（8.272 MB）
+- `dist_submission/`：`Inkroll_Desk_BaiduS5_H5.zip`（8.348 MB）

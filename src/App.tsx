@@ -1,20 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BUILTIN_LEVELS, GameEngine } from './core/GameEngine';
+import { GameEngine } from './core/GameEngine';
 import { useGameStore, type GamePhase } from './store/gameStore';
-import { PROP_CATALOG, PROP_TYPE_LIST } from './entities/PropCatalog';
-import { MOUNT_LIST } from './core/physicsConfig';
+import { CHAPTER_ENVIRONMENTS, OBSTACLE_STATS } from './levels/obstacleCatalog';
 import { ScrollHUD } from './ui/ScrollHUD';
 import { TouchControls } from './ui/TouchControls';
 import { PosterModal } from './ui/PosterModal';
 import { AIWorkshopModal } from './ui/AIWorkshopModal';
+import { ObstacleCompendiumModal } from './ui/ObstacleCompendiumModal';
 
 export const App: React.FC = () => {
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<GameEngine | null>(null);
+  const chapterTrackRef = useRef<HTMLDivElement | null>(null);
   const prevPhaseRef = useRef<GamePhase>('title');
+  const prevGuidePhaseRef = useRef<GamePhase>('title');
+
   const [workshopOpen, setWorkshopOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [hoveredChapter, setHoveredChapter] = useState<number>(0);
+  const [guideInitialChapter, setGuideInitialChapter] = useState<number>(0);
+  const [selectedChapter, setSelectedChapter] = useState<number>(0);
 
   const { phase, loadingProgress, loadingText, setPhase } = useGameStore();
 
@@ -38,7 +42,7 @@ export const App: React.FC = () => {
         return;
       }
       if (guideOpen) {
-        setGuideOpen(false);
+        handleCloseGuide();
         return;
       }
       if (useGameStore.getState().phase === 'paused') {
@@ -66,10 +70,49 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleStartChapter = (idx: number) => {
-    setGuideOpen(false);
-    engineRef.current?.startBuiltinLevel(idx);
+  const handleOpenGuide = (chapterFilter = 0) => {
+    const current = useGameStore.getState().phase;
+    prevGuidePhaseRef.current = current;
+    if (current === 'playing') {
+      setPhase('paused');
+    }
+    setWorkshopOpen(false);
+    setGuideInitialChapter(chapterFilter);
+    setGuideOpen(true);
   };
+
+  const handleCloseGuide = () => {
+    setGuideOpen(false);
+    if (prevGuidePhaseRef.current === 'playing' && useGameStore.getState().phase === 'paused') {
+      setPhase('playing');
+    }
+  };
+
+  const handlePreviewChapter = (idx: number) => {
+    const clamped = Math.max(0, Math.min(CHAPTER_ENVIRONMENTS.length - 1, idx));
+    setSelectedChapter(clamped);
+    engineRef.current?.previewChapterTheme?.(clamped);
+  };
+
+  const handleStepChapter = (delta: -1 | 1) => {
+    const next = (selectedChapter + delta + CHAPTER_ENVIRONMENTS.length) % CHAPTER_ENVIRONMENTS.length;
+    handlePreviewChapter(next);
+    const track = chapterTrackRef.current;
+    if (track) {
+      const target = track.children[next] as HTMLElement | undefined;
+      target?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  };
+
+  const handleStartChapter = (idx: number) => {
+    const clamped = Math.max(0, Math.min(CHAPTER_ENVIRONMENTS.length - 1, idx));
+    setSelectedChapter(clamped);
+    setGuideOpen(false);
+    setWorkshopOpen(false);
+    engineRef.current?.startBuiltinLevel(clamped);
+  };
+
+  const activeChapter = CHAPTER_ENVIRONMENTS[selectedChapter] ?? CHAPTER_ENVIRONMENTS[0];
 
   return (
     <div className="app-shell">
@@ -99,18 +142,19 @@ export const App: React.FC = () => {
       {/* Art-Directed Full-Bleed Minimalist Song Title Stage */}
       {phase === 'title' && (
         <main className="title-stage" aria-label="滚墨惊案 主界面">
-          {/* Subtle top-right guide trigger */}
+          {/* Subtle top-right guide & 120-obstacle compendium trigger */}
           <div className="title-top-actions">
             <button
               type="button"
               className="title-guide-btn"
-              onClick={() => setGuideOpen(true)}
+              onClick={() => handleOpenGuide(0)}
               aria-expanded={guideOpen}
             >
               <span className="guide-mark" aria-hidden="true">
-                ?
+                典
               </span>
               <span>玩法图鉴</span>
+              <span className="title-guide-count tabular">{OBSTACLE_STATS.total}机枢</span>
             </button>
           </div>
 
@@ -126,49 +170,95 @@ export const App: React.FC = () => {
             <p className="title-whisper">一团生墨，踏案惊鸿</p>
           </header>
 
-          {/* Lower-Horizon Chapter Silk Ribbon & Carved Song Plaque Actions */}
-          <section className="title-horizon" aria-label="章节选择与开始">
-            <div className="chapter-ribbon" role="tablist" aria-label="书案章节">
-              {BUILTIN_LEVELS.map((lv, idx) => {
-                const [chNum, chName] = lv.title.split(' · ');
-                return (
-                  <React.Fragment key={lv.id}>
-                    {idx > 0 && (
-                      <span className="chapter-dot" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
+          {/* Lower-Horizon 8-Chapter Differentiated Silk Selector & Carved Song Plaque Actions */}
+          <section className="title-horizon" aria-label="八回章节选择与开始">
+            {/* Active Chapter Environment & Subtitle Whisper Bar */}
+            <div className="chapter-preview-bar" aria-live="polite">
+              <span
+                className="chapter-preview-dot"
+                style={{
+                  backgroundColor: activeChapter.themeColor,
+                  boxShadow: `0 0 10px ${activeChapter.themeColor}`,
+                }}
+                aria-hidden="true"
+              />
+              <span className="chapter-preview-env">{activeChapter.environmentName}</span>
+              <span className="chapter-preview-count tabular">{activeChapter.obstacleCount}道机枢</span>
+              <span className="chapter-preview-sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="chapter-preview-sub">{activeChapter.subtitle}</span>
+            </div>
+
+            {/* 8-Chapter Silk Plaque Strip (4×2 Desktop Grid / Snap-Scroll Ribbon with Arrows on Mobile) */}
+            <div className="chapter-selector-shell">
+              <button
+                type="button"
+                className="chapter-nav-btn"
+                onClick={() => handleStepChapter(-1)}
+                aria-label="上一回"
+              >
+                ‹
+              </button>
+
+              <div
+                ref={chapterTrackRef}
+                className="chapter-plaque-grid"
+                role="tablist"
+                aria-label="书案八回章节"
+              >
+                {CHAPTER_ENVIRONMENTS.map((ch, idx) => {
+                  const isActive = selectedChapter === idx;
+                  return (
                     <button
+                      key={ch.levelId}
                       type="button"
                       role="tab"
-                      aria-selected={hoveredChapter === idx}
-                      className={`chapter-tab ${hoveredChapter === idx ? 'is-active' : ''}`}
-                      onMouseEnter={() => setHoveredChapter(idx)}
-                      onFocus={() => setHoveredChapter(idx)}
-                      onClick={() => handleStartChapter(idx)}
+                      aria-selected={isActive}
+                      className={`chapter-plaque ${isActive ? 'is-active' : ''}`}
+                      style={{ '--ch-accent': ch.themeColor } as React.CSSProperties}
+                      onMouseEnter={() => handlePreviewChapter(idx)}
+                      onFocus={() => handlePreviewChapter(idx)}
+                      onClick={() => handlePreviewChapter(idx)}
+                      onDoubleClick={() => handleStartChapter(idx)}
                     >
-                      <span className="chapter-num">{chNum}</span>
-                      {chName && (
-                        <>
-                          <span className="chapter-sep" aria-hidden="true">
-                            {' · '}
-                          </span>
-                          <span className="chapter-sub">{chName}</span>
-                        </>
-                      )}
+                      <span className="chapter-plaque-top">
+                        <span className="chapter-plaque-num">{ch.chapterNumeral}</span>
+                        <span className="chapter-plaque-stages tabular">{ch.obstacleCount}道机枢</span>
+                      </span>
+                      <span className="chapter-plaque-main">
+                        <span className="chapter-plaque-title">{ch.title}</span>
+                        <span className="chapter-plaque-env">
+                          <i
+                            className="chapter-plaque-env-dot"
+                            style={{ backgroundColor: ch.themeColor }}
+                            aria-hidden="true"
+                          />
+                          {ch.environmentBadge}
+                        </span>
+                      </span>
                     </button>
-                  </React.Fragment>
-                );
-              })}
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="chapter-nav-btn"
+                onClick={() => handleStepChapter(1)}
+                aria-label="下一回"
+              >
+                ›
+              </button>
             </div>
 
             <div className="title-actions">
               <button
                 type="button"
                 className="btn-lacquer-primary plaque"
-                onClick={() => handleStartChapter(hoveredChapter)}
+                onClick={() => handleStartChapter(selectedChapter)}
               >
-                展卷开滚
+                展卷开滚 · {activeChapter.chapterNumeral}
               </button>
               <button
                 type="button"
@@ -182,99 +272,32 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      {/* Slide-Over 玩法图鉴 & 操控指南 Drawer (only visible when clicked) */}
+      {/* Interactive 120-Obstacle & Puzzle Compendium + Props/Mounts/Controls Modal */}
       {guideOpen && (
-        <div
-          className="drawer-scrim"
-          role="dialog"
-          aria-modal="true"
-          aria-label="玩法图鉴与操控说明"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setGuideOpen(false);
-          }}
-        >
-          <aside className="guide-drawer">
-            <div className="guide-drawer-head">
-              <h2>玩法图鉴</h2>
-              <button
-                type="button"
-                className="icon-close-btn"
-                onClick={() => setGuideOpen(false)}
-                aria-label="关闭图鉴"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="guide-section">
-              <h3>六大文房奇物</h3>
-              <ul className="guide-prop-list">
-                {PROP_TYPE_LIST.map((type) => {
-                  const def = PROP_CATALOG[type];
-                  return (
-                    <li key={type} className="guide-prop-item">
-                      <span className="prop-swatch" style={{ backgroundColor: def.colorHex }} />
-                      <div className="guide-prop-copy">
-                        <div className="guide-prop-head">
-                          <strong>{def.name}</strong>
-                          <span>{def.traitBadge}</span>
-                        </div>
-                        <p>{def.description}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div className="guide-section">
-              <h3>四款可换座驾（数字键 1–4）</h3>
-              <ul className="guide-mount-list">
-                {MOUNT_LIST.map((m) => (
-                  <li key={m.id}>
-                    <span className="key-cap">{m.keyNum}</span>
-                    <strong>{m.name}</strong>
-                    <span>{m.desc}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="guide-section">
-              <h3>操控方式</h3>
-              <dl className="guide-key-grid">
-                <div>
-                  <dt>WASD / 方向键</dt>
-                  <dd>滚动前行，按 S 狸奴翻身倒踩急刹</dd>
-                </div>
-                <div>
-                  <dt>Space 空格</dt>
-                  <dd>短按甩出外层杂物瘦身，长按蓄力发射炮弹</dd>
-                </div>
-                <div>
-                  <dt>Q / E / 右键拖动</dt>
-                  <dd>旋转观察视角，Shift + Q/E 快捷 90° 转向</dd>
-                </div>
-                <div>
-                  <dt>R / F2 / Tab</dt>
-                  <dd>R 秒回检查点，F2 或 Tab 打开物理调参面板</dd>
-                </div>
-              </dl>
-            </div>
-          </aside>
-        </div>
+        <ObstacleCompendiumModal
+          initialChapter={guideInitialChapter}
+          onClose={handleCloseGuide}
+          onPlayChapter={handleStartChapter}
+        />
       )}
 
       {/* Active Gameplay Minimalist HUD & Mobile Touch Layer */}
       {phase === 'playing' && (
         <>
-          <ScrollHUD engineRef={engineRef} onOpenWorkshop={handleOpenWorkshop} />
+          <ScrollHUD
+            engineRef={engineRef}
+            onOpenWorkshop={handleOpenWorkshop}
+            onOpenGuide={() => {
+              const curIdx = useGameStore.getState().currentLevelIndex;
+              handleOpenGuide(curIdx >= 0 ? curIdx + 1 : 0);
+            }}
+          />
           <TouchControls engineRef={engineRef} />
         </>
       )}
 
       {/* Refined Pause Dialog */}
-      {phase === 'paused' && (
+      {phase === 'paused' && !guideOpen && (
         <div
           className="modal-backdrop"
           role="dialog"
@@ -298,6 +321,16 @@ export const App: React.FC = () => {
                 onClick={handleOpenWorkshop}
               >
                 AI 一句话造案
+              </button>
+              <button
+                type="button"
+                className="btn-lacquer-ghost"
+                onClick={() => {
+                  const curIdx = useGameStore.getState().currentLevelIndex;
+                  handleOpenGuide(curIdx >= 0 ? curIdx + 1 : 0);
+                }}
+              >
+                百廿机枢图鉴 (120)
               </button>
               <button
                 type="button"

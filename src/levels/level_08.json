@@ -1,0 +1,2189 @@
+{
+  "id": "level_08",
+  "title": "第八回 · 九霄观星",
+  "subtitle": "天枢星轨九霄台 · 连环双鱼星门、北斗顺解、缩地星门与九霄三钟终极共鸣",
+  "themeColor": "#9c82f2",
+  "environmentTheme": "celestial_observatory",
+  "atmosphere": {
+    "preset": "celestial_observatory",
+    "skyColor": "#121029",
+    "fogColor": "#1b163b",
+    "fogDensity": 0.005,
+    "sunColor": "#e8d8ff",
+    "sunIntensity": 2.35,
+    "deskTint": "#968bc2",
+    "ambientTint": "#c8b4ff",
+    "label": "九霄观星 · 紫微星轨"
+  },
+  "spawn": [
+    0,
+    1.27,
+    1
+  ],
+  "fallY": -8.2,
+  "initialHint": "终极九霄观星台！御星河光带、闯连环双鱼星门与北斗四星、破缩地限时星门，鸣响九霄三钟见证百廿机枢大圆满！",
+  "goal": {
+    "position": [
+      34.96,
+      10.15,
+      -227.8
+    ],
+    "radius": 1.75
+  },
+  "stages": [
+    {
+      "obstacleId": "OBS_106",
+      "stageIndex": 1,
+      "name": "星河光带飞流初渡",
+      "position": [
+        4.5,
+        0.82,
+        -8.6
+      ],
+      "radius": 4.6,
+      "hint": "流光溢彩的九霄星河传送带，御星疾驰步入星穹！"
+    },
+    {
+      "obstacleId": "OBS_107",
+      "stageIndex": 2,
+      "name": "九霄低重力踏星桥",
+      "position": [
+        15.64,
+        0.82,
+        -17.8
+      ],
+      "radius": 4.6,
+      "hint": "失重星穹连踏 0.70s 碎裂星晶浮砖，果断跃迁！"
+    },
+    {
+      "obstacleId": "OBS_108",
+      "stageIndex": 3,
+      "name": "双鱼星门动量折跃阵",
+      "position": [
+        15.64,
+        4.2,
+        -47.4
+      ],
+      "radius": 4.6,
+      "hint": "加速贯入双鱼甲门与乙门，双倍势能直攀浑天仪台！"
+    },
+    {
+      "obstacleId": "OBS_109",
+      "stageIndex": 4,
+      "name": "紫微双极星涡引力道",
+      "position": [
+        15.64,
+        7,
+        -77
+      ],
+      "radius": 4.6,
+      "hint": "巧借一吸一斥紫微双星井，在星渊走出优雅 S 形轨！"
+    },
+    {
+      "obstacleId": "OBS_110",
+      "stageIndex": 5,
+      "name": "星宿玉珠弹射星环",
+      "position": [
+        6.42,
+        7,
+        -89.04
+      ],
+      "radius": 4.6,
+      "hint": "低重力星环镶嵌璀璨星珠，轻柔连弹沿星座弧线漂移！"
+    },
+    {
+      "obstacleId": "OBS_111",
+      "stageIndex": 6,
+      "name": "北斗七星择四顺解阵",
+      "position": [
+        -4.6,
+        7,
+        -89.04
+      ],
+      "radius": 4.6,
+      "hint": "借双向星门往返双岛，依“天枢→天璇→天玑→天权”顺亮北斗！"
+    },
+    {
+      "obstacleId": "OBS_112",
+      "stageIndex": 7,
+      "name": "浑天仪双星天平升降",
+      "position": [
+        -4.6,
+        7,
+        -112
+      ],
+      "radius": 4.6,
+      "hint": "推玄铁星块跨旋转星盘落定天平 A 盘，直上 +9.6m 天顶！"
+    },
+    {
+      "obstacleId": "OBS_113",
+      "stageIndex": 8,
+      "name": "天轨摇光四连波浪台",
+      "position": [
+        -14.9,
+        10.2,
+        -125.42
+      ],
+      "radius": 4.6,
+      "hint": "四块 X/Z 双轴交替摇摆九霄光板，踏准波谷无缝连渡！"
+    },
+    {
+      "obstacleId": "OBS_114",
+      "stageIndex": 9,
+      "name": "星阀逆转双危走廊",
+      "position": [
+        -27.8,
+        10.2,
+        -134.9
+      ],
+      "radius": 4.6,
+      "hint": "连射两侧星阀齐翻逆风与逆流星带，化天堑为超音速星道！"
+    },
+    {
+      "obstacleId": "OBS_115",
+      "stageIndex": 10,
+      "name": "星障流壁错相穿行",
+      "position": [
+        -27.8,
+        10.2,
+        -150
+      ],
+      "radius": 4.6,
+      "hint": "飞白加速星带中三道流光玉障左右急移，读秒穿孔！"
+    },
+    {
+      "obstacleId": "OBS_116",
+      "stageIndex": 11,
+      "name": "太极星核磁反跃升",
+      "position": [
+        -27.8,
+        10.2,
+        -172.7
+      ],
+      "radius": 4.6,
+      "hint": "携磁借太极星核斥力过星尺，落地脱磁瘦身钻 1.35m 天门！"
+    },
+    {
+      "obstacleId": "OBS_117",
+      "stageIndex": 12,
+      "name": "缩地成寸限时星门",
+      "position": [
+        -10,
+        10.2,
+        -180
+      ],
+      "radius": 4.6,
+      "hint": "踩限时板后切入北侧缩地星镜瞬移 17m，富余夺门！"
+    },
+    {
+      "obstacleId": "OBS_118",
+      "stageIndex": 13,
+      "name": "碎星浮道连环启桥",
+      "position": [
+        17.5,
+        10.2,
+        -180
+      ],
+      "radius": 4.6,
+      "hint": "冲过碎星浮砖狙击远端令旗续出星桥，绝境通途！"
+    },
+    {
+      "obstacleId": "OBS_119",
+      "stageIndex": 14,
+      "name": "百廿机枢万象合奏台",
+      "position": [
+        34.96,
+        10.2,
+        -193.7
+      ],
+      "radius": 4.6,
+      "hint": "八卦星盘→星珠弹射→斥力星环→重钱开封九霄终门！"
+    },
+    {
+      "obstacleId": "OBS_120",
+      "stageIndex": 15,
+      "name": "九霄三钟天枢终极共鸣",
+      "position": [
+        34.96,
+        10.2,
+        -207.2
+      ],
+      "radius": 4.6,
+      "hint": "齐鸣九霄三星坛青铜天钟（可穿星镜登高坛），加冕百廿玉玺！"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "t8_start",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        6.8,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t8_star_dock",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        15.64,
+        0,
+        -8.62
+      ],
+      "size": [
+        6,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t8_pisces_entry",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        15.64,
+        0,
+        -30.1
+      ],
+      "size": [
+        6.6,
+        0.44,
+        12
+      ]
+    },
+    {
+      "id": "t8_pisces_mid",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        15.64,
+        3.38,
+        -47.4
+      ],
+      "size": [
+        5.8,
+        0.44,
+        10
+      ]
+    },
+    {
+      "id": "t8_binary_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        15.64,
+        6.18,
+        -64
+      ],
+      "size": [
+        7.4,
+        0.44,
+        10
+      ]
+    },
+    {
+      "id": "t8_binary_corridor",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        15.64,
+        6.18,
+        -77.02
+      ],
+      "size": [
+        7.2,
+        0.44,
+        16
+      ]
+    },
+    {
+      "id": "t8_ring_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        15.64,
+        6.18,
+        -89.04
+      ],
+      "size": [
+        8.4,
+        0.44,
+        8
+      ]
+    },
+    {
+      "id": "t8_star_arc",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        6.42,
+        6.18,
+        -89.04
+      ],
+      "size": [
+        10,
+        0.44,
+        8
+      ]
+    },
+    {
+      "id": "t8_dipper_main",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -4.6,
+        6.18,
+        -89.04
+      ],
+      "size": [
+        12,
+        0.44,
+        11
+      ]
+    },
+    {
+      "id": "t8_dipper_island",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -23,
+        6.18,
+        -87
+      ],
+      "size": [
+        9,
+        0.44,
+        9
+      ]
+    },
+    {
+      "id": "t8_armillary_south",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -4.6,
+        6.18,
+        -105.26
+      ],
+      "size": [
+        8.4,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t8_armillary_north",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -4.6,
+        6.18,
+        -116.21
+      ],
+      "size": [
+        9.6,
+        0.44,
+        4.5
+      ]
+    },
+    {
+      "id": "t8_zenith_dock",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -2.2,
+        9.38,
+        -125.42
+      ],
+      "size": [
+        6.6,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t8_valve_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -27.8,
+        9.38,
+        -125.42
+      ],
+      "size": [
+        7,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t8_barrier_hall",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -27.8,
+        9.38,
+        -149.96
+      ],
+      "size": [
+        6.2,
+        0.44,
+        18
+      ]
+    },
+    {
+      "id": "t8_core_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -27.8,
+        9.38,
+        -162.48
+      ],
+      "size": [
+        7.4,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t8_star_ruler",
+      "shape": "box",
+      "surface": "bronze",
+      "position": [
+        -27.8,
+        9.5,
+        -170.5
+      ],
+      "size": [
+        1.65,
+        0.2,
+        9
+      ],
+      "modelOverride": "./models/prop_bronze_ruler.glb",
+      "friction": 0.78
+    },
+    {
+      "id": "t8_lowgate_deck",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -27.8,
+        9.38,
+        -179.52
+      ],
+      "size": [
+        7.4,
+        0.44,
+        9
+      ]
+    },
+    {
+      "id": "t8_fold_ice",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -10.08,
+        9.38,
+        -180
+      ],
+      "size": [
+        28,
+        0.44,
+        6
+      ],
+      "friction": 0.3
+    },
+    {
+      "id": "t8_crumble_gun_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        7.44,
+        9.38,
+        -180
+      ],
+      "size": [
+        7,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t8_gun_pier",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        22.4,
+        9.38,
+        -180
+      ],
+      "size": [
+        4.4,
+        0.44,
+        5
+      ]
+    },
+    {
+      "id": "t8_synth_dock",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        34.96,
+        9.38,
+        -180
+      ],
+      "size": [
+        6,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t8_synth_arena",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        34.96,
+        9.38,
+        -195.6
+      ],
+      "size": [
+        9,
+        0.44,
+        14
+      ]
+    },
+    {
+      "id": "t8_finale_sanctuary",
+      "shape": "box",
+      "surface": "book",
+      "position": [
+        34.96,
+        9.04,
+        -207.12
+      ],
+      "size": [
+        8.4,
+        1.12,
+        9
+      ],
+      "modelOverride": "./models/prop_book_platform.glb",
+      "modelOffset": [
+        0,
+        -0.56,
+        0
+      ],
+      "modelScale": [
+        1.6,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "t8_bell_vantage",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        23.2,
+        10.38,
+        -207.6
+      ],
+      "size": [
+        6.4,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t8_goal_island",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        34.96,
+        9.38,
+        -226.6
+      ],
+      "size": [
+        8.6,
+        0.44,
+        10
+      ]
+    }
+  ],
+  "conveyors": [
+    {
+      "id": "cv8_orbit_1",
+      "position": [
+        0,
+        0.02,
+        -7.02
+      ],
+      "size": [
+        5.2,
+        0.4,
+        8
+      ],
+      "velocity": [
+        0,
+        0,
+        -4.6
+      ],
+      "reversibleBySwitch": false,
+      "style": "star_stream",
+      "obstacleId": "OBS_106"
+    },
+    {
+      "id": "cv8_orbit_2",
+      "position": [
+        7.62,
+        0.02,
+        -8.62
+      ],
+      "size": [
+        10,
+        0.4,
+        4.8
+      ],
+      "velocity": [
+        4.6,
+        0,
+        0
+      ],
+      "reversibleBySwitch": false,
+      "style": "star_stream",
+      "obstacleId": "OBS_106"
+    },
+    {
+      "id": "cv8_dual_crisis",
+      "position": [
+        -27.8,
+        9.4,
+        -134.94
+      ],
+      "size": [
+        5.4,
+        0.4,
+        12
+      ],
+      "velocity": [
+        0,
+        0,
+        4.4
+      ],
+      "reversibleBySwitch": true,
+      "style": "star_stream",
+      "obstacleId": "OBS_114"
+    }
+  ],
+  "crumbleTiles": [
+    {
+      "id": "ct8_star_1",
+      "position": [
+        15.64,
+        0.08,
+        -13.26
+      ],
+      "size": [
+        3.4,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.7,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_107"
+    },
+    {
+      "id": "ct8_star_2",
+      "position": [
+        15.64,
+        0.08,
+        -16.32
+      ],
+      "size": [
+        3.4,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.7,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_107"
+    },
+    {
+      "id": "ct8_star_3",
+      "position": [
+        15.64,
+        0.08,
+        -19.38
+      ],
+      "size": [
+        3.4,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.7,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_107"
+    },
+    {
+      "id": "ct8_star_4",
+      "position": [
+        15.64,
+        0.08,
+        -22.44
+      ],
+      "size": [
+        3.4,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.7,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_107"
+    },
+    {
+      "id": "ct8_gun_1",
+      "position": [
+        12.5,
+        9.46,
+        -180
+      ],
+      "size": [
+        2.8,
+        0.28,
+        3.6
+      ],
+      "delaySec": 0.9,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_118"
+    },
+    {
+      "id": "ct8_gun_2",
+      "position": [
+        15.54,
+        9.46,
+        -180
+      ],
+      "size": [
+        2.8,
+        0.28,
+        3.6
+      ],
+      "delaySec": 0.9,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_118"
+    },
+    {
+      "id": "ct8_gun_3",
+      "position": [
+        18.58,
+        9.46,
+        -180
+      ],
+      "size": [
+        2.8,
+        0.28,
+        3.6
+      ],
+      "delaySec": 0.9,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_118"
+    }
+  ],
+  "surfaceZones": [
+    {
+      "id": "sz8_star_float",
+      "kind": "low_gravity",
+      "center": [
+        15.64,
+        2.82,
+        -17.85
+      ],
+      "halfSize": [
+        3.2,
+        2.6,
+        6.8
+      ],
+      "strength": 0.56,
+      "label": "九霄星海低重带",
+      "obstacleId": "OBS_107"
+    },
+    {
+      "id": "sz8_pisces_boost",
+      "kind": "accel_strip",
+      "center": [
+        15.64,
+        1.42,
+        -30.5
+      ],
+      "halfSize": [
+        2.4,
+        1.2,
+        4
+      ],
+      "strength": 15,
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "label": "双鱼星门加速轨",
+      "obstacleId": "OBS_108"
+    },
+    {
+      "id": "sz8_orb_lowg",
+      "kind": "low_gravity",
+      "center": [
+        6.42,
+        9,
+        -89.04
+      ],
+      "halfSize": [
+        5,
+        2.6,
+        4
+      ],
+      "strength": 0.48,
+      "label": "星宿低重弧环",
+      "obstacleId": "OBS_110"
+    },
+    {
+      "id": "sz8_barrier_boost",
+      "kind": "accel_strip",
+      "center": [
+        -27.8,
+        10.8,
+        -149.96
+      ],
+      "halfSize": [
+        2.6,
+        1.2,
+        8.6
+      ],
+      "strength": 11.5,
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "label": "星障飞白疾墨带",
+      "obstacleId": "OBS_115"
+    },
+    {
+      "id": "sz8_fold_ice",
+      "kind": "ice",
+      "center": [
+        -10.08,
+        10.8,
+        -180
+      ],
+      "halfSize": [
+        13.8,
+        1.2,
+        2.8
+      ],
+      "strength": 1,
+      "label": "缩地玄冰星道",
+      "obstacleId": "OBS_117"
+    },
+    {
+      "id": "sz8_finale_lowg",
+      "kind": "low_gravity",
+      "center": [
+        34.96,
+        12.4,
+        -207.12
+      ],
+      "halfSize": [
+        4,
+        2.8,
+        4.4
+      ],
+      "strength": 0.42,
+      "label": "九霄观星失重坛",
+      "obstacleId": "OBS_120"
+    }
+  ],
+  "portals": [
+    {
+      "id": "pt8_pisces_a",
+      "entryPos": [
+        15.64,
+        0.22,
+        -34.2
+      ],
+      "exitPos": [
+        15.64,
+        3.6,
+        -44.2
+      ],
+      "radius": 1.25,
+      "exitDir": [
+        0,
+        0,
+        -1
+      ],
+      "exitSpeed": 9.2,
+      "bidirectional": false,
+      "colorHex": "#6ec8ff",
+      "hint": "双鱼甲门折跃！顺势直冲前方双鱼乙门！",
+      "obstacleId": "OBS_108"
+    },
+    {
+      "id": "pt8_pisces_b",
+      "entryPos": [
+        15.64,
+        3.6,
+        -50.6
+      ],
+      "exitPos": [
+        15.64,
+        6.4,
+        -61
+      ],
+      "radius": 1.25,
+      "exitDir": [
+        0,
+        0,
+        -1
+      ],
+      "exitSpeed": 9,
+      "bidirectional": false,
+      "colorHex": "#b88cff",
+      "hint": "双鱼乙门直上 +6.4m 浑天仪层！前方紫微双极星涡！",
+      "obstacleId": "OBS_108"
+    },
+    {
+      "id": "pt8_dipper_island",
+      "entryPos": [
+        -8.4,
+        6.4,
+        -86.6
+      ],
+      "exitPos": [
+        -20.4,
+        6.4,
+        -86.6
+      ],
+      "radius": 1.2,
+      "exitDir": [
+        -1,
+        0,
+        0
+      ],
+      "exitSpeed": 5.5,
+      "bidirectional": true,
+      "colorHex": "#9b7cff",
+      "hint": "抵达北斗浮岛！顺次点亮天璇、天玑后折返主岛点亮天权！",
+      "obstacleId": "OBS_111"
+    },
+    {
+      "id": "pt8_fold_shortcut",
+      "entryPos": [
+        -19.2,
+        9.6,
+        -178.2
+      ],
+      "exitPos": [
+        -2.4,
+        9.6,
+        -180
+      ],
+      "radius": 1.15,
+      "exitDir": [
+        1,
+        0,
+        0
+      ],
+      "exitSpeed": 9,
+      "bidirectional": false,
+      "colorHex": "#55f0ff",
+      "hint": "缩地成寸！瞬移 17m 直夺限时星门！",
+      "obstacleId": "OBS_117"
+    },
+    {
+      "id": "pt8_finale_vantage",
+      "entryPos": [
+        32,
+        9.6,
+        -207.6
+      ],
+      "exitPos": [
+        24.6,
+        10.6,
+        -207.6
+      ],
+      "radius": 1.15,
+      "exitDir": [
+        -1,
+        0,
+        0
+      ],
+      "exitSpeed": 5,
+      "bidirectional": true,
+      "colorHex": "#d49eff",
+      "hint": "登临观星高坛！可由高处斜射九霄三钟，或穿镜返回主台！",
+      "obstacleId": "OBS_120"
+    }
+  ],
+  "vortexWells": [
+    {
+      "id": "vw8_ziwei_attract",
+      "center": [
+        12.6,
+        6.4,
+        -73.6
+      ],
+      "radius": 4.4,
+      "strength": 11.5,
+      "polarity": "attract",
+      "obstacleId": "OBS_109"
+    },
+    {
+      "id": "vw8_ziwei_repel",
+      "center": [
+        18.6,
+        6.4,
+        -80.4
+      ],
+      "radius": 4.4,
+      "strength": 11.5,
+      "polarity": "repel",
+      "obstacleId": "OBS_109"
+    },
+    {
+      "id": "vw8_star_core",
+      "center": [
+        -31.1,
+        9.6,
+        -170.5
+      ],
+      "radius": 4.8,
+      "strength": 12.2,
+      "polarity": "magnet_invert",
+      "obstacleId": "OBS_116"
+    },
+    {
+      "id": "vw8_synth_repel",
+      "center": [
+        34.96,
+        9.6,
+        -195.4
+      ],
+      "radius": 3.6,
+      "strength": 10.5,
+      "polarity": "repel",
+      "obstacleId": "OBS_119"
+    }
+  ],
+  "bumpers": [
+    {
+      "id": "bm8_orb_1",
+      "position": [
+        9.4,
+        6.4,
+        -87
+      ],
+      "radius": 0.62,
+      "height": 1,
+      "impulse": 11.5,
+      "style": "star_orb",
+      "obstacleId": "OBS_110"
+    },
+    {
+      "id": "bm8_orb_2",
+      "position": [
+        6.8,
+        6.4,
+        -91
+      ],
+      "radius": 0.62,
+      "height": 1,
+      "impulse": 11.5,
+      "style": "star_orb",
+      "obstacleId": "OBS_110"
+    },
+    {
+      "id": "bm8_orb_3",
+      "position": [
+        4,
+        6.4,
+        -87
+      ],
+      "radius": 0.62,
+      "height": 1,
+      "impulse": 11.5,
+      "style": "star_orb",
+      "obstacleId": "OBS_110"
+    },
+    {
+      "id": "bm8_orb_4",
+      "position": [
+        2.4,
+        6.4,
+        -91.2
+      ],
+      "radius": 0.62,
+      "height": 1,
+      "impulse": 11.5,
+      "style": "star_orb",
+      "obstacleId": "OBS_110"
+    },
+    {
+      "id": "bm8_synth_l",
+      "position": [
+        32.5,
+        9.6,
+        -191.4
+      ],
+      "radius": 0.64,
+      "height": 1.05,
+      "impulse": 11.8,
+      "style": "star_orb",
+      "obstacleId": "OBS_119"
+    },
+    {
+      "id": "bm8_synth_r",
+      "position": [
+        37.4,
+        9.6,
+        -191.4
+      ],
+      "radius": 0.64,
+      "height": 1.05,
+      "impulse": 11.8,
+      "style": "star_orb",
+      "obstacleId": "OBS_119"
+    }
+  ],
+  "sequenceLocks": [
+    {
+      "id": "sl8_big_dipper",
+      "nodes": [
+        {
+          "id": "n8_tianshu",
+          "position": [
+            -1.4,
+            6.4,
+            -86.4
+          ],
+          "label": "天枢",
+          "colorHex": "#7ed4ff"
+        },
+        {
+          "id": "n8_tianxuan",
+          "position": [
+            -24.8,
+            6.4,
+            -84.4
+          ],
+          "label": "天璇",
+          "colorHex": "#a594ff"
+        },
+        {
+          "id": "n8_tianji",
+          "position": [
+            -24.8,
+            6.4,
+            -89.6
+          ],
+          "label": "天玑",
+          "colorHex": "#d58cff"
+        },
+        {
+          "id": "n8_tianquan",
+          "position": [
+            -7.4,
+            6.4,
+            -92
+          ],
+          "label": "天权",
+          "colorHex": "#ffd86b"
+        }
+      ],
+      "triggerRadius": 1.2,
+      "targetType": "bridge",
+      "targetPos": [
+        -4.6,
+        6.26,
+        -98.4
+      ],
+      "targetSize": [
+        4.2,
+        0.28,
+        7.6
+      ],
+      "hint": "北斗四星（天枢→天璇→天玑→天权）贯通！浑天仪星桥展开！",
+      "obstacleId": "OBS_111"
+    }
+  ],
+  "turntables": [
+    {
+      "id": "tt8_armillary",
+      "center": [
+        -4.6,
+        6.4,
+        -111.11
+      ],
+      "radius": 2.75,
+      "height": 0.28,
+      "speed": 0.65,
+      "clockwise": true
+    },
+    {
+      "id": "tt8_synth",
+      "center": [
+        34.96,
+        9.6,
+        -185.8
+      ],
+      "radius": 2.7,
+      "height": 0.28,
+      "speed": 0.95,
+      "clockwise": false
+    }
+  ],
+  "puzzleBlocks": [
+    {
+      "id": "pb8_star_block",
+      "spawn": [
+        -5.2,
+        6.88,
+        -106.8
+      ],
+      "size": 0.96,
+      "socketPos": [
+        -7,
+        6.4,
+        -120.44
+      ],
+      "socketRadius": 1.05,
+      "targetType": "none",
+      "targetPos": [
+        -7,
+        6.4,
+        -120.44
+      ],
+      "targetSize": [
+        1,
+        0.2,
+        1
+      ],
+      "hint": "星铁压块锁入浑天仪 A 盘！请登 B 盘直上 +9.6m 九霄天顶！"
+    }
+  ],
+  "counterweights": [
+    {
+      "id": "cw8_armillary",
+      "platformA": [
+        -7,
+        6.4,
+        -120.44
+      ],
+      "platformB": [
+        -2.2,
+        6.4,
+        -120.44
+      ],
+      "sizeA": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "sizeB": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "travelY": 3.2,
+      "requiredDeltaMass": 10,
+      "latchOnBlock": true,
+      "hint": "双星天平登顶！前方步入天轨摇光四连波浪台！",
+      "obstacleId": "OBS_112"
+    }
+  ],
+  "tiltingBridges": [
+    {
+      "id": "tb8_wave_1",
+      "pivot": [
+        -7.88,
+        9.46,
+        -125.42
+      ],
+      "size": [
+        4.6,
+        0.28,
+        3.8
+      ],
+      "axis": "x",
+      "maxAngle": 0.18,
+      "speed": 1.25,
+      "phase": 0,
+      "style": "star_plank",
+      "obstacleId": "OBS_113"
+    },
+    {
+      "id": "tb8_wave_2",
+      "pivot": [
+        -12.56,
+        9.46,
+        -125.42
+      ],
+      "size": [
+        4.6,
+        0.28,
+        3.8
+      ],
+      "axis": "z",
+      "maxAngle": 0.18,
+      "speed": 1.25,
+      "phase": 1.57,
+      "style": "star_plank",
+      "obstacleId": "OBS_113"
+    },
+    {
+      "id": "tb8_wave_3",
+      "pivot": [
+        -17.24,
+        9.46,
+        -125.42
+      ],
+      "size": [
+        4.6,
+        0.28,
+        3.8
+      ],
+      "axis": "x",
+      "maxAngle": 0.18,
+      "speed": 1.25,
+      "phase": 3.14,
+      "style": "star_plank",
+      "obstacleId": "OBS_113"
+    },
+    {
+      "id": "tb8_wave_4",
+      "pivot": [
+        -21.92,
+        9.46,
+        -125.42
+      ],
+      "size": [
+        4.6,
+        0.28,
+        3.8
+      ],
+      "axis": "z",
+      "maxAngle": 0.18,
+      "speed": 1.25,
+      "phase": 4.71,
+      "style": "star_plank",
+      "obstacleId": "OBS_113"
+    }
+  ],
+  "windZones": [
+    {
+      "id": "wind8_star_gale",
+      "kind": "crosswind",
+      "center": [
+        -27.8,
+        10.8,
+        -134.94
+      ],
+      "halfSize": [
+        3.4,
+        2,
+        6
+      ],
+      "force": [
+        0,
+        0,
+        16
+      ],
+      "gustPeriod": 3.6
+    }
+  ],
+  "switches": [
+    {
+      "id": "sw8_flip_wind",
+      "position": [
+        -30.2,
+        9.6,
+        -127.2
+      ],
+      "triggerBy": "projectile",
+      "action": "reverse_wind",
+      "targetId": "wind8_star_gale",
+      "hint": "星风已反转助推！再击东侧星阀翻转星河传送带！"
+    },
+    {
+      "id": "sw8_flip_stream",
+      "position": [
+        -25.4,
+        9.6,
+        -127.2
+      ],
+      "triggerBy": "projectile",
+      "action": "reverse_conveyor",
+      "targetId": "cv8_dual_crisis",
+      "hint": "星河光带已顺流！双顺加持一秒瞬穿星风走廊！"
+    },
+    {
+      "id": "sw8_star_bridge",
+      "position": [
+        22.4,
+        9.6,
+        -178.4
+      ],
+      "triggerBy": "projectile",
+      "action": "extend_bridge",
+      "targetPos": [
+        28.28,
+        9.46,
+        -180
+      ],
+      "targetSize": [
+        7.2,
+        0.28,
+        3.8
+      ],
+      "hint": "星光通桥已延伸！直赴百廿机枢万象合奏台！"
+    }
+  ],
+  "pushWalls": [
+    {
+      "id": "pw8_star_1",
+      "basePos": [
+        -27.8,
+        10.64,
+        -144.8
+      ],
+      "size": [
+        2.2,
+        2,
+        1.6
+      ],
+      "axis": "x",
+      "travel": 1.75,
+      "speed": 1.6,
+      "phase": 0,
+      "style": "jade_slider",
+      "obstacleId": "OBS_115"
+    },
+    {
+      "id": "pw8_star_2",
+      "basePos": [
+        -27.8,
+        10.64,
+        -150
+      ],
+      "size": [
+        2.2,
+        2,
+        1.6
+      ],
+      "axis": "x",
+      "travel": 1.75,
+      "speed": 1.6,
+      "phase": 2.094,
+      "style": "jade_slider",
+      "obstacleId": "OBS_115"
+    },
+    {
+      "id": "pw8_star_3",
+      "basePos": [
+        -27.8,
+        10.64,
+        -155.2
+      ],
+      "size": [
+        2.2,
+        2,
+        1.6
+      ],
+      "axis": "x",
+      "travel": 1.75,
+      "speed": 1.6,
+      "phase": 4.189,
+      "style": "jade_slider",
+      "obstacleId": "OBS_115"
+    }
+  ],
+  "magneticZones": [
+    {
+      "id": "mz8_star_ruler",
+      "center": [
+        -27.8,
+        10.5,
+        -170.5
+      ],
+      "halfSize": [
+        1.5,
+        1.5,
+        4.7
+      ]
+    }
+  ],
+  "lowGates": [
+    {
+      "id": "lg8_heaven_beam",
+      "center": [
+        -27.8,
+        9.6,
+        -178.7
+      ],
+      "halfWidth": 2.2,
+      "clearanceHeight": 1.35
+    }
+  ],
+  "pressurePlates": [
+    {
+      "id": "pp8_fold_space",
+      "position": [
+        -22.2,
+        9.6,
+        -180
+      ],
+      "radius": 1.25,
+      "requiredMass": 3.8,
+      "latch": false,
+      "timedSec": 5.8,
+      "targetType": "gate",
+      "targetPos": [
+        2.4,
+        10.7,
+        -180
+      ],
+      "targetSize": [
+        5.3,
+        2.2,
+        0.5
+      ],
+      "targetRot": [
+        0,
+        1.5708,
+        0
+      ],
+      "hint": "28m 缩地限时星门开启 5.8 秒！立刻切入北侧“缩地星镜”瞬移夺门！"
+    },
+    {
+      "id": "pp8_final_seal",
+      "position": [
+        34.96,
+        9.6,
+        -199.4
+      ],
+      "radius": 1.3,
+      "requiredMass": 9,
+      "latch": true,
+      "targetType": "gate",
+      "targetPos": [
+        34.96,
+        10.7,
+        -202.1
+      ],
+      "targetSize": [
+        8.3,
+        2.2,
+        0.5
+      ],
+      "hint": "九霄终门豁然洞开！步入天枢星坛敲响九霄三钟，见证百廿机枢大圆满！"
+    }
+  ],
+  "bellBridges": [
+    {
+      "id": "bell8_celestial_triple",
+      "bellPivot": [
+        34.96,
+        12.6,
+        -216.4
+      ],
+      "extraBellPivots": [
+        [
+          30.36,
+          12.15,
+          -218
+        ],
+        [
+          39.56,
+          12.15,
+          -218
+        ]
+      ],
+      "bridgePivot": [
+        34.96,
+        9.52,
+        -221.6
+      ],
+      "bridgeSize": [
+        3.3,
+        0.16,
+        10
+      ]
+    }
+  ],
+  "inkPuddles": [
+    {
+      "id": "ip8_1",
+      "center": [
+        13.6,
+        0.24,
+        -26.2
+      ],
+      "radius": 0.92
+    },
+    {
+      "id": "ip8_2",
+      "center": [
+        -27.8,
+        9.62,
+        -160.2
+      ],
+      "radius": 0.92
+    },
+    {
+      "id": "ip8_3",
+      "center": [
+        32.2,
+        9.62,
+        -197.6
+      ],
+      "radius": 0.92
+    }
+  ],
+  "checkpoints": [
+    {
+      "index": 1,
+      "position": [
+        15.64,
+        1.16,
+        -26.2
+      ],
+      "hint": "踏准星光加速带冲入双鱼星门甲，连贯贯入双鱼乙门飞登 +6.4m 紫微星层！"
+    },
+    {
+      "index": 2,
+      "position": [
+        15.64,
+        7.34,
+        -89.04
+      ],
+      "hint": "借星宿玉珠轻弹过弧环！按“天枢→(穿镜)天璇→天玑→(返镜)天权”点亮北斗四星！"
+    },
+    {
+      "index": 3,
+      "position": [
+        -2.2,
+        10.54,
+        -125.42
+      ],
+      "hint": "已登 +9.6m 九霄天顶！连跨 X/Z 四连波浪星板，再连射双星阀翻转逆风与星流！"
+    },
+    {
+      "index": 4,
+      "position": [
+        -27.8,
+        10.54,
+        -162.48
+      ],
+      "hint": "携磁借太极星核斥力过青铜星尺，落地速甩钻矮门，再借缩地星镜一举夺过 28m 限时星门！"
+    },
+    {
+      "index": 5,
+      "position": [
+        7.44,
+        10.54,
+        -180
+      ],
+      "hint": "携满铜钱行进冲过碎星浮砖狙开远端星桥，闯过万象合奏台敲响九霄三钟加冕终极玉玺！"
+    }
+  ],
+  "props": [
+    {
+      "id": "l8_cel1",
+      "type": "celadon",
+      "position": [
+        0,
+        0.47,
+        -1.8
+      ]
+    },
+    {
+      "id": "l8_cel2",
+      "type": "celadon",
+      "position": [
+        15.64,
+        0.47,
+        -28.4
+      ]
+    },
+    {
+      "id": "l8_c1",
+      "type": "coin",
+      "position": [
+        -29.2,
+        9.86,
+        -123.8
+      ]
+    },
+    {
+      "id": "l8_c2",
+      "type": "coin",
+      "position": [
+        -27.8,
+        9.86,
+        -123.4
+      ]
+    },
+    {
+      "id": "l8_c3",
+      "type": "coin",
+      "position": [
+        -26.4,
+        9.86,
+        -123.8
+      ]
+    },
+    {
+      "id": "l8_c4",
+      "type": "coin",
+      "position": [
+        -28.8,
+        9.86,
+        -125.6
+      ]
+    },
+    {
+      "id": "l8_c5",
+      "type": "coin",
+      "position": [
+        -26.8,
+        9.86,
+        -125.6
+      ]
+    },
+    {
+      "id": "l8_mag1",
+      "type": "magnet",
+      "position": [
+        -29.4,
+        9.86,
+        -163.6
+      ]
+    },
+    {
+      "id": "l8_mag2",
+      "type": "magnet",
+      "position": [
+        -27.8,
+        9.86,
+        -164.4
+      ]
+    },
+    {
+      "id": "l8_mag3",
+      "type": "magnet",
+      "position": [
+        -26.2,
+        9.86,
+        -163.6
+      ]
+    },
+    {
+      "id": "l8_cel3",
+      "type": "celadon",
+      "position": [
+        -20.8,
+        9.85,
+        -180
+      ]
+    },
+    {
+      "id": "l8_c6",
+      "type": "coin",
+      "position": [
+        9.2,
+        9.86,
+        -178.4
+      ]
+    },
+    {
+      "id": "l8_c7",
+      "type": "coin",
+      "position": [
+        9.8,
+        9.86,
+        -180
+      ]
+    },
+    {
+      "id": "l8_c8",
+      "type": "coin",
+      "position": [
+        9.2,
+        9.86,
+        -181.6
+      ]
+    },
+    {
+      "id": "l8_c9",
+      "type": "coin",
+      "position": [
+        21.4,
+        9.86,
+        -180.8
+      ]
+    },
+    {
+      "id": "l8_c10",
+      "type": "coin",
+      "position": [
+        23.2,
+        9.86,
+        -180.8
+      ]
+    },
+    {
+      "id": "l8_c11",
+      "type": "coin",
+      "position": [
+        32.6,
+        9.86,
+        -195.6
+      ]
+    },
+    {
+      "id": "l8_c12",
+      "type": "coin",
+      "position": [
+        37.3,
+        9.86,
+        -195.6
+      ]
+    },
+    {
+      "id": "l8_c13",
+      "type": "coin",
+      "position": [
+        33.4,
+        9.86,
+        -197.8
+      ]
+    },
+    {
+      "id": "l8_c14",
+      "type": "coin",
+      "position": [
+        36.5,
+        9.86,
+        -197.8
+      ]
+    },
+    {
+      "id": "l8_c15",
+      "type": "coin",
+      "position": [
+        33,
+        9.86,
+        -205.2
+      ]
+    },
+    {
+      "id": "l8_c16",
+      "type": "coin",
+      "position": [
+        34.96,
+        9.86,
+        -205.8
+      ]
+    },
+    {
+      "id": "l8_c17",
+      "type": "coin",
+      "position": [
+        37,
+        9.86,
+        -205.2
+      ]
+    },
+    {
+      "id": "l8_c18",
+      "type": "coin",
+      "position": [
+        33.4,
+        9.86,
+        -208.6
+      ]
+    },
+    {
+      "id": "l8_c19",
+      "type": "coin",
+      "position": [
+        36.6,
+        9.86,
+        -208.6
+      ]
+    },
+    {
+      "id": "l8_c20",
+      "type": "coin",
+      "position": [
+        34.96,
+        9.86,
+        -209.6
+      ]
+    },
+    {
+      "id": "l8_c21",
+      "type": "coin",
+      "position": [
+        34.96,
+        9.86,
+        -210.6
+      ]
+    },
+    {
+      "id": "l8_c22",
+      "type": "coin",
+      "position": [
+        22.4,
+        10.86,
+        -206.8
+      ]
+    },
+    {
+      "id": "l8_c23",
+      "type": "coin",
+      "position": [
+        22.4,
+        10.86,
+        -208.6
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "model": "./models/landmark_inkstone.glb",
+      "position": [
+        0,
+        0.06,
+        1
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        -2.5,
+        0.22,
+        2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        2.5,
+        0.22,
+        2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        18.2,
+        6.4,
+        -60.6
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        12.8,
+        6.4,
+        -91.8
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        -26.4,
+        6.4,
+        -83.6
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        -4.6,
+        9.6,
+        -123.2
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    {
+      "model": "./models/landmark_brush_rack.glb",
+      "position": [
+        -27.8,
+        9.6,
+        -178.7
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        31.8,
+        9.6,
+        -210.6
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        38.1,
+        9.6,
+        -210.6
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_pagoda_censer.glb",
+      "position": [
+        26,
+        -9.6,
+        -226.6
+      ],
+      "rotation": [
+        0,
+        0.4,
+        0
+      ],
+      "scale": [
+        1.35,
+        2.05,
+        1.35
+      ]
+    },
+    {
+      "model": "./models/env_pagoda_censer.glb",
+      "position": [
+        43.2,
+        -9.6,
+        -226.6
+      ],
+      "rotation": [
+        0,
+        -0.4,
+        0
+      ],
+      "scale": [
+        1.35,
+        2.05,
+        1.35
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        31.8,
+        9.6,
+        -229.8
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    {
+      "model": "./models/env_mini_bonsai.glb",
+      "position": [
+        38.1,
+        9.6,
+        -229.8
+      ],
+      "rotation": [
+        0,
+        -0.5,
+        0
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ]
+    },
+    {
+      "model": "./models/landmark_jade_seal.glb",
+      "position": [
+        34.96,
+        9.6,
+        -229.2
+      ],
+      "rotation": [
+        0,
+        3.1416,
+        0
+      ],
+      "scale": [
+        1.08,
+        1.08,
+        1.08
+      ]
+    }
+  ]
+}

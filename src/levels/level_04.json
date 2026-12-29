@@ -1,0 +1,687 @@
+{
+  "id": "level_04",
+  "title": "第四回 · 汝窑水榭",
+  "subtitle": "天青窑火水庭榭 · 冰釉漂移、脆瓷踏莲与水镜双穿十五重机枢",
+  "themeColor": "#69b3a8",
+  "environmentTheme": "celadon_water_court",
+  "spawn": [0, 1.40, 0],
+  "fallY": -8.2,
+  "initialHint": "步入天青烟雨「汝窑水榭」！十五重水庭巧案：雨釉滑冰漂移、冰裂脆瓷踏莲、青玉莲花弹珠、双向水镜取钱、水闸天平、青瓷吸星池、飞瀑冲镜与冰裂欧拉迷津！",
+  "goal": {
+    "position": [-37.6, 4.70, -176.2],
+    "radius": 1.75
+  },
+  "stages": [
+    { "obstacleId": "OBS_046", "stageIndex": 1, "name": "雨釉天青滑冰初试", "position": [0, 0.22, -10.5], "radius": 5.2, "hint": "烟雨润湿的天青釉面极度顺滑！入弯前早半拍反推轻刹，优雅漂移过道。" },
+    { "obstacleId": "OBS_047", "stageIndex": 2, "name": "冰裂汝瓷踏莲步", "position": [0, 0.22, -23.5], "radius": 5.0, "hint": "荷池冰裂青瓷踏石承重 0.85s 即沉池、3.2s 后复浮！中速连贯踩线渡池！" },
+    { "obstacleId": "OBS_048", "stageIndex": 3, "name": "青玉莲花弹珠池", "position": [0, 0.22, -37.0], "radius": 5.4, "hint": "水庭错落立着弹性青玉莲柱！低速轻触莲柱可巧借反作用力精准转向。" },
+    { "obstacleId": "OBS_049", "stageIndex": 4, "name": "荷池水镜双面折跃", "position": [0, 0.22, -52.0], "radius": 5.4, "hint": "正路石门紧闭缺钱！穿入东侧双向水镜去南荷孤岛拾双钱，再回穿北岛压开石门！" },
+    { "obstacleId": "OBS_050", "stageIndex": 5, "name": "水榭闸门配重双台", "position": [0, 0.22, -67.0], "radius": 5.2, "hint": "将镇水玄铁块推上西侧 A 号水闸盘并锁死，同步托举东侧 B 盘升入 +3.8m 上层水榭！" },
+    { "obstacleId": "OBS_051", "stageIndex": 6, "name": "暗渠青釉水流带", "position": [0, 3.82, -88.0], "radius": 5.0, "hint": "横向涌动的青釉水渠传送带！入带前略向上游偏置路线，斜顶水流横切过桥。" },
+    { "obstacleId": "OBS_052", "stageIndex": 7, "name": "荷泥滞潭与瓷珠浮渡", "position": [0, 3.82, -101.0], "radius": 5.0, "hint": "厚重荷泥墨沼困死重球！甩掉重钱沾取两颗天青瓷珠修圆降阻，水上漂般轻掠！" },
+    { "obstacleId": "OBS_053", "stageIndex": 8, "name": "三荷露珠顺启水闸", "position": [0, 3.82, -115.0], "radius": 5.5, "hint": "冰釉广场分立「荷 → 露 → 泉」三印！低速轻点精控刹车按序触亮，严防侧滑误碰重置！" },
+    { "obstacleId": "OBS_054", "stageIndex": 9, "name": "烟雨弧瓷摇波桥", "position": [0, 3.82, -132.0], "radius": 5.4, "hint": "两段反相俯仰的弧形汝瓷摇波桥！待两板桥口齐平的瞬间无缝换乘渡雨浪。" },
+    { "obstacleId": "OBS_055", "stageIndex": 10, "name": "青瓷漩涡吸星池", "position": [0, 3.82, -148.0], "radius": 5.5, "hint": "水庭中央青瓷吸星涡！勿直穿涡心，沿外缘切入借引力弹弓高速甩向西岸码头！" },
+    { "obstacleId": "OBS_056", "stageIndex": 11, "name": "飞瀑冲镜抛射越亭", "position": [-12.0, 3.82, -148.0], "radius": 5.4, "hint": "沿飞瀑墨釉加速带全速冲入水镜，依靠动量守恒飞越荷亭直落西翼观澜台！" },
+    { "obstacleId": "OBS_057", "stageIndex": 12, "name": "双玉水闸对撞门", "position": [-26.2, 3.82, -138.0], "radius": 5.0, "hint": "两扇青玉滑门律动开合！在门缝初启时即刻提速直插而过。" },
+    { "obstacleId": "OBS_058", "stageIndex": 13, "name": "逆流改道水阀解谜", "position": [-26.2, 3.82, -121.0], "radius": 5.4, "hint": "宽阔水渠传送带猛烈逆冲！粘取铜钱隔池一炮击转对岸水阀，化逆流为顺水快航！" },
+    { "obstacleId": "OBS_059", "stageIndex": 14, "name": "冰裂迷津择路阵", "position": [-37.6, 3.82, -117.4], "radius": 5.5, "hint": "3×3 冰裂脆瓷迷津暗藏「一·荷 → 二·镜」双水印！规划不回头一笔画路径连贯解锁！" },
+    { "obstacleId": "OBS_060", "stageIndex": 15, "name": "烟雨双莲青铜鸣钟", "position": [-37.6, 3.82, -160.0], "radius": 5.5, "hint": "立足雨釉微滑射击台稳瞄左右双莲青铜钟，连敲共鸣（2/2）降桥登第四回玉玺！" }
+  ],
+  "tracks": [
+    {
+      "id": "t4_start_pavilion",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 0.0, 0.0],
+      "size": [6.4, 0.44, 6.0]
+    },
+    {
+      "id": "t4_ice_lane",
+      "shape": "box",
+      "surface": "stone",
+      "position": [0, 0.0, -10.5],
+      "size": [5.6, 0.44, 15.2],
+      "friction": 0.42
+    },
+    {
+      "id": "t4_lotus_dock_in",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 0.0, -19.6],
+      "size": [5.4, 0.44, 3.2]
+    },
+    {
+      "id": "t4_lotus_pinball",
+      "shape": "box",
+      "surface": "stone",
+      "position": [0, 0.0, -37.2],
+      "size": [8.6, 0.44, 13.6]
+    },
+    {
+      "id": "t4_mirror_north_court",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 0.0, -51.4],
+      "size": [8.6, 0.44, 15.0]
+    },
+    {
+      "id": "t4_mirror_south_island",
+      "shape": "box",
+      "surface": "stone",
+      "position": [13.5, 0.0, -51.4],
+      "size": [6.8, 0.44, 8.0]
+    },
+    {
+      "id": "t4_sluice_yard",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 0.0, -64.4],
+      "size": [9.4, 0.44, 11.2]
+    },
+    {
+      "id": "t4_sluice_spur_A",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-2.8, 0.0, -71.2],
+      "size": [3.0, 0.44, 2.6]
+    },
+    {
+      "id": "t4_upper_terrace",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 3.60, -80.4],
+      "size": [7.6, 0.44, 6.4]
+    },
+    {
+      "id": "t4_mire_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 3.60, -94.0],
+      "size": [6.4, 0.44, 4.4]
+    },
+    {
+      "id": "t4_mire_basin",
+      "shape": "box",
+      "surface": "stone",
+      "position": [0, 3.60, -101.2],
+      "size": [6.6, 0.44, 10.2],
+      "friction": 0.85
+    },
+    {
+      "id": "t4_ice_seq_plaza",
+      "shape": "box",
+      "surface": "stone",
+      "position": [0, 3.60, -114.6],
+      "size": [10.4, 0.44, 16.8],
+      "friction": 0.45
+    },
+    {
+      "id": "t4_wave_dock_out",
+      "shape": "box",
+      "surface": "wood",
+      "position": [0, 3.60, -141.6],
+      "size": [6.8, 0.44, 4.8]
+    },
+    {
+      "id": "t4_vortex_basin",
+      "shape": "box",
+      "surface": "stone",
+      "position": [0, 3.60, -149.2],
+      "size": [11.6, 0.44, 10.6]
+    },
+    {
+      "id": "t4_boost_west_run",
+      "shape": "box",
+      "surface": "paper",
+      "position": [-11.8, 3.60, -149.2],
+      "size": [12.2, 0.44, 5.2],
+      "friction": 0.84
+    },
+    {
+      "id": "t4_west_landing_pavilion",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-26.2, 3.60, -149.2],
+      "size": [7.2, 0.44, 7.0]
+    },
+    {
+      "id": "t4_sluice_door_corridor",
+      "shape": "box",
+      "surface": "stone",
+      "position": [-26.2, 3.60, -138.0],
+      "size": [6.2, 0.44, 15.6]
+    },
+    {
+      "id": "t4_valve_south_dock",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-26.2, 3.60, -127.0],
+      "size": [6.8, 0.44, 6.6]
+    },
+    {
+      "id": "t4_canal_north_dock",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-26.2, 3.60, -110.2],
+      "size": [7.4, 0.44, 6.6]
+    },
+    {
+      "id": "t4_euler_entry_west",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-35.2, 3.60, -110.2],
+      "size": [10.8, 0.44, 5.8]
+    },
+    {
+      "id": "t4_euler_exit_pad",
+      "shape": "box",
+      "surface": "wood",
+      "position": [-37.6, 3.60, -125.6],
+      "size": [7.6, 0.44, 7.6]
+    },
+    {
+      "id": "t4_bell_approach_x",
+      "shape": "box",
+      "surface": "bridge",
+      "position": [-37.6, 3.60, -142.8],
+      "size": [4.6, 0.44, 26.8],
+      "friction": 0.88
+    },
+    {
+      "id": "t4_bell_launch_deck",
+      "shape": "box",
+      "surface": "stone",
+      "position": [-37.6, 3.60, -160.0],
+      "size": [6.8, 0.44, 7.8],
+      "friction": 0.50
+    },
+    {
+      "id": "t4_goal_island",
+      "shape": "box",
+      "surface": "book",
+      "position": [-37.6, 3.24, -176.2],
+      "size": [6.8, 1.16, 7.0],
+      "modelOverride": "./models/prop_book_platform.glb",
+      "modelOffset": [0, -0.58, 0],
+      "modelScale": [1.24, 1.0, 1.54]
+    }
+  ],
+  "surfaceZones": [
+    {
+      "id": "sz_l4_rain_ice",
+      "kind": "ice",
+      "center": [0, 1.22, -10.5],
+      "halfSize": [2.4, 1.0, 6.8],
+      "strength": 0.85,
+      "label": "雨釉天青 · 冰面漂移",
+      "obstacleId": "OBS_046"
+    },
+    {
+      "id": "sz_l4_lotus_mire",
+      "kind": "ink_mire",
+      "center": [0, 4.82, -101.2],
+      "halfSize": [2.9, 1.0, 4.4],
+      "strength": 1.65,
+      "label": "荷泥滞潭 · 沾天青瓷珠轻掠",
+      "obstacleId": "OBS_052"
+    },
+    {
+      "id": "sz_l4_seq_ice",
+      "kind": "ice",
+      "center": [0, 4.82, -114.6],
+      "halfSize": [4.6, 1.0, 7.4],
+      "strength": 0.78,
+      "label": "寒釉冰坪 · 控滑顺解三印",
+      "obstacleId": "OBS_053"
+    },
+    {
+      "id": "sz_l4_cascade_boost",
+      "kind": "accel_strip",
+      "center": [-11.6, 4.82, -149.2],
+      "halfSize": [5.2, 1.0, 2.0],
+      "direction": [-1, 0, 0],
+      "strength": 16.0,
+      "label": "飞瀑釉流 · 冲镜跃亭",
+      "obstacleId": "OBS_056"
+    },
+    {
+      "id": "sz_l4_bell_ice",
+      "kind": "ice",
+      "center": [-37.6, 4.82, -160.0],
+      "halfSize": [2.9, 1.0, 3.3],
+      "strength": 0.65,
+      "label": "雨釉微滑台 · 蓄力定身敲双钟",
+      "obstacleId": "OBS_060"
+    }
+  ],
+  "crumbleTiles": [
+    {
+      "id": "ct_l4_lotus_1",
+      "position": [0, 0.0, -22.7],
+      "size": [3.0, 0.44, 2.7],
+      "delaySec": 0.85,
+      "respawnSec": 3.2,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_047"
+    },
+    {
+      "id": "ct_l4_lotus_2",
+      "position": [0, 0.0, -25.8],
+      "size": [3.0, 0.44, 2.7],
+      "delaySec": 0.85,
+      "respawnSec": 3.2,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_047"
+    },
+    {
+      "id": "ct_l4_lotus_3",
+      "position": [0, 0.0, -28.9],
+      "size": [3.0, 0.44, 2.7],
+      "delaySec": 0.85,
+      "respawnSec": 3.2,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_047"
+    },
+    {
+      "id": "ct_l4_euler_11",
+      "position": [-40.4, 3.60, -114.6],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_12",
+      "position": [-37.6, 3.60, -114.6],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_13",
+      "position": [-34.8, 3.60, -114.6],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_21",
+      "position": [-40.4, 3.60, -117.4],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_22",
+      "position": [-37.6, 3.60, -117.4],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_23",
+      "position": [-34.8, 3.60, -117.4],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_31",
+      "position": [-40.4, 3.60, -120.2],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_32",
+      "position": [-37.6, 3.60, -120.2],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    },
+    {
+      "id": "ct_l4_euler_33",
+      "position": [-34.8, 3.60, -120.2],
+      "size": [2.7, 0.44, 2.7],
+      "delaySec": 1.10,
+      "respawnSec": 3.6,
+      "style": "cracked_celadon",
+      "obstacleId": "OBS_059"
+    }
+  ],
+  "bumpers": [
+    {
+      "id": "bmp_l4_lotus_1",
+      "position": [-2.2, 0.22, -33.6],
+      "radius": 0.68,
+      "height": 1.05,
+      "impulse": 12.0,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_048"
+    },
+    {
+      "id": "bmp_l4_lotus_2",
+      "position": [2.2, 0.22, -33.6],
+      "radius": 0.68,
+      "height": 1.05,
+      "impulse": 12.0,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_048"
+    },
+    {
+      "id": "bmp_l4_lotus_3",
+      "position": [0.0, 0.22, -37.2],
+      "radius": 0.78,
+      "height": 1.15,
+      "impulse": 12.8,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_048"
+    },
+    {
+      "id": "bmp_l4_lotus_4",
+      "position": [-2.3, 0.22, -40.8],
+      "radius": 0.68,
+      "height": 1.05,
+      "impulse": 12.0,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_048"
+    },
+    {
+      "id": "bmp_l4_lotus_5",
+      "position": [2.3, 0.22, -40.8],
+      "radius": 0.68,
+      "height": 1.05,
+      "impulse": 12.0,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_048"
+    }
+  ],
+  "portals": [
+    {
+      "id": "pr_l4_lotus_loop",
+      "entryPos": [2.6, 0.22, -49.2],
+      "exitPos": [11.6, 0.22, -49.2],
+      "radius": 1.15,
+      "exitDir": [1, 0, 0],
+      "exitSpeed": 5.5,
+      "bidirectional": true,
+      "colorHex": "#5be4d2",
+      "hint": "穿镜抵达南荷孤岛！拾取铜钱后从同一面双向水镜回穿北岛压开石门！",
+      "obstacleId": "OBS_049"
+    },
+    {
+      "id": "pr_l4_roof_launch",
+      "entryPos": [-16.8, 3.82, -149.2],
+      "exitPos": [-23.6, 3.82, -149.2],
+      "radius": 1.25,
+      "exitDir": [-1, 0.14, 0],
+      "exitSpeed": 9.5,
+      "bidirectional": false,
+      "colorHex": "#69e8ff",
+      "hint": "飞瀑冲镜越亭！借助出口动量稳落西翼观澜台，迎战双玉水闸！",
+      "obstacleId": "OBS_056"
+    }
+  ],
+  "counterweights": [
+    {
+      "id": "cw_l4_sluice",
+      "platformA": [-2.8, 0.22, -74.15],
+      "platformB": [2.4, 0.22, -73.6],
+      "sizeA": [3.0, 0.36, 3.2],
+      "sizeB": [3.2, 0.36, 7.2],
+      "travelY": 3.60,
+      "requiredDeltaMass": 9.5,
+      "latchOnBlock": true,
+      "hint": "镇水玄铁块锁死 A 号水闸盘！东侧 B 盘正托举升至 +3.82m 上层水榭！",
+      "obstacleId": "OBS_050"
+    }
+  ],
+  "conveyors": [
+    {
+      "id": "conv_l4_lateral_canal",
+      "position": [0, 3.60, -87.7],
+      "size": [4.8, 0.44, 8.2],
+      "velocity": [3.6, 0, 0],
+      "reversibleBySwitch": false,
+      "style": "silk_scroll",
+      "obstacleId": "OBS_051"
+    },
+    {
+      "id": "conv_l4_rev_canal",
+      "position": [-26.2, 3.60, -118.6],
+      "size": [4.8, 0.44, 10.2],
+      "velocity": [0, 0, -5.8],
+      "reversibleBySwitch": true,
+      "style": "silk_scroll",
+      "obstacleId": "OBS_058"
+    }
+  ],
+  "sequenceLocks": [
+    {
+      "id": "seq_l4_three_dew",
+      "nodes": [
+        { "id": "seq_l4_d1", "position": [-3.0, 3.82, -110.2], "label": "荷", "colorHex": "#5be4d2" },
+        { "id": "seq_l4_d2", "position": [3.0, 3.82, -114.6], "label": "露", "colorHex": "#79c8f2" },
+        { "id": "seq_l4_d3", "position": [-3.0, 3.82, -119.0], "label": "泉", "colorHex": "#f4c965" }
+      ],
+      "triggerRadius": 1.25,
+      "targetType": "gate",
+      "targetPos": [0, 4.92, -122.4],
+      "targetSize": [9.6, 2.2, 0.5],
+      "hint": "荷·露·泉三印顺启水闸！踏上前方烟雨双弧瓷摇波桥！",
+      "obstacleId": "OBS_053"
+    },
+    {
+      "id": "seq_l4_euler_pair",
+      "nodes": [
+        { "id": "seq_l4_e1", "position": [-40.4, 3.82, -117.4], "label": "一·荷", "colorHex": "#5be4d2" },
+        { "id": "seq_l4_e2", "position": [-34.8, 3.82, -120.2], "label": "二·镜", "colorHex": "#f4c965" }
+      ],
+      "triggerRadius": 1.18,
+      "targetType": "gate",
+      "targetPos": [-37.6, 4.92, -128.4],
+      "targetSize": [6.9, 2.2, 0.5],
+      "hint": "冰裂迷津一笔画破解！闸门已落，直驱烟雨双莲鸣钟台！",
+      "obstacleId": "OBS_059"
+    }
+  ],
+  "tiltingBridges": [
+    {
+      "id": "tb_l4_celadon_1",
+      "pivot": [0, 3.70, -127.05],
+      "size": [3.6, 0.24, 7.9],
+      "axis": "z",
+      "maxAngle": 0.22,
+      "speed": 1.35,
+      "phase": 0.0,
+      "style": "celadon_slab",
+      "obstacleId": "OBS_054"
+    },
+    {
+      "id": "tb_l4_celadon_2",
+      "pivot": [0, 3.70, -135.10],
+      "size": [3.6, 0.24, 7.9],
+      "axis": "z",
+      "maxAngle": 0.22,
+      "speed": 1.35,
+      "phase": 3.14,
+      "style": "celadon_slab",
+      "obstacleId": "OBS_054"
+    }
+  ],
+  "vortexWells": [
+    {
+      "id": "vw_l4_whirlpool",
+      "center": [0, 3.82, -149.2],
+      "radius": 5.0,
+      "strength": 13.5,
+      "polarity": "attract",
+      "affectsOnlyMagnetic": false,
+      "obstacleId": "OBS_055"
+    }
+  ],
+  "pushWalls": [
+    {
+      "id": "pw_l4_jade_L",
+      "basePos": [-27.6, 4.56, -138.0],
+      "size": [2.2, 1.4, 0.90],
+      "axis": "x",
+      "travel": 1.3,
+      "speed": 1.50,
+      "phase": 0.0,
+      "style": "jade_slider",
+      "obstacleId": "OBS_057"
+    },
+    {
+      "id": "pw_l4_jade_R",
+      "basePos": [-24.8, 4.56, -138.0],
+      "size": [2.2, 1.4, 0.90],
+      "axis": "x",
+      "travel": 1.3,
+      "speed": 1.50,
+      "phase": 3.14,
+      "style": "jade_slider",
+      "obstacleId": "OBS_057"
+    }
+  ],
+  "switches": [
+    {
+      "id": "sw_l4_canal_valve",
+      "position": [-24.5, 3.82, -121.0],
+      "triggerBy": "projectile",
+      "action": "reverse_conveyor",
+      "targetId": "conv_l4_rev_canal",
+      "hint": "水阀逆转成功！宽阔青釉水渠瞬间化作顺流快航，直通北岸冰裂迷津！",
+      "obstacleId": "OBS_058"
+    }
+  ],
+  "pressurePlates": [
+    {
+      "id": "pp_l4_mirror_gate",
+      "position": [-1.8, 0.22, -52.8],
+      "radius": 1.35,
+      "requiredMass": 8.8,
+      "latch": true,
+      "targetType": "gate",
+      "targetPos": [0, 1.32, -57.2],
+      "targetSize": [7.8, 2.2, 0.5],
+      "hint": "荷岛双钱压开水闸石门！步入前方水榭天平推块庭院！"
+    }
+  ],
+  "puzzleBlocks": [
+    {
+      "id": "pb_l4_sluice_weight",
+      "spawn": [-2.6, 0.72, -64.4],
+      "size": 0.96,
+      "socketPos": [-2.8, 0.22, -74.15],
+      "socketRadius": 0.45,
+      "targetType": "none",
+      "targetPos": [-2.8, 0.22, -74.15],
+      "targetSize": [1.0, 0.2, 1.0],
+      "hint": "将镇水玄铁块顺势推入西侧 A 号水闸盘！"
+    }
+  ],
+  "bellBridges": [
+    {
+      "id": "bell_l4_twin_lotus",
+      "bellPivot": [-41.95, 6.72, -168.0],
+      "extraBellPivots": [
+        [-33.25, 6.72, -168.0]
+      ],
+      "bridgePivot": [-37.6, 3.74, -172.8],
+      "bridgeSize": [3.4, 0.16, 9.0]
+    }
+  ],
+  "inkPuddles": [
+    { "id": "puddle_l4_1", "center": [-2.2, 0.24, -47.0], "radius": 0.95 },
+    { "id": "puddle_l4_2", "center": [-2.0, 3.84, -94.0], "radius": 0.95 },
+    { "id": "puddle_l4_3", "center": [-35.6, 3.84, -126.2], "radius": 0.95 }
+  ],
+  "landmarks": [
+    { "model": "./models/landmark_inkstone.glb", "position": [0, 0.05, 0.2], "scale": [0.85, 0.85, 0.85] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [-2.4, 0.22, 1.8], "rotation": [0, 0.5, 0], "scale": [0.68, 0.68, 0.68] },
+    { "model": "./models/env_celadon_washer.glb", "position": [2.4, 0.22, 1.6], "scale": [0.58, 0.58, 0.58] },
+    { "model": "./models/env_desk_lantern.glb", "position": [15.8, 0.22, -48.6], "scale": [0.80, 0.80, 0.80] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [15.6, 0.22, -54.2], "rotation": [0, -0.5, 0], "scale": [0.54, 0.54, 0.54] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [2.8, 3.82, -78.2], "rotation": [0, -0.45, 0], "scale": [0.62, 0.62, 0.62] },
+    { "model": "./models/env_celadon_washer.glb", "position": [-2.4, 3.82, -141.6], "scale": [0.52, 0.52, 0.52] },
+    { "model": "./models/env_arch_bridge.glb", "position": [-11.8, 3.08, -149.2], "rotation": [0, 1.5708, 0], "scale": [1.05, 0.72, 1.35] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-28.8, 3.82, -151.6], "scale": [0.80, 0.80, 0.80] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [-28.6, 3.82, -125.0], "rotation": [0, 0.45, 0], "scale": [0.52, 0.52, 0.52] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [-23.8, 3.82, -108.0], "rotation": [0, -0.5, 0], "scale": [0.62, 0.62, 0.62] },
+    { "model": "./models/env_arch_bridge.glb", "position": [-37.6, 3.08, -142.8], "rotation": [0, 0, 0], "scale": [1.05, 0.72, 2.85] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-40.2, 3.82, -162.8], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-35.0, 3.82, -162.8], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_pagoda_censer.glb", "position": [-30.0, -9.6, -176.2], "rotation": [0, -0.4, 0], "scale": [1.30, 1.55, 1.30] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-40.0, 3.82, -174.0], "scale": [0.84, 0.84, 0.84] },
+    { "model": "./models/env_desk_lantern.glb", "position": [-35.2, 3.82, -174.0], "scale": [0.84, 0.84, 0.84] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [-39.8, 3.82, -178.4], "rotation": [0, 0.45, 0], "scale": [0.54, 0.54, 0.54] },
+    { "model": "./models/env_porcelain_vase.glb", "position": [-35.4, 3.82, -178.4], "rotation": [0, -0.5, 0], "scale": [0.64, 0.64, 0.64] },
+    { "model": "./models/landmark_jade_seal.glb", "position": [-37.6, 3.82, -177.2], "rotation": [0, 3.1416, 0], "scale": [1.0, 1.0, 1.0] }
+  ],
+  "checkpoints": [
+    {
+      "index": 1,
+      "position": [0, 1.16, -46.0],
+      "hint": "穿入东侧双向天青水镜去南荷孤岛取双钱，回穿压开石门后推玄铁块上水闸天平 A 盘！"
+    },
+    {
+      "index": 2,
+      "position": [0, 4.76, -80.4],
+      "hint": "已登 +3.8m 上层水榭！斜顶横向青釉暗渠水流，再沾瓷珠掠过荷泥墨沼、滑冰顺解「荷→露→泉」！"
+    },
+    {
+      "index": 3,
+      "position": [0, 4.76, -141.6],
+      "hint": "贴青瓷吸星涡外缘借引力弹弓西切，全速冲入飞瀑水镜抛射飞越水亭！"
+    },
+    {
+      "index": 4,
+      "position": [-26.2, 4.76, -127.0],
+      "hint": "已过双玉水闸！沾铜钱隔池射转水阀反转逆流渠道，再去北岸挑战冰裂迷津一笔画！"
+    },
+    {
+      "index": 5,
+      "position": [-37.6, 4.76, -158.0],
+      "hint": "烟雨双莲鸣钟台！微滑釉面上蓄力定身，分别敲响左右青铜古钟（2/2）直取玉玺！"
+    }
+  ],
+  "props": [
+    { "id": "l4_cel1", "type": "celadon", "position": [0.0, 0.48, -6.5] },
+    { "id": "l4_cel2", "type": "celadon", "position": [0.0, 0.48, -14.5] },
+    { "id": "l4_c1", "type": "coin", "position": [13.2, 0.46, -50.6] },
+    { "id": "l4_c2", "type": "coin", "position": [14.5, 0.46, -51.8] },
+    { "id": "l4_c3", "type": "coin", "position": [13.2, 0.46, -53.2] },
+    { "id": "l4_cel3", "type": "celadon", "position": [-1.2, 4.08, -94.0] },
+    { "id": "l4_cel4", "type": "celadon", "position": [1.2, 4.08, -94.8] },
+    { "id": "l4_cel5", "type": "celadon", "position": [0.0, 4.08, -95.4] },
+    { "id": "l4_cel6", "type": "celadon", "position": [-8.0, 4.08, -149.2] },
+    { "id": "l4_c4", "type": "coin", "position": [-27.6, 4.06, -126.2] },
+    { "id": "l4_c5", "type": "coin", "position": [-26.2, 4.06, -125.2] },
+    { "id": "l4_c6", "type": "coin", "position": [-24.8, 4.06, -126.2] },
+    { "id": "l4_c7", "type": "coin", "position": [-26.2, 4.06, -128.4] },
+    { "id": "l4_cel7", "type": "celadon", "position": [-37.6, 4.08, -142.8] },
+    { "id": "l4_c8", "type": "coin", "position": [-39.0, 4.06, -158.2] },
+    { "id": "l4_c9", "type": "coin", "position": [-37.6, 4.06, -159.4] },
+    { "id": "l4_c10", "type": "coin", "position": [-36.2, 4.06, -158.2] },
+    { "id": "l4_c11", "type": "coin", "position": [-38.8, 4.06, -161.2] },
+    { "id": "l4_c12", "type": "coin", "position": [-36.4, 4.06, -161.2] },
+    { "id": "l4_c13", "type": "coin", "position": [-37.6, 4.06, -162.0] }
+  ]
+}

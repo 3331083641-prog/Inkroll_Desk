@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { generateCustomLevelFromPrompt } from '../levels/aiLevelParser';
-import { extractPromptConcepts } from '../ai/proceduralPropFactory';
+import {
+  extractV6PromptPreview,
+  generateCustomLevelFromPrompt,
+} from '../levels/aiLevelParser';
 import type { GameEngine } from '../core/GameEngine';
 
 interface AIWorkshopModalProps {
@@ -10,10 +12,12 @@ interface AIWorkshopModalProps {
 }
 
 const STUDIO_PRESETS = [
-  '月夜红灯笼古桥，满桌青铜剑与风车摆锤',
-  '烟雨竹林茶馆，荷花太湖石配移动纸筏与热风',
-  '雪落寒梅御书房，白玉元宝跷跷板与八卦机关',
-  '桂花糕与奶酪轮的疯狂甜品书案',
+  '汝窑冰面传送门，天青瓷桥配太极镜门与冰裂脆瓦',
+  '机枢五行顺解，御府鎏金配重滑轮、推墙与磁极漩涡',
+  '九霄星轨失重阵，浑天仪星流传送带与波浪倾桥',
+  '霜枫竹涧弹鼓阵，竹排传送带配青铜弹鼓与脆竹连桥',
+  '月夜红灯笼古桥，满桌青铜剑、太极漩涡与风车摆锤',
+  '踏雪寻梅冰砚楼，黑冰漂移滑道配白玉元宝与传送门',
 ];
 
 export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onClose }) => {
@@ -23,12 +27,12 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
   const [statusMsg, setStatusMsg] = useState('');
   const [showApiConfig, setShowApiConfig] = useState(false);
 
-  const preview = useMemo(() => extractPromptConcepts(prompt), [prompt]);
+  const preview = useMemo(() => extractV6PromptPreview(prompt), [prompt]);
 
   const handleGenerate = async () => {
     if (busy) return;
     setBusy(true);
-    setStatusMsg('案灵正在依句塑模、布设立体机关并校验物理连通性…');
+    setStatusMsg('案灵正在依句塑模、铺设 v6 立体机枢并校验物理连通性…');
     try {
       const result = await generateCustomLevelFromPrompt(prompt, aiConfig);
       setStatusMsg(result.summary);
@@ -59,7 +63,9 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
             </span>
             <div>
               <h2>AI 一句话造案工坊</h2>
-              <p className="workshop-sub">写下你的书案意境与器物，实时塑模并铺展十余道立体闯关机关</p>
+              <p className="workshop-sub">
+                写下意境、器物或 v6 机枢（传送门 / 五行顺解 / 冰面失重 / 配重滑轮 / 弹鼓传送带），实时构筑 8 大迥异意境书案
+              </p>
             </div>
           </div>
           <button
@@ -83,10 +89,10 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
             rows={3}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="例如：月夜红灯笼古桥，满桌青铜剑与风车摆锤…"
+            placeholder="例如：汝窑冰面传送门，天青瓷桥配太极镜门与五行顺解…"
           />
 
-          <div className="preset-list" role="group" aria-label="灵感范例">
+          <div className="preset-list" role="group" aria-label="v6 机枢灵感范例">
             {STUDIO_PRESETS.map((text) => (
               <button
                 key={text}
@@ -101,7 +107,7 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
         </div>
 
         {/* Real-Time Live Forge Preview */}
-        <section className="forge-preview" aria-label="实时塑模与机关预览">
+        <section className="forge-preview" aria-label="实时塑模与机枢预览">
           <div
             className="forge-atmosphere-bar"
             style={{
@@ -111,17 +117,31 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
             <div className="forge-atmo-main">
               <span
                 className="atmo-sun-orb"
-                style={{ backgroundColor: preview.theme.sunColor, boxShadow: `0 0 14px ${preview.theme.sunColor}` }}
+                style={{
+                  backgroundColor: preview.environmentMeta.accent,
+                  boxShadow: `0 0 14px ${preview.environmentMeta.accent}`,
+                }}
                 aria-hidden="true"
               />
               <div>
                 <div className="forge-title-line">
                   <strong>{preview.suggestedTitle}</strong>
+                  <span
+                    className="forge-env-badge"
+                    style={{
+                      borderColor: `${preview.environmentMeta.accent}88`,
+                      color: preview.environmentMeta.accent,
+                    }}
+                  >
+                    {preview.environmentMeta.badge}
+                  </span>
                   <span className="forge-obstacle-count tabular">
-                    约 {preview.estimatedObstacles} 道机关
+                    约 {preview.estimatedObstacles} 道机枢
                   </span>
                 </div>
-                <span className="forge-atmo-label">{preview.theme.label}</span>
+                <span className="forge-atmo-label">
+                  {preview.environmentMeta.name} · {preview.theme.label}
+                </span>
               </div>
             </div>
             <div className="forge-palette-dots" aria-hidden="true">
@@ -169,13 +189,16 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
             </div>
 
             <div className="forge-group full">
-              <span className="forge-group-label">拟布立体闯关机关</span>
+              <span className="forge-group-label">拟布 v6 立体机枢与解谜机关</span>
               <div className="forge-obstacle-row">
-                {preview.obstacleTags.map((tag) => (
-                  <span key={tag} className="forge-obstacle-tag">
-                    {tag}
-                  </span>
-                ))}
+                {preview.obstacleTags.map((tag) => {
+                  const isV6 = preview.v6MechanicsTags.includes(tag);
+                  return (
+                    <span key={tag} className={`forge-obstacle-tag ${isV6 ? 'is-v6' : ''}`}>
+                      {tag}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -214,7 +237,7 @@ export const AIWorkshopModal: React.FC<AIWorkshopModalProps> = ({ engineRef, onC
                 checked={aiConfig.enabled}
                 onChange={(e) => setAiConfig({ enabled: e.target.checked })}
               />
-              <span>启用 OpenAI 兼容云端大模型（未配置时默认使用本地语义塑模引擎，离线零报错）</span>
+              <span>启用 OpenAI 兼容云端大模型（未配置时默认使用本地 v6 语义塑模引擎，离线零报错）</span>
             </label>
             <div className="api-fields">
               <input

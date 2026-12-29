@@ -4,11 +4,33 @@ export type SurfaceType = 'wood' | 'paper' | 'bronze' | 'brush' | 'book' | 'ston
 
 export type AtmospherePreset =
   | 'song_noon'
+  | 'incense_pavilion'
   | 'moonlit_lantern'
   | 'misty_rain'
-  | 'imperial_gold'
+  | 'autumn_bamboo'
   | 'snow_plum'
+  | 'imperial_gold'
+  | 'celestial_observatory'
   | 'cinnabar_dream';
+
+export type EnvironmentTheme =
+  | 'morning_study'
+  | 'incense_pavilion'
+  | 'midnight_lantern'
+  | 'celadon_water_court'
+  | 'autumn_bamboo_canyon'
+  | 'snow_plum_loft'
+  | 'imperial_clockwork'
+  | 'celestial_observatory';
+
+export interface LevelStageMarkerSpec {
+  obstacleId: string;
+  stageIndex: number;
+  name: string;
+  position: [number, number, number];
+  radius?: number;
+  hint?: string;
+}
 
 export interface LevelAtmosphereSpec {
   preset: AtmospherePreset;
@@ -206,10 +228,10 @@ export interface SwitchSpec {
   /** Base of the dragon-head bronze valve pillar on deck surface [x, floorTopY, z] (matches mech_wind_valve.glb base Y=0) */
   position: [number, number, number];
   triggerBy: 'any' | 'projectile' | 'bump';
-  action: 'reverse_wind' | 'disable_wind' | 'pause_piston' | 'open_gate' | 'extend_bridge';
-  /** Target windZone or piston id */
+  action: 'reverse_wind' | 'disable_wind' | 'pause_piston' | 'open_gate' | 'extend_bridge' | 'reverse_conveyor';
+  /** Target windZone, piston, or conveyor id */
   targetId?: string;
-  /** Optional multiple target windZone/piston ids controlled by one switch */
+  /** Optional multiple target windZone/piston/conveyor ids controlled by one switch */
   targetIds?: string[];
   /** Required for 'open_gate' or 'extend_bridge' */
   targetPos?: [number, number, number];
@@ -218,6 +240,178 @@ export interface SwitchSpec {
   /** Optional active duration in seconds (omit or <= 0 for permanent activation/toggle) */
   durationSec?: number;
   hint?: string;
+}
+
+// ============================================================================
+// V6 10 BRAND-NEW INTERACTIVE PHYSICS & PUZZLE MECHANISM SPECS
+// ============================================================================
+
+export type ConveyorStyle = 'silk_scroll' | 'bamboo_roller' | 'bronze_chain' | 'star_stream';
+
+export interface ConveyorBeltSpec {
+  id: string;
+  /** Center of conveyor box [x, centerY, z] */
+  position: [number, number, number];
+  /** [width, height, length] */
+  size: [number, number, number];
+  rotation?: [number, number, number];
+  /** World-space surface belt velocity [vx, vy, vz] (m/s) */
+  velocity: [number, number, number];
+  reversibleBySwitch?: boolean;
+  style?: ConveyorStyle;
+  obstacleId?: string;
+}
+
+export type CrumbleTileStyle = 'xuan_paper' | 'cracked_celadon' | 'frost_glass' | 'bamboo_slat';
+
+export interface CrumbleTileSpec {
+  id: string;
+  /** Center of fragile tile box [x, centerY, z] */
+  position: [number, number, number];
+  /** [width, height, length] */
+  size: [number, number, number];
+  rotation?: [number, number, number];
+  /** Seconds after contact before tile drops out (default 0.65s) */
+  delaySec?: number;
+  /** Seconds after dropping before tile reforms cleanly (default 3.8s) */
+  respawnSec?: number;
+  style?: CrumbleTileStyle;
+  obstacleId?: string;
+}
+
+export type BumperStyle = 'bronze_drum' | 'jade_lotus' | 'lantern_post' | 'star_orb';
+
+export interface BumperSpec {
+  id: string;
+  /** Base center on deck [x, floorTopY, z] */
+  position: [number, number, number];
+  /** Cylinder radius (default 0.65m) */
+  radius?: number;
+  /** Bumper column height (default 0.95m) */
+  height?: number;
+  /** Outward radial impulse kick magnitude (default 14.5) */
+  impulse?: number;
+  style?: BumperStyle;
+  obstacleId?: string;
+}
+
+export interface PortalPairSpec {
+  id: string;
+  /** Entry portal base/center [x, floorTopY, z] */
+  entryPos: [number, number, number];
+  /** Exit portal base/center [x, floorTopY, z] */
+  exitPos: [number, number, number];
+  /** Capture radius around portal aperture (default 1.05m) */
+  radius?: number;
+  /** Exit launch direction vector [dx, dy, dz] */
+  exitDir?: [number, number, number];
+  /** Minimum exit speed along exitDir (default 6.5 m/s) */
+  exitSpeed?: number;
+  /** If true, rolling into exitPos also teleports back to entryPos */
+  bidirectional?: boolean;
+  colorHex?: string;
+  hint?: string;
+  obstacleId?: string;
+}
+
+export interface SequenceLockNodeSpec {
+  id: string;
+  /** Node pad center on deck [x, floorTopY, z] */
+  position: [number, number, number];
+  label: string;
+  colorHex?: string;
+}
+
+export interface SequenceLockSpec {
+  id: string;
+  /** Ordered sequence of medallions (must touch 0 -> 1 -> ... -> N-1 in exact order!) */
+  nodes: SequenceLockNodeSpec[];
+  /** Trigger radius around each node (default 1.15m) */
+  triggerRadius?: number;
+  targetType: 'gate' | 'bridge';
+  targetPos: [number, number, number];
+  targetSize: [number, number, number];
+  targetRot?: [number, number, number];
+  hint?: string;
+  obstacleId?: string;
+}
+
+export type SurfaceZoneKind = 'ice' | 'ink_mire' | 'accel_strip' | 'low_gravity';
+
+export interface SurfaceZoneSpec {
+  id: string;
+  kind: SurfaceZoneKind;
+  center: [number, number, number];
+  halfSize: [number, number, number];
+  /** Direction vector for 'accel_strip' */
+  direction?: [number, number, number];
+  /** Effect strength multiplier (default varies by kind) */
+  strength?: number;
+  label?: string;
+  obstacleId?: string;
+}
+
+export type TiltingBridgeStyle = 'huali_cam' | 'celadon_slab' | 'bamboo_wave' | 'star_plank';
+
+export interface TiltingBridgeSpec {
+  id: string;
+  pivot: [number, number, number];
+  size: [number, number, number];
+  axis?: 'x' | 'z';
+  /** Maximum sinusoidal tilt angle in radians (default 0.24) */
+  maxAngle?: number;
+  /** Angular frequency in rad/s (default 1.35) */
+  speed?: number;
+  phase?: number;
+  style?: TiltingBridgeStyle;
+  obstacleId?: string;
+}
+
+export type PushWallStyle = 'book_press' | 'bronze_ram' | 'jade_slider' | 'bamboo_gate';
+
+export interface PushWallSpec {
+  id: string;
+  /** Rest center of sliding ram [x, centerY, z] */
+  basePos: [number, number, number];
+  size: [number, number, number];
+  axis?: 'x' | 'z';
+  /** Sinusoidal travel half-amplitude in meters */
+  travel: number;
+  speed?: number;
+  phase?: number;
+  style?: PushWallStyle;
+  obstacleId?: string;
+}
+
+export type VortexPolarity = 'attract' | 'repel' | 'magnet_invert';
+
+export interface VortexWellSpec {
+  id: string;
+  center: [number, number, number];
+  radius: number;
+  /** Radial pull/push acceleration force strength (default 14.0) */
+  strength?: number;
+  polarity?: VortexPolarity;
+  affectsOnlyMagnetic?: boolean;
+  obstacleId?: string;
+}
+
+export interface CounterweightPairSpec {
+  id: string;
+  /** Resting top surface center of counterweight platform A [x, topY, z] */
+  platformA: [number, number, number];
+  /** Resting top surface center of linked platform B [x, topY, z] */
+  platformB: [number, number, number];
+  sizeA: [number, number, number];
+  sizeB: [number, number, number];
+  /** Vertical displacement magnitude (A descends by travelY, B ascends by travelY) */
+  travelY: number;
+  /** Mass needed on platformA (base ball=4.0, coin=+2.6, block=12.0) to counterbalance */
+  requiredDeltaMass: number;
+  /** If true, once a puzzleBlock rests on A, the pulley stays permanently latched */
+  latchOnBlock?: boolean;
+  hint?: string;
+  obstacleId?: string;
 }
 
 export interface LowGateSpec {
@@ -292,7 +486,9 @@ export interface LevelConfig {
   title: string;
   subtitle: string;
   themeColor?: string;
+  environmentTheme?: EnvironmentTheme;
   atmosphere?: LevelAtmosphereSpec;
+  stages?: LevelStageMarkerSpec[];
   spawn: [number, number, number];
   fallY: number;
   goal: {
@@ -319,6 +515,16 @@ export interface LevelConfig {
   puzzleBlocks?: PuzzleBlockSpec[];
   turntables?: TurntableSpec[];
   switches?: SwitchSpec[];
+  conveyors?: ConveyorBeltSpec[];
+  crumbleTiles?: CrumbleTileSpec[];
+  bumpers?: BumperSpec[];
+  portals?: PortalPairSpec[];
+  sequenceLocks?: SequenceLockSpec[];
+  surfaceZones?: SurfaceZoneSpec[];
+  tiltingBridges?: TiltingBridgeSpec[];
+  pushWalls?: PushWallSpec[];
+  vortexWells?: VortexWellSpec[];
+  counterweights?: CounterweightPairSpec[];
   checkpoints?: CheckpointSpec[];
   initialHint?: string;
 }
@@ -328,62 +534,95 @@ export const DEFAULT_ATMOSPHERES: Record<AtmospherePreset, LevelAtmosphereSpec> 
     preset: 'song_noon',
     skyColor: '#3a281c',
     fogColor: '#3a281c',
-    fogDensity: 0.0058,
+    fogDensity: 0.0048,
     sunColor: '#fff1d4',
-    sunIntensity: 2.75,
+    sunIntensity: 2.85,
     deskTint: '#c9a88e',
     ambientTint: '#d4e6ea',
-    label: '宋韵暖午 · 宣窗斜阳',
+    label: '晨曦书房 · 宣窗斜阳',
+  },
+  incense_pavilion: {
+    preset: 'incense_pavilion',
+    skyColor: '#3e2918',
+    fogColor: '#4c321d',
+    fogDensity: 0.0058,
+    sunColor: '#ffda98',
+    sunIntensity: 2.65,
+    deskTint: '#bf956a',
+    ambientTint: '#f2d3a8',
+    label: '博山熏阁 · 沉香琥珀',
   },
   moonlit_lantern: {
     preset: 'moonlit_lantern',
-    skyColor: '#161f33',
-    fogColor: '#1b263d',
-    fogDensity: 0.0072,
+    skyColor: '#131a2c',
+    fogColor: '#182138',
+    fogDensity: 0.0064,
     sunColor: '#b9d4ff',
     sunIntensity: 1.95,
     deskTint: '#8e849c',
     ambientTint: '#ffb978',
-    label: '月夜红灯 · 孤月照案',
+    label: '烛影夜廊 · 宫灯红映',
   },
   misty_rain: {
     preset: 'misty_rain',
-    skyColor: '#243638',
-    fogColor: '#2d4345',
-    fogDensity: 0.0086,
-    sunColor: '#d9eee8',
-    sunIntensity: 2.15,
-    deskTint: '#9db4ae',
-    ambientTint: '#b4d6d2',
-    label: '烟雨江南 · 青瓷岚雾',
+    skyColor: '#213538',
+    fogColor: '#2b4448',
+    fogDensity: 0.0068,
+    sunColor: '#d9f2ec',
+    sunIntensity: 2.25,
+    deskTint: '#9db8b2',
+    ambientTint: '#b4dcd6',
+    label: '汝窑水榭 · 天青烟雨',
+  },
+  autumn_bamboo: {
+    preset: 'autumn_bamboo',
+    skyColor: '#382018',
+    fogColor: '#4a291d',
+    fogDensity: 0.0056,
+    sunColor: '#ffc999',
+    sunIntensity: 2.75,
+    deskTint: '#be8a68',
+    ambientTint: '#f5be95',
+    label: '霜枫竹涧 · 丹霞秋林',
   },
   imperial_gold: {
     preset: 'imperial_gold',
-    skyColor: '#3c2516',
-    fogColor: '#482d1a',
-    fogDensity: 0.0055,
+    skyColor: '#322011',
+    fogColor: '#402916',
+    fogDensity: 0.0052,
     sunColor: '#ffe099',
-    sunIntensity: 3.1,
+    sunIntensity: 3.05,
     deskTint: '#d6ab74',
     ambientTint: '#ffe8b8',
-    label: '御书金殿 · 琉璃鎏金',
+    label: '典籍机枢 · 御府鎏金',
   },
   snow_plum: {
     preset: 'snow_plum',
-    skyColor: '#2b3544',
-    fogColor: '#3a4658',
-    fogDensity: 0.0076,
+    skyColor: '#253042',
+    fogColor: '#334157',
+    fogDensity: 0.0066,
     sunColor: '#eef5ff',
     sunIntensity: 2.45,
     deskTint: '#bcc8d8',
     ambientTint: '#dce8f6',
-    label: '雪落寒梅 · 素霜映墨',
+    label: '凌雪寒梅 · 素霜冰砚',
+  },
+  celestial_observatory: {
+    preset: 'celestial_observatory',
+    skyColor: '#121029',
+    fogColor: '#1b163b',
+    fogDensity: 0.0050,
+    sunColor: '#e8d8ff',
+    sunIntensity: 2.35,
+    deskTint: '#968bc2',
+    ambientTint: '#c8b4ff',
+    label: '九霄观星 · 紫微星轨',
   },
   cinnabar_dream: {
     preset: 'cinnabar_dream',
     skyColor: '#38191c',
     fogColor: '#4a2024',
-    fogDensity: 0.0068,
+    fogDensity: 0.0064,
     sunColor: '#ffd4b8',
     sunIntensity: 2.65,
     deskTint: '#cf9584',
@@ -392,10 +631,22 @@ export const DEFAULT_ATMOSPHERES: Record<AtmospherePreset, LevelAtmosphereSpec> 
   },
 };
 
+export const THEME_TO_ATMOSPHERE: Record<EnvironmentTheme, AtmospherePreset> = {
+  morning_study: 'song_noon',
+  incense_pavilion: 'incense_pavilion',
+  midnight_lantern: 'moonlit_lantern',
+  celadon_water_court: 'misty_rain',
+  autumn_bamboo_canyon: 'autumn_bamboo',
+  snow_plum_loft: 'snow_plum',
+  imperial_clockwork: 'imperial_gold',
+  celestial_observatory: 'celestial_observatory',
+};
+
 const VALID_PROPS = new Set<string>(['coin', 'cinnabar', 'paper', 'bamboo', 'celadon', 'magnet']);
 const VALID_SURFACES = new Set<string>(['wood', 'paper', 'bronze', 'brush', 'book', 'stone', 'bridge']);
 const VALID_ARCHETYPES = new Set<string>(PROCEDURAL_ARCHETYPES);
 const VALID_ATMOSPHERES = new Set<string>(Object.keys(DEFAULT_ATMOSPHERES));
+const VALID_ENV_THEMES = new Set<string>(Object.keys(THEME_TO_ATMOSPHERE));
 
 function isVec3(v: unknown): v is [number, number, number] {
   return Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
@@ -605,7 +856,14 @@ function normalizeSwitches(raw: unknown): SwitchSpec[] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw)) return [];
   const VALID_TRIG = new Set(['any', 'projectile', 'bump']);
-  const VALID_ACT = new Set(['reverse_wind', 'disable_wind', 'pause_piston', 'open_gate', 'extend_bridge']);
+  const VALID_ACT = new Set([
+    'reverse_wind',
+    'disable_wind',
+    'pause_piston',
+    'open_gate',
+    'extend_bridge',
+    'reverse_conveyor',
+  ]);
   const out: SwitchSpec[] = [];
   for (let i = 0; i < raw.length; i++) {
     const s = raw[i] as Record<string, unknown> | null;
@@ -631,6 +889,285 @@ function normalizeSwitches(raw: unknown): SwitchSpec[] | undefined {
       targetRot: isVec3(s.targetRot) ? s.targetRot : undefined,
       durationSec: isFiniteNum(s.durationSec) && s.durationSec > 0 ? clamp(s.durationSec, 1.5, 45.0) : undefined,
       hint: typeof s.hint === 'string' && s.hint.trim() ? s.hint.trim() : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeStages(raw: unknown): LevelStageMarkerSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: LevelStageMarkerSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const s = raw[i] as Record<string, unknown> | null;
+    if (!s || typeof s !== 'object' || !isVec3(s.position)) continue;
+    out.push({
+      obstacleId: typeof s.obstacleId === 'string' && s.obstacleId ? s.obstacleId : `OBS_${String(i + 1).padStart(3, '0')}`,
+      stageIndex: isFiniteNum(s.stageIndex) ? Math.max(1, Math.round(s.stageIndex)) : i + 1,
+      name: typeof s.name === 'string' && s.name.trim() ? s.name.trim() : `机枢 ${i + 1}`,
+      position: s.position,
+      radius: isFiniteNum(s.radius) ? clamp(s.radius, 1.5, 16.0) : 5.0,
+      hint: typeof s.hint === 'string' && s.hint.trim() ? s.hint.trim() : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeConveyors(raw: unknown): ConveyorBeltSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const STYLES = new Set(['silk_scroll', 'bamboo_roller', 'bronze_chain', 'star_stream']);
+  const out: ConveyorBeltSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i] as Record<string, unknown> | null;
+    if (!c || typeof c !== 'object' || !isVec3(c.position) || !isVec3(c.size) || !isVec3(c.velocity)) continue;
+    if (c.size[0] <= 0 || c.size[1] <= 0 || c.size[2] <= 0) continue;
+    out.push({
+      id: typeof c.id === 'string' && c.id ? c.id : `conveyor_${i + 1}`,
+      position: c.position,
+      size: c.size,
+      rotation: isVec3(c.rotation) ? c.rotation : undefined,
+      velocity: c.velocity,
+      reversibleBySwitch: typeof c.reversibleBySwitch === 'boolean' ? c.reversibleBySwitch : true,
+      style: STYLES.has(String(c.style)) ? (c.style as ConveyorStyle) : 'silk_scroll',
+      obstacleId: typeof c.obstacleId === 'string' ? c.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeCrumbleTiles(raw: unknown): CrumbleTileSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const STYLES = new Set(['xuan_paper', 'cracked_celadon', 'frost_glass', 'bamboo_slat']);
+  const out: CrumbleTileSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const t = raw[i] as Record<string, unknown> | null;
+    if (!t || typeof t !== 'object' || !isVec3(t.position) || !isVec3(t.size)) continue;
+    if (t.size[0] <= 0 || t.size[1] <= 0 || t.size[2] <= 0) continue;
+    out.push({
+      id: typeof t.id === 'string' && t.id ? t.id : `crumble_${i + 1}`,
+      position: t.position,
+      size: t.size,
+      rotation: isVec3(t.rotation) ? t.rotation : undefined,
+      delaySec: isFiniteNum(t.delaySec) ? clamp(t.delaySec, 0.25, 4.0) : 0.68,
+      respawnSec: isFiniteNum(t.respawnSec) ? clamp(t.respawnSec, 1.2, 12.0) : 3.6,
+      style: STYLES.has(String(t.style)) ? (t.style as CrumbleTileStyle) : 'xuan_paper',
+      obstacleId: typeof t.obstacleId === 'string' ? t.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeBumpers(raw: unknown): BumperSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const STYLES = new Set(['bronze_drum', 'jade_lotus', 'lantern_post', 'star_orb']);
+  const out: BumperSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const b = raw[i] as Record<string, unknown> | null;
+    if (!b || typeof b !== 'object' || !isVec3(b.position)) continue;
+    out.push({
+      id: typeof b.id === 'string' && b.id ? b.id : `bumper_${i + 1}`,
+      position: b.position,
+      radius: isFiniteNum(b.radius) ? clamp(b.radius, 0.35, 1.8) : 0.65,
+      height: isFiniteNum(b.height) ? clamp(b.height, 0.45, 2.2) : 0.95,
+      impulse: isFiniteNum(b.impulse) ? clamp(b.impulse, 4.0, 32.0) : 14.5,
+      style: STYLES.has(String(b.style)) ? (b.style as BumperStyle) : 'bronze_drum',
+      obstacleId: typeof b.obstacleId === 'string' ? b.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizePortals(raw: unknown): PortalPairSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: PortalPairSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const p = raw[i] as Record<string, unknown> | null;
+    if (!p || typeof p !== 'object' || !isVec3(p.entryPos) || !isVec3(p.exitPos)) continue;
+    out.push({
+      id: typeof p.id === 'string' && p.id ? p.id : `portal_${i + 1}`,
+      entryPos: p.entryPos,
+      exitPos: p.exitPos,
+      radius: isFiniteNum(p.radius) ? clamp(p.radius, 0.65, 2.4) : 1.05,
+      exitDir: isVec3(p.exitDir) ? p.exitDir : [0, 0, -1],
+      exitSpeed: isFiniteNum(p.exitSpeed) ? clamp(p.exitSpeed, 1.5, 18.0) : 6.2,
+      bidirectional: Boolean(p.bidirectional),
+      colorHex: isSafeColor(p.colorHex) ? p.colorHex.trim() : '#5be4d2',
+      hint: typeof p.hint === 'string' && p.hint.trim() ? p.hint.trim() : undefined,
+      obstacleId: typeof p.obstacleId === 'string' ? p.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeSequenceLocks(raw: unknown): SequenceLockSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: SequenceLockSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const s = raw[i] as Record<string, unknown> | null;
+    if (
+      !s ||
+      typeof s !== 'object' ||
+      !Array.isArray(s.nodes) ||
+      s.nodes.length < 2 ||
+      !isVec3(s.targetPos) ||
+      !isVec3(s.targetSize)
+    ) {
+      continue;
+    }
+    const nodes: SequenceLockNodeSpec[] = [];
+    for (let j = 0; j < s.nodes.length; j++) {
+      const n = s.nodes[j] as Record<string, unknown> | null;
+      if (!n || typeof n !== 'object' || !isVec3(n.position)) continue;
+      nodes.push({
+        id: typeof n.id === 'string' && n.id ? n.id : `node_${j + 1}`,
+        position: n.position,
+        label: typeof n.label === 'string' && n.label.trim() ? n.label.trim() : String(j + 1),
+        colorHex: isSafeColor(n.colorHex) ? n.colorHex.trim() : undefined,
+      });
+    }
+    if (nodes.length < 2) continue;
+    out.push({
+      id: typeof s.id === 'string' && s.id ? s.id : `seqlock_${i + 1}`,
+      nodes,
+      triggerRadius: isFiniteNum(s.triggerRadius) ? clamp(s.triggerRadius, 0.7, 2.5) : 1.15,
+      targetType: s.targetType === 'bridge' ? 'bridge' : 'gate',
+      targetPos: s.targetPos,
+      targetSize: s.targetSize,
+      targetRot: isVec3(s.targetRot) ? s.targetRot : undefined,
+      hint: typeof s.hint === 'string' && s.hint.trim() ? s.hint.trim() : undefined,
+      obstacleId: typeof s.obstacleId === 'string' ? s.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeSurfaceZones(raw: unknown): SurfaceZoneSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const KINDS = new Set(['ice', 'ink_mire', 'accel_strip', 'low_gravity']);
+  const out: SurfaceZoneSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const z = raw[i] as Record<string, unknown> | null;
+    if (!z || typeof z !== 'object' || !isVec3(z.center) || !isVec3(z.halfSize)) continue;
+    const kind: SurfaceZoneKind = KINDS.has(String(z.kind)) ? (z.kind as SurfaceZoneKind) : 'ice';
+    out.push({
+      id: typeof z.id === 'string' && z.id ? z.id : `surfzone_${i + 1}`,
+      kind,
+      center: z.center,
+      halfSize: z.halfSize,
+      direction: isVec3(z.direction) ? z.direction : undefined,
+      strength: isFiniteNum(z.strength) ? clamp(z.strength, 0.1, 30.0) : 1.0,
+      label: typeof z.label === 'string' && z.label.trim() ? z.label.trim() : undefined,
+      obstacleId: typeof z.obstacleId === 'string' ? z.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeTiltingBridges(raw: unknown): TiltingBridgeSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const STYLES = new Set(['huali_cam', 'celadon_slab', 'bamboo_wave', 'star_plank']);
+  const out: TiltingBridgeSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const b = raw[i] as Record<string, unknown> | null;
+    if (!b || typeof b !== 'object' || !isVec3(b.pivot) || !isVec3(b.size)) continue;
+    if (b.size[0] <= 0 || b.size[1] <= 0 || b.size[2] <= 0) continue;
+    out.push({
+      id: typeof b.id === 'string' && b.id ? b.id : `tiltbridge_${i + 1}`,
+      pivot: b.pivot,
+      size: b.size,
+      axis: b.axis === 'z' ? 'z' : 'x',
+      maxAngle: isFiniteNum(b.maxAngle) ? clamp(Math.abs(b.maxAngle), 0.05, 0.45) : 0.24,
+      speed: isFiniteNum(b.speed) ? clamp(Math.abs(b.speed), 0.2, 4.0) : 1.35,
+      phase: isFiniteNum(b.phase) ? b.phase : 0,
+      style: STYLES.has(String(b.style)) ? (b.style as TiltingBridgeStyle) : 'huali_cam',
+      obstacleId: typeof b.obstacleId === 'string' ? b.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizePushWalls(raw: unknown): PushWallSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const STYLES = new Set(['book_press', 'bronze_ram', 'jade_slider', 'bamboo_gate']);
+  const out: PushWallSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const w = raw[i] as Record<string, unknown> | null;
+    if (!w || typeof w !== 'object' || !isVec3(w.basePos) || !isVec3(w.size) || !isFiniteNum(w.travel)) continue;
+    if (w.size[0] <= 0 || w.size[1] <= 0 || w.size[2] <= 0) continue;
+    out.push({
+      id: typeof w.id === 'string' && w.id ? w.id : `pushwall_${i + 1}`,
+      basePos: w.basePos,
+      size: w.size,
+      axis: w.axis === 'z' ? 'z' : 'x',
+      travel: clamp(Math.abs(w.travel), 0.3, 9.0),
+      speed: isFiniteNum(w.speed) ? clamp(Math.abs(w.speed), 0.3, 4.5) : 1.5,
+      phase: isFiniteNum(w.phase) ? w.phase : 0,
+      style: STYLES.has(String(w.style)) ? (w.style as PushWallStyle) : 'book_press',
+      obstacleId: typeof w.obstacleId === 'string' ? w.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeVortexWells(raw: unknown): VortexWellSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const POL = new Set(['attract', 'repel', 'magnet_invert']);
+  const out: VortexWellSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const v = raw[i] as Record<string, unknown> | null;
+    if (!v || typeof v !== 'object' || !isVec3(v.center) || !isFiniteNum(v.radius)) continue;
+    out.push({
+      id: typeof v.id === 'string' && v.id ? v.id : `vortex_${i + 1}`,
+      center: v.center,
+      radius: clamp(v.radius, 1.2, 10.0),
+      strength: isFiniteNum(v.strength) ? clamp(v.strength, 2.0, 36.0) : 14.0,
+      polarity: POL.has(String(v.polarity)) ? (v.polarity as VortexPolarity) : 'attract',
+      affectsOnlyMagnetic: Boolean(v.affectsOnlyMagnetic),
+      obstacleId: typeof v.obstacleId === 'string' ? v.obstacleId : undefined,
+    });
+  }
+  return out;
+}
+
+function normalizeCounterweights(raw: unknown): CounterweightPairSpec[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return [];
+  const out: CounterweightPairSpec[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i] as Record<string, unknown> | null;
+    if (
+      !c ||
+      typeof c !== 'object' ||
+      !isVec3(c.platformA) ||
+      !isVec3(c.platformB) ||
+      !isVec3(c.sizeA) ||
+      !isVec3(c.sizeB) ||
+      !isFiniteNum(c.travelY)
+    ) {
+      continue;
+    }
+    if (c.sizeA[0] <= 0 || c.sizeA[1] <= 0 || c.sizeA[2] <= 0) continue;
+    if (c.sizeB[0] <= 0 || c.sizeB[1] <= 0 || c.sizeB[2] <= 0) continue;
+    out.push({
+      id: typeof c.id === 'string' && c.id ? c.id : `counterweight_${i + 1}`,
+      platformA: c.platformA,
+      platformB: c.platformB,
+      sizeA: c.sizeA,
+      sizeB: c.sizeB,
+      travelY: clamp(c.travelY, -7.5, 7.5),
+      requiredDeltaMass: isFiniteNum(c.requiredDeltaMass) ? clamp(c.requiredDeltaMass, 1.0, 24.0) : 8.5,
+      latchOnBlock: typeof c.latchOnBlock === 'boolean' ? c.latchOnBlock : true,
+      hint: typeof c.hint === 'string' && c.hint.trim() ? c.hint.trim() : undefined,
+      obstacleId: typeof c.obstacleId === 'string' ? c.obstacleId : undefined,
     });
   }
   return out;
@@ -728,7 +1265,11 @@ export function validateLevelConfig(raw: unknown): { ok: true; data: LevelConfig
     landmarks: Array.isArray(obj.landmarks) ? (obj.landmarks as LandmarkDecorSpec[]) : [],
   };
 
+  if (typeof obj.environmentTheme === 'string' && VALID_ENV_THEMES.has(obj.environmentTheme)) {
+    normalized.environmentTheme = obj.environmentTheme as EnvironmentTheme;
+  }
   if (obj.atmosphere !== undefined) normalized.atmosphere = normalizeAtmosphere(obj.atmosphere);
+  if (obj.stages !== undefined) normalized.stages = normalizeStages(obj.stages);
   if (obj.sweepers !== undefined) normalized.sweepers = normalizeSweepers(obj.sweepers);
   if (obj.seesaws !== undefined) normalized.seesaws = normalizeSeesaws(obj.seesaws);
   if (obj.shuttles !== undefined) normalized.shuttles = normalizeShuttles(obj.shuttles);
@@ -737,6 +1278,16 @@ export function validateLevelConfig(raw: unknown): { ok: true; data: LevelConfig
   if (obj.puzzleBlocks !== undefined) normalized.puzzleBlocks = normalizePuzzleBlocks(obj.puzzleBlocks);
   if (obj.turntables !== undefined) normalized.turntables = normalizeTurntables(obj.turntables);
   if (obj.switches !== undefined) normalized.switches = normalizeSwitches(obj.switches);
+  if (obj.conveyors !== undefined) normalized.conveyors = normalizeConveyors(obj.conveyors);
+  if (obj.crumbleTiles !== undefined) normalized.crumbleTiles = normalizeCrumbleTiles(obj.crumbleTiles);
+  if (obj.bumpers !== undefined) normalized.bumpers = normalizeBumpers(obj.bumpers);
+  if (obj.portals !== undefined) normalized.portals = normalizePortals(obj.portals);
+  if (obj.sequenceLocks !== undefined) normalized.sequenceLocks = normalizeSequenceLocks(obj.sequenceLocks);
+  if (obj.surfaceZones !== undefined) normalized.surfaceZones = normalizeSurfaceZones(obj.surfaceZones);
+  if (obj.tiltingBridges !== undefined) normalized.tiltingBridges = normalizeTiltingBridges(obj.tiltingBridges);
+  if (obj.pushWalls !== undefined) normalized.pushWalls = normalizePushWalls(obj.pushWalls);
+  if (obj.vortexWells !== undefined) normalized.vortexWells = normalizeVortexWells(obj.vortexWells);
+  if (obj.counterweights !== undefined) normalized.counterweights = normalizeCounterweights(obj.counterweights);
   if (obj.customProps !== undefined) normalized.customProps = normalizeCustomProps(obj.customProps);
   if (obj.customDecor !== undefined) normalized.customDecor = normalizeCustomDecor(obj.customDecor);
 

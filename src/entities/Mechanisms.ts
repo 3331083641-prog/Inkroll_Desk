@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import { PhysicsWorld, RAPIER, eulerToQuat } from '../core/PhysicsWorld';
 import { INTERACTION_GROUPS } from '../core/physicsConfig';
 import type { CompoundInkBall } from '../core/CompoundInkBall';
+import type {
+  BumperStyle,
+  ConveyorStyle,
+  CrumbleTileStyle,
+  PushWallStyle,
+  SequenceLockNodeSpec,
+  SurfaceZoneKind,
+  TiltingBridgeStyle,
+  VortexPolarity,
+} from '../levels/schema';
 
 let cachedSoftSpriteTex: THREE.CanvasTexture | null = null;
 
@@ -287,7 +297,189 @@ export interface TurntableRuntime {
   collider: RAPIER.Collider;
 }
 
-export type SwitchActionType = 'reverse_wind' | 'disable_wind' | 'pause_piston' | 'open_gate' | 'extend_bridge';
+export type SwitchActionType =
+  | 'reverse_wind'
+  | 'disable_wind'
+  | 'pause_piston'
+  | 'open_gate'
+  | 'extend_bridge'
+  | 'reverse_conveyor';
+
+export interface ConveyorBeltRuntime {
+  id: string;
+  position: THREE.Vector3;
+  size: [number, number, number];
+  rotation: [number, number, number];
+  velocity: THREE.Vector3;
+  baseVelocity: THREE.Vector3;
+  reversibleBySwitch: boolean;
+  reversed: boolean;
+  style: ConveyorStyle;
+  group: THREE.Group;
+  stripeTex: THREE.CanvasTexture;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+}
+
+export interface CrumbleTileRuntime {
+  id: string;
+  position: THREE.Vector3;
+  size: [number, number, number];
+  rotation: [number, number, number];
+  delaySec: number;
+  respawnSec: number;
+  style: CrumbleTileStyle;
+  state: 'solid' | 'shaking' | 'fallen';
+  stateTimer: number;
+  group: THREE.Group;
+  deckMat: THREE.MeshPhysicalMaterial;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+}
+
+export interface BumperRuntime {
+  id: string;
+  position: THREE.Vector3;
+  radius: number;
+  height: number;
+  impulse: number;
+  style: BumperStyle;
+  group: THREE.Group;
+  glowMat: THREE.MeshPhysicalMaterial;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+  pulseTimer: number;
+  hitCooldown: number;
+}
+
+export interface PortalPairRuntime {
+  id: string;
+  entryPos: THREE.Vector3;
+  exitPos: THREE.Vector3;
+  radius: number;
+  exitDir: THREE.Vector3;
+  exitSpeed: number;
+  bidirectional: boolean;
+  colorHex: string;
+  hint?: string;
+  entryGroup: THREE.Group;
+  exitGroup: THREE.Group;
+  entryRing: THREE.Mesh;
+  exitRing: THREE.Mesh;
+  cooldown: number;
+}
+
+export interface SequenceLockNodeRuntime {
+  id: string;
+  position: THREE.Vector3;
+  label: string;
+  baseColor: number;
+  group: THREE.Group;
+  ringMat: THREE.MeshPhysicalMaterial;
+  beaconMesh: THREE.Mesh;
+  lit: boolean;
+}
+
+export interface SequenceLockRuntime {
+  id: string;
+  nodes: SequenceLockNodeRuntime[];
+  triggerRadius: number;
+  targetType: 'gate' | 'bridge';
+  hint?: string;
+  nextIndex: number;
+  solved: boolean;
+  errorFlashTimer: number;
+  nodeCooldown: number;
+  lastWrongNodeIdx: number;
+  actuator: LinkedActuatorRuntime;
+}
+
+export interface SurfaceZoneRuntime {
+  id: string;
+  kind: SurfaceZoneKind;
+  center: THREE.Vector3;
+  halfSize: THREE.Vector3;
+  direction: THREE.Vector3;
+  strength: number;
+  label: string;
+  group: THREE.Group;
+  overlayTex?: THREE.CanvasTexture;
+  particles?: THREE.Points;
+}
+
+export interface TiltingBridgeRuntime {
+  id: string;
+  pivot: THREE.Vector3;
+  size: [number, number, number];
+  axis: 'x' | 'z';
+  maxAngle: number;
+  speed: number;
+  phase: number;
+  style: TiltingBridgeStyle;
+  angle: number;
+  deckGroup: THREE.Group;
+  supportGroup: THREE.Group;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+}
+
+export interface PushWallRuntime {
+  id: string;
+  basePos: THREE.Vector3;
+  size: [number, number, number];
+  axis: 'x' | 'z';
+  travel: number;
+  speed: number;
+  phase: number;
+  style: PushWallStyle;
+  currentPos: THREE.Vector3;
+  prevPos: THREE.Vector3;
+  wallGroup: THREE.Group;
+  railGroup: THREE.Group;
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+  hitCooldown: number;
+}
+
+export interface VortexWellRuntime {
+  id: string;
+  center: THREE.Vector3;
+  radius: number;
+  strength: number;
+  polarity: VortexPolarity;
+  affectsOnlyMagnetic: boolean;
+  group: THREE.Group;
+  swirlGroup: THREE.Group;
+  ringMat: THREE.MeshPhysicalMaterial;
+}
+
+export interface CounterweightPairRuntime {
+  id: string;
+  platformA: THREE.Vector3;
+  platformB: THREE.Vector3;
+  sizeA: [number, number, number];
+  sizeB: [number, number, number];
+  travelY: number;
+  requiredDeltaMass: number;
+  latchOnBlock: boolean;
+  hint?: string;
+  progress: number; // 0 = rest, 1 = A down by travelY & B up by travelY
+  latched: boolean;
+  active: boolean;
+  currentTopA: number;
+  currentTopB: number;
+  archGroup: THREE.Group;
+  groupA: THREE.Group;
+  groupB: THREE.Group;
+  ropeA: THREE.Mesh;
+  ropeB: THREE.Mesh;
+  glowMatA: THREE.MeshPhysicalMaterial;
+  glowMatB: THREE.MeshPhysicalMaterial;
+  bodyA: RAPIER.RigidBody;
+  colliderA: RAPIER.Collider;
+  bodyB: RAPIER.RigidBody;
+  colliderB: RAPIER.Collider;
+}
 
 export interface SwitchRuntime {
   id: string;
@@ -328,6 +520,12 @@ export interface MechanismUpdateCallbacks {
   onBlockLocked?: (blockId: string, targetType: 'gate' | 'bridge' | 'none', hint?: string) => void;
   onBlockRespawned?: (blockId: string) => void;
   onSwitchTriggered?: (switchId: string, action: SwitchActionType, activated: boolean, durationSec?: number, hint?: string) => void;
+  onCrumbleTile?: (tileId: string, dropped: boolean) => void;
+  onBumperHit?: (bumperId: string) => void;
+  onPortalWarp?: (portalId: string, hint?: string) => void;
+  onSequenceStep?: (lockId: string, stepIndex: number, total: number, complete: boolean, hint?: string) => void;
+  onSequenceReset?: (lockId: string) => void;
+  onCounterweightShift?: (pairId: string, active: boolean, hint?: string) => void;
 }
 
 export class MechanismSystem {
@@ -346,6 +544,16 @@ export class MechanismSystem {
   public puzzleBlocks: PuzzleBlockRuntime[] = [];
   public turntables: TurntableRuntime[] = [];
   public switches: SwitchRuntime[] = [];
+  public conveyors: ConveyorBeltRuntime[] = [];
+  public crumbleTiles: CrumbleTileRuntime[] = [];
+  public bumpers: BumperRuntime[] = [];
+  public portals: PortalPairRuntime[] = [];
+  public sequenceLocks: SequenceLockRuntime[] = [];
+  public surfaceZones: SurfaceZoneRuntime[] = [];
+  public tiltingBridges: TiltingBridgeRuntime[] = [];
+  public pushWalls: PushWallRuntime[] = [];
+  public vortexWells: VortexWellRuntime[] = [];
+  public counterweights: CounterweightPairRuntime[] = [];
 
   private scene: THREE.Scene;
   private physics: PhysicsWorld;
@@ -2464,6 +2672,13 @@ export class MechanismSystem {
         if (sw.targetIds.length > 0 && !sw.targetIds.includes(pt.id)) continue;
         pt.paused = enabled;
       }
+    } else if (sw.action === 'reverse_conveyor') {
+      for (const cv of this.conveyors) {
+        if (sw.targetIds.length > 0 && !sw.targetIds.includes(cv.id)) continue;
+        if (!cv.reversibleBySwitch) continue;
+        cv.reversed = enabled;
+        cv.velocity.copy(cv.baseVelocity).multiplyScalar(enabled ? -1 : 1);
+      }
     }
   }
 
@@ -2483,8 +2698,8 @@ export class MechanismSystem {
     if (sw.durationSec && sw.durationSec > 0) {
       sw.activated = true;
       sw.activeTimer = sw.durationSec;
-    } else if (sw.action === 'reverse_wind') {
-      // Wind-reversing valve toggles cleanly between headwind & tailwind!
+    } else if (sw.action === 'reverse_wind' || sw.action === 'reverse_conveyor') {
+      // Wind-reversing and conveyor-reversing valves toggle cleanly!
       sw.activated = !sw.activated;
     } else {
       sw.activated = true;
@@ -2492,6 +2707,1204 @@ export class MechanismSystem {
 
     this.applySwitchEffect(sw, sw.activated);
     return { triggered: true, sw };
+  }
+
+  // ============================================================================
+  // V6 10 BRAND-NEW INTERACTIVE PHYSICS & PUZZLE MECHANISMS
+  // (Conveyors, Crumble Tiles, Bumpers, Portals, Sequence Locks,
+  //  Surface Zones, Tilting Bridges, Push Walls, Vortex Wells, Counterweights)
+  // ============================================================================
+
+  private makeChevronStripTexture(bgHex: string, fgHex: string, accentHex: string): THREE.CanvasTexture {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = bgHex;
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = fgHex;
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const yOff of [28, 92]) {
+      ctx.beginPath();
+      ctx.moveTo(22, yOff + 22);
+      ctx.lineTo(64, yOff - 14);
+      ctx.lineTo(106, yOff + 22);
+      ctx.stroke();
+    }
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 0, 10, 128);
+    ctx.fillRect(118, 0, 10, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  private makeGlyphBadgeTexture(label: string, fgHex: string, bgHex: string): THREE.CanvasTexture {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d')!;
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.beginPath();
+    ctx.arc(64, 64, 56, 0, Math.PI * 2);
+    ctx.fillStyle = bgHex;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = fgHex;
+    ctx.stroke();
+    ctx.fillStyle = fgHex;
+    ctx.font = 'bold 54px "STKaiti", "KaiTi", "Microsoft YaHei", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label.slice(0, 2), 64, 66);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  /** V6 Mechanism 1: Animated Directional Conveyor Belt (`conveyors`) */
+  public addConveyor(
+    id: string,
+    position: [number, number, number],
+    size: [number, number, number],
+    velocity: [number, number, number],
+    opts: {
+      rotation?: [number, number, number];
+      reversibleBySwitch?: boolean;
+      style?: ConveyorStyle;
+    } = {}
+  ): void {
+    const rot = opts.rotation ?? [0, 0, 0];
+    const style: ConveyorStyle = opts.style ?? 'silk_scroll';
+    const [w, h, l] = size;
+
+    const palette: Record<ConveyorStyle, [string, string, string, number]> = {
+      silk_scroll: ['#e8dcc2', '#b8422b', '#7da2a5', 0x4b261b],
+      bamboo_roller: ['#6e8554', '#d8e3b8', '#485a35', 0x3b2a19],
+      bronze_chain: ['#3c3123', '#d8a94c', '#8a6830', 0x2a1f16],
+      star_stream: ['#211a44', '#a8d8ff', '#e4b8ff', 0x2d2458],
+    };
+    const [bg, fg, acc, frameHex] = palette[style];
+    const stripeTex = this.makeChevronStripTexture(bg, fg, acc);
+    const velVec = new THREE.Vector3(...velocity);
+    const flowAlongX = Math.abs(velVec.x) > Math.abs(velVec.z);
+    if (flowAlongX) {
+      stripeTex.center.set(0.5, 0.5);
+      stripeTex.rotation = velVec.x >= 0 ? -Math.PI / 2 : Math.PI / 2;
+      stripeTex.repeat.set(Math.max(1, Math.round(l / 1.8)), Math.max(1, Math.round(w / 1.8)));
+    } else {
+      stripeTex.center.set(0.5, 0.5);
+      stripeTex.rotation = velVec.z <= 0 ? 0 : Math.PI;
+      stripeTex.repeat.set(Math.max(1, Math.round(w / 1.8)), Math.max(1, Math.round(l / 1.8)));
+    }
+
+    const group = new THREE.Group();
+    group.position.set(...position);
+    group.rotation.set(rot[0], rot[1], rot[2]);
+
+    const beltMat = new THREE.MeshPhysicalMaterial({
+      map: stripeTex,
+      roughness: style === 'star_stream' ? 0.25 : 0.62,
+      metalness: style === 'bronze_chain' ? 0.55 : 0.08,
+      emissive: style === 'star_stream' ? new THREE.Color(0x526ce8) : new THREE.Color(0x000000),
+      emissiveIntensity: style === 'star_stream' ? 0.55 : 0,
+      clearcoat: style === 'silk_scroll' ? 0.12 : 0.36,
+    });
+    const frameMat = new THREE.MeshPhysicalMaterial({
+      color: frameHex,
+      roughness: 0.36,
+      metalness: style === 'bronze_chain' ? 0.72 : 0.16,
+      clearcoat: 0.4,
+    });
+    const rollerMat = new THREE.MeshStandardMaterial({ color: 0xb28b4c, roughness: 0.32, metalness: 0.84 });
+
+    const beltMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), beltMat);
+    beltMesh.castShadow = true;
+    beltMesh.receiveShadow = true;
+    group.add(beltMesh);
+
+    // Side rails & bronze end rollers
+    if (flowAlongX) {
+      for (const sz of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.08, 0.16), frameMat);
+        rail.position.set(0, 0.02, sz * (l * 0.5 + 0.06));
+        rail.castShadow = true;
+        group.add(rail);
+      }
+      for (const sx of [-1, 1]) {
+        const roller = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.55, h * 0.55, l + 0.26, 12), rollerMat);
+        roller.rotation.x = Math.PI / 2;
+        roller.position.set(sx * (w * 0.5), 0, 0);
+        group.add(roller);
+      }
+    } else {
+      for (const sx of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, h + 0.08, l + 0.12), frameMat);
+        rail.position.set(sx * (w * 0.5 + 0.06), 0.02, 0);
+        rail.castShadow = true;
+        group.add(rail);
+      }
+      for (const sz of [-1, 1]) {
+        const roller = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.55, h * 0.55, w + 0.26, 12), rollerMat);
+        roller.rotation.z = Math.PI / 2;
+        roller.position.set(0, 0, sz * (l * 0.5));
+        group.add(roller);
+      }
+    }
+    this.scene.add(group);
+
+    const { body, collider } = this.physics.createStaticBox(w * 0.5, h * 0.5, l * 0.5, position, rot, {
+      friction: 0.85,
+      borderRadius: 0.022,
+      tag: { kind: 'track', surface: style === 'bronze_chain' ? 'bronze' : 'paper' },
+    });
+
+    this.conveyors.push({
+      id,
+      position: new THREE.Vector3(...position),
+      size,
+      rotation: rot,
+      velocity: velVec.clone(),
+      baseVelocity: velVec.clone(),
+      reversibleBySwitch: opts.reversibleBySwitch !== false,
+      reversed: false,
+      style,
+      group,
+      stripeTex,
+      body,
+      collider,
+    });
+  }
+
+  /** V6 Mechanism 2: Fragile Timed Crumble Tiles (`crumbleTiles`) — shakes, drops, respawns cleanly (0 collider leak!) */
+  public addCrumbleTile(
+    id: string,
+    position: [number, number, number],
+    size: [number, number, number],
+    opts: {
+      rotation?: [number, number, number];
+      delaySec?: number;
+      respawnSec?: number;
+      style?: CrumbleTileStyle;
+    } = {}
+  ): void {
+    const rot = opts.rotation ?? [0, 0, 0];
+    const style: CrumbleTileStyle = opts.style ?? 'xuan_paper';
+    const [w, h, l] = size;
+
+    const colors: Record<CrumbleTileStyle, { base: number; trim: number; rough: number; coat: number }> = {
+      xuan_paper: { base: 0xefe3c6, trim: 0x7b4c2e, rough: 0.82, coat: 0.05 },
+      cracked_celadon: { base: 0x9ac1c2, trim: 0x4b6e72, rough: 0.24, coat: 0.85 },
+      frost_glass: { base: 0xd4ecff, trim: 0x7eaac8, rough: 0.14, coat: 0.95 },
+      bamboo_slat: { base: 0x8ea367, trim: 0x4e3522, rough: 0.54, coat: 0.22 },
+    };
+    const pal = colors[style];
+
+    const group = new THREE.Group();
+    group.position.set(...position);
+    group.rotation.set(rot[0], rot[1], rot[2]);
+
+    const deckMat = new THREE.MeshPhysicalMaterial({
+      color: pal.base,
+      roughness: pal.rough,
+      metalness: 0.05,
+      clearcoat: pal.coat,
+      clearcoatRoughness: 0.16,
+      transparent: true,
+      opacity: style === 'frost_glass' ? 0.88 : 1.0,
+    });
+    const trimMat = new THREE.MeshStandardMaterial({ color: pal.trim, roughness: 0.45, metalness: 0.22 });
+
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), deckMat);
+    slab.castShadow = true;
+    slab.receiveShadow = true;
+    group.add(slab);
+
+    // Subtle hairline fracture lines / bamboo slat trim so players instantly recognize fragile platforms!
+    const crack1 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h + 0.014, 0.055), trimMat);
+    crack1.rotation.y = 0.42;
+    const crack2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, h + 0.014, 0.045), trimMat);
+    crack2.rotation.y = -0.68;
+    crack2.position.set(w * 0.1, 0, l * 0.08);
+    group.add(crack1, crack2);
+    this.scene.add(group);
+
+    // Kinematic body moves cleanly far below floor when fallen (1:1 invariant collider count!)
+    const quat = eulerToQuat(rot[0], rot[1], rot[2]);
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased()
+        .setTranslation(position[0], position[1], position[2])
+        .setRotation(quat)
+    );
+    const br = Math.min(0.022, w * 0.1, h * 0.1, l * 0.1);
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.roundCuboid(
+        Math.max(0.08, w * 0.5 - br),
+        Math.max(0.05, h * 0.5 - br),
+        Math.max(0.08, l * 0.5 - br),
+        br
+      )
+        .setFriction(style === 'frost_glass' ? 0.35 : 0.82)
+        .setRestitution(0.08)
+        .setCollisionGroups(INTERACTION_GROUPS.WORLD)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: style === 'xuan_paper' ? 'paper' : 'stone' });
+
+    this.crumbleTiles.push({
+      id,
+      position: new THREE.Vector3(...position),
+      size,
+      rotation: rot,
+      delaySec: opts.delaySec ?? 0.68,
+      respawnSec: opts.respawnSec ?? 3.6,
+      style,
+      state: 'solid',
+      stateTimer: 0,
+      group,
+      deckMat,
+      body,
+      collider,
+    });
+  }
+
+  /** V6 Mechanism 3: Elastic Radial Rebound Bumpers (`bumpers`) */
+  public addBumper(
+    id: string,
+    position: [number, number, number],
+    opts: {
+      radius?: number;
+      height?: number;
+      impulse?: number;
+      style?: BumperStyle;
+    } = {}
+  ): void {
+    const radius = opts.radius ?? 0.65;
+    const height = opts.height ?? 0.95;
+    const impulse = opts.impulse ?? 14.5;
+    const style: BumperStyle = opts.style ?? 'bronze_drum';
+
+    const styles: Record<BumperStyle, { body: number; glow: number; metal: number }> = {
+      bronze_drum: { body: 0x8f2d22, glow: 0xf4be52, metal: 0.45 },
+      jade_lotus: { body: 0x4c8a85, glow: 0x7ff5d4, metal: 0.18 },
+      lantern_post: { body: 0x5c2419, glow: 0xffa64d, metal: 0.25 },
+      star_orb: { body: 0x342a68, glow: 0xb6a4ff, metal: 0.55 },
+    };
+    const st = styles[style];
+
+    const group = new THREE.Group();
+    group.position.set(position[0], position[1], position[2]);
+
+    const bodyMat = new THREE.MeshPhysicalMaterial({
+      color: st.body,
+      roughness: 0.28,
+      metalness: st.metal,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.16,
+    });
+    const glowMat = new THREE.MeshPhysicalMaterial({
+      color: st.glow,
+      emissive: new THREE.Color(st.glow),
+      emissiveIntensity: 1.35,
+      roughness: 0.2,
+      metalness: 0.2,
+      clearcoat: 0.85,
+    });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb48c46, roughness: 0.3, metalness: 0.85 });
+
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.05, radius * 1.12, 0.16, 16), bronzeMat);
+    plinth.position.y = 0.08;
+    plinth.castShadow = true;
+    group.add(plinth);
+
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.96, radius * 0.96, height * 0.74, 20), bodyMat);
+    drum.position.y = height * 0.48;
+    drum.castShadow = true;
+    drum.receiveShadow = true;
+    group.add(drum);
+
+    const elasticBand = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.98, 0.095, 10, 24), glowMat);
+    elasticBand.rotation.x = Math.PI / 2;
+    elasticBand.position.y = height * 0.52;
+    group.add(elasticBand);
+
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.78, radius * 0.92, 0.12, 16), bronzeMat);
+    cap.position.y = height * 0.90;
+    cap.castShadow = true;
+    group.add(cap);
+
+    this.scene.add(group);
+
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(position[0], position[1] + height * 0.5, position[2])
+    );
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.cylinder(height * 0.5, radius)
+        .setFriction(0.15)
+        .setRestitution(0.92)
+        .setCollisionGroups(INTERACTION_GROUPS.MECHANISM)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: 'bronze' });
+
+    this.bumpers.push({
+      id,
+      position: new THREE.Vector3(...position),
+      radius,
+      height,
+      impulse,
+      style,
+      group,
+      glowMat,
+      body,
+      collider,
+      pulseTimer: 0,
+      hitCooldown: 0,
+    });
+  }
+
+  /** V6 Mechanism 4: Paired Ink-Mirror / Taiji Spatial Portals (`portals`) */
+  public addPortalPair(
+    id: string,
+    entryPos: [number, number, number],
+    exitPos: [number, number, number],
+    opts: {
+      radius?: number;
+      exitDir?: [number, number, number];
+      exitSpeed?: number;
+      bidirectional?: boolean;
+      colorHex?: string;
+      hint?: string;
+    } = {}
+  ): void {
+    const radius = opts.radius ?? 1.05;
+    const exitDir = new THREE.Vector3(...(opts.exitDir ?? [0, 0, -1]));
+    if (exitDir.lengthSq() < 1e-4) exitDir.set(0, 0, -1);
+    exitDir.normalize();
+    const exitSpeed = opts.exitSpeed ?? 6.2;
+    const bidirectional = Boolean(opts.bidirectional);
+    const colorHex = opts.colorHex ?? '#5be4d2';
+
+    const buildGateVisual = (pos: [number, number, number], isExitOnly: boolean) => {
+      const g = new THREE.Group();
+      // Auto-detect whether entryPos/exitPos was authored at floorTopY (default convention)
+      // OR at ring center floorTopY + 1.0: sample ground directly beneath pos!
+      const gHit = this.physics.sampleGroundSupport(pos[0], pos[1] + 0.6, pos[2], 2.2);
+      const isFloatingRingCenter = Boolean(gHit && pos[1] - gHit.groundY > 0.55);
+      const floorY = isFloatingRingCenter && gHit ? gHit.groundY : pos[1];
+      g.position.set(pos[0], floorY, pos[2]);
+      const col = new THREE.Color(colorHex);
+      if (isExitOnly) col.offsetHSL(0.08, 0, 0.05);
+
+      const frameMat = new THREE.MeshPhysicalMaterial({
+        color: 0x3b2218,
+        roughness: 0.32,
+        metalness: 0.35,
+        clearcoat: 0.55,
+      });
+      const ringMat = new THREE.MeshPhysicalMaterial({
+        color: col,
+        emissive: col,
+        emissiveIntensity: 1.9,
+        roughness: 0.15,
+      });
+      const discMat = new THREE.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.28,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.02, radius * 1.12, 0.12, 24), frameMat);
+      base.position.y = 0.06;
+      base.receiveShadow = true;
+      g.add(base);
+
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.92, 0.095, 10, 32), frameMat);
+      arch.position.y = radius * 0.96;
+      arch.castShadow = true;
+      g.add(arch);
+
+      const glowRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.80, 0.055, 8, 28), ringMat);
+      glowRing.position.y = radius * 0.96;
+      g.add(glowRing);
+
+      const vortexDisc = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.76, 24), discMat);
+      vortexDisc.position.y = radius * 0.96;
+      g.add(vortexDisc);
+
+      // Orient gate face roughly toward exitDir XZ so players clearly see the exit direction!
+      g.rotation.y = Math.atan2(exitDir.x, exitDir.z);
+      this.scene.add(g);
+      return { g, glowRing };
+    };
+
+    const entryVis = buildGateVisual(entryPos, false);
+    const exitVis = buildGateVisual(exitPos, !bidirectional);
+
+    this.portals.push({
+      id,
+      entryPos: new THREE.Vector3(...entryPos),
+      exitPos: new THREE.Vector3(...exitPos),
+      radius,
+      exitDir,
+      exitSpeed,
+      bidirectional,
+      colorHex,
+      hint: opts.hint,
+      entryGroup: entryVis.g,
+      exitGroup: exitVis.g,
+      entryRing: entryVis.glowRing,
+      exitRing: exitVis.glowRing,
+      cooldown: 0,
+    });
+  }
+
+  /** V6 Mechanism 5: Ordered Multi-Node Sequence Puzzle Locks (`sequenceLocks`) */
+  public addSequenceLock(
+    id: string,
+    nodes: SequenceLockNodeSpec[],
+    targetType: 'gate' | 'bridge',
+    targetPos: [number, number, number],
+    targetSize: [number, number, number],
+    opts: {
+      triggerRadius?: number;
+      targetRot?: [number, number, number];
+      hint?: string;
+      woodMat?: THREE.Material;
+      bridgeMat?: THREE.Material;
+    } = {}
+  ): void {
+    const triggerRadius = opts.triggerRadius ?? 1.15;
+    const defaultColors = ['#4fc49b', '#e5a83b', '#c94c38', '#689de8', '#b77ef2'];
+    const nodeRuntimes: SequenceLockNodeRuntime[] = [];
+
+    nodes.forEach((n, idx) => {
+      const hexStr = n.colorHex ?? defaultColors[idx % defaultColors.length];
+      const baseColor = new THREE.Color(hexStr).getHex();
+      const group = new THREE.Group();
+      group.position.set(n.position[0], n.position[1], n.position[2]);
+
+      const padMat = new THREE.MeshPhysicalMaterial({
+        color: 0x3b2419,
+        roughness: 0.36,
+        metalness: 0.28,
+        clearcoat: 0.45,
+      });
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(triggerRadius * 0.88, triggerRadius * 0.96, 0.08, 16), padMat);
+      pad.position.y = 0.04;
+      pad.receiveShadow = true;
+      group.add(pad);
+
+      const ringMat = new THREE.MeshPhysicalMaterial({
+        color: baseColor,
+        emissive: new THREE.Color(baseColor),
+        emissiveIntensity: 0.72,
+        roughness: 0.22,
+        clearcoat: 0.75,
+        side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(triggerRadius * 0.56, triggerRadius * 0.78, 24), ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.092;
+      group.add(ring);
+
+      const badgeTex = this.makeGlyphBadgeTexture(n.label || String(idx + 1), '#fff4dc', '#261a14');
+      const badgeMat = new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true, side: THREE.DoubleSide });
+      const beaconMesh = new THREE.Mesh(new THREE.CircleGeometry(0.46, 20), badgeMat);
+      beaconMesh.position.y = 1.25;
+      group.add(beaconMesh);
+
+      this.scene.add(group);
+      nodeRuntimes.push({
+        id: n.id,
+        position: new THREE.Vector3(...n.position),
+        label: n.label || String(idx + 1),
+        baseColor,
+        group,
+        ringMat,
+        beaconMesh,
+        lit: false,
+      });
+    });
+
+    const actuator = this.createLinkedActuator(
+      targetType,
+      targetPos,
+      targetSize,
+      opts.targetRot ?? [0, 0, 0],
+      2.8,
+      { woodMat: opts.woodMat, bridgeMat: opts.bridgeMat }
+    );
+
+    this.sequenceLocks.push({
+      id,
+      nodes: nodeRuntimes,
+      triggerRadius,
+      targetType,
+      hint: opts.hint,
+      nextIndex: 0,
+      solved: false,
+      errorFlashTimer: 0,
+      nodeCooldown: 0,
+      lastWrongNodeIdx: -1,
+      actuator,
+    });
+  }
+
+  /** V6 Mechanism 6: Physics Modifier Surface Zones (`surfaceZones`: ice / ink_mire / accel_strip / low_gravity) */
+  public addSurfaceZone(
+    id: string,
+    kind: SurfaceZoneKind,
+    center: [number, number, number],
+    halfSize: [number, number, number],
+    opts: {
+      direction?: [number, number, number];
+      strength?: number;
+      label?: string;
+    } = {}
+  ): void {
+    const dir = new THREE.Vector3(...(opts.direction ?? [0, 0, -1]));
+    if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1);
+    dir.normalize();
+    const strength = opts.strength ?? (kind === 'accel_strip' ? 16.0 : kind === 'low_gravity' ? 0.55 : 1.0);
+    const defaultLabels: Record<SurfaceZoneKind, string> = {
+      ice: '寒冰滑道 · 惯性漂移',
+      ink_mire: '浓墨泥沼 · 粘滞减速（瓷珠/纸鹤轻掠）',
+      accel_strip: '飞白疾墨 · 顺势提速',
+      low_gravity: '太虚失重 · 轻盈浮跃',
+    };
+    const label = opts.label ?? defaultLabels[kind];
+
+    const group = new THREE.Group();
+    group.position.set(center[0], center[1], center[2]);
+    let overlayTex: THREE.CanvasTexture | undefined;
+    let particles: THREE.Points | undefined;
+
+    const w = halfSize[0] * 2;
+    const l = halfSize[2] * 2;
+    const floorOffsetY = -halfSize[1] + 0.04;
+
+    if (kind === 'ice') {
+      const iceMat = new THREE.MeshPhysicalMaterial({
+        color: 0xcbeeff,
+        emissive: new THREE.Color(0x3a7ca5),
+        emissiveIntensity: 0.22,
+        roughness: 0.08,
+        metalness: 0.05,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        transparent: true,
+        opacity: 0.62,
+      });
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, l), iceMat);
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.position.y = floorOffsetY;
+      group.add(sheet);
+    } else if (kind === 'ink_mire') {
+      const mireMat = new THREE.MeshPhysicalMaterial({
+        color: 0x111218,
+        roughness: 0.14,
+        metalness: 0.18,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        transparent: true,
+        opacity: 0.84,
+      });
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mireMat);
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.position.y = floorOffsetY;
+      group.add(sheet);
+    } else if (kind === 'accel_strip') {
+      overlayTex = this.makeChevronStripTexture('#241c18', '#ffd25a', '#df4935');
+      const flowAlongX = Math.abs(dir.x) > Math.abs(dir.z);
+      overlayTex.center.set(0.5, 0.5);
+      if (flowAlongX) {
+        overlayTex.rotation = dir.x >= 0 ? -Math.PI / 2 : Math.PI / 2;
+        overlayTex.repeat.set(Math.max(1, Math.round(l / 1.8)), Math.max(1, Math.round(w / 1.8)));
+      } else {
+        overlayTex.rotation = dir.z <= 0 ? 0 : Math.PI;
+        overlayTex.repeat.set(Math.max(1, Math.round(w / 1.8)), Math.max(1, Math.round(l / 1.8)));
+      }
+      const stripMat = new THREE.MeshPhysicalMaterial({
+        map: overlayTex,
+        emissive: new THREE.Color(0xe69f2e),
+        emissiveIntensity: 0.85,
+        roughness: 0.25,
+        transparent: true,
+        opacity: 0.88,
+      });
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, l), stripMat);
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.position.y = floorOffsetY;
+      group.add(sheet);
+    } else {
+      // Low-gravity astral float zone with glowing lavender floor ring & rising sparkles
+      const lowMat = new THREE.MeshBasicMaterial({
+        color: 0x9b88ff,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, l), lowMat);
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.position.y = floorOffsetY;
+      group.add(sheet);
+
+      const pCount = 42;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() * 2 - 1) * halfSize[0];
+        pPos[i * 3 + 1] = (Math.random() * 2 - 1) * halfSize[1];
+        pPos[i * 3 + 2] = (Math.random() * 2 - 1) * halfSize[2];
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({
+        map: getSoftGlowSpriteTexture(),
+        color: 0xc8b8ff,
+        size: 0.36,
+        transparent: true,
+        opacity: 0.82,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      particles = new THREE.Points(pGeo, pMat);
+      group.add(particles);
+    }
+
+    this.scene.add(group);
+    this.surfaceZones.push({
+      id,
+      kind,
+      center: new THREE.Vector3(...center),
+      halfSize: new THREE.Vector3(...halfSize),
+      direction: dir,
+      strength,
+      label,
+      group,
+      overlayTex,
+      particles,
+    });
+  }
+
+  /** V6 Mechanism 7: Motorized Periodic Cam-Tilting Wave Bridges (`tiltingBridges`) */
+  public addTiltingBridge(
+    id: string,
+    pivot: [number, number, number],
+    size: [number, number, number],
+    opts: {
+      axis?: 'x' | 'z';
+      maxAngle?: number;
+      speed?: number;
+      phase?: number;
+      style?: TiltingBridgeStyle;
+      woodMat?: THREE.Material;
+    } = {}
+  ): void {
+    const axis: 'x' | 'z' = opts.axis === 'z' ? 'z' : 'x';
+    const maxAngle = opts.maxAngle ?? 0.24;
+    const speed = opts.speed ?? 1.35;
+    const phase = opts.phase ?? 0;
+    const style: TiltingBridgeStyle = opts.style ?? 'huali_cam';
+    const [w, h, l] = size;
+
+    const styleColors: Record<TiltingBridgeStyle, number> = {
+      huali_cam: 0x8d5838,
+      celadon_slab: 0x88b0b3,
+      bamboo_wave: 0x7c9759,
+      star_plank: 0x3f3673,
+    };
+
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb08b46, roughness: 0.3, metalness: 0.85 });
+    const deckMat = new THREE.MeshPhysicalMaterial({
+      color: styleColors[style],
+      roughness: style === 'celadon_slab' ? 0.22 : 0.42,
+      metalness: style === 'star_plank' ? 0.32 : 0.08,
+      clearcoat: style === 'celadon_slab' || style === 'star_plank' ? 0.8 : 0.42,
+    });
+
+    const supportGroup = new THREE.Group();
+    supportGroup.position.set(pivot[0], pivot[1], pivot[2]);
+    const axleLen = (axis === 'x' ? w : l) + 0.52;
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, axleLen, 12), bronzeMat);
+    if (axis === 'x') axle.rotation.z = Math.PI / 2;
+    else axle.rotation.x = Math.PI / 2;
+    axle.position.y = -h * 0.5 - 0.06;
+    supportGroup.add(axle);
+
+    const dropH = Math.max(1.4, pivot[1] + 9.55);
+    for (const s of [-1, 1]) {
+      const pier = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, dropH, 0.28),
+        opts.woodMat ?? bronzeMat
+      );
+      if (axis === 'x') pier.position.set(s * (w * 0.5 + 0.22), -0.32 - dropH * 0.5, 0);
+      else pier.position.set(0, -0.32 - dropH * 0.5, s * (l * 0.5 + 0.22));
+      pier.castShadow = true;
+      supportGroup.add(pier);
+    }
+    this.scene.add(supportGroup);
+
+    const deckGroup = new THREE.Group();
+    deckGroup.position.set(pivot[0], pivot[1], pivot[2]);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), deckMat);
+    deck.castShadow = true;
+    deck.receiveShadow = true;
+    deckGroup.add(deck);
+
+    // Bronze cam-drive edge trim distinguishing motorized bridges from passive gravity seesaws
+    const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, h + 0.04, 0.24), bronzeMat);
+    if (axis === 'z') band.rotation.y = Math.PI / 2;
+    deckGroup.add(band);
+    this.scene.add(deckGroup);
+
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(pivot[0], pivot[1], pivot[2])
+    );
+    const br = Math.min(0.024, w * 0.1, h * 0.1, l * 0.1);
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.roundCuboid(
+        Math.max(0.1, w * 0.5 - br),
+        Math.max(0.06, h * 0.5 - br),
+        Math.max(0.1, l * 0.5 - br),
+        br
+      )
+        .setFriction(0.92)
+        .setRestitution(0.08)
+        .setCollisionGroups(INTERACTION_GROUPS.WORLD)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: 'wood' });
+
+    const rt: TiltingBridgeRuntime = {
+      id,
+      pivot: new THREE.Vector3(...pivot),
+      size,
+      axis,
+      maxAngle,
+      speed,
+      phase,
+      style,
+      angle: Math.sin(phase) * maxAngle,
+      deckGroup,
+      supportGroup,
+      body,
+      collider,
+    };
+    const rx = axis === 'x' ? rt.angle : 0;
+    const rz = axis === 'z' ? rt.angle : 0;
+    deckGroup.rotation.set(rx, 0, rz);
+    body.setNextKinematicRotation(eulerToQuat(rx, 0, rz));
+    this.tiltingBridges.push(rt);
+  }
+
+  /** V6 Mechanism 8: Horizontal Kinematic Sliding Rams / Book Presses (`pushWalls`) */
+  public addPushWall(
+    id: string,
+    basePos: [number, number, number],
+    size: [number, number, number],
+    travel: number,
+    opts: {
+      axis?: 'x' | 'z';
+      speed?: number;
+      phase?: number;
+      style?: PushWallStyle;
+    } = {}
+  ): void {
+    const axis: 'x' | 'z' = opts.axis === 'z' ? 'z' : 'x';
+    const speed = opts.speed ?? 1.5;
+    const phase = opts.phase ?? 0;
+    const style: PushWallStyle = opts.style ?? 'book_press';
+    const [w, h, l] = size;
+
+    const palette: Record<PushWallStyle, { main: number; accent: number; trim: number; glow: number }> = {
+      book_press: { main: 0x3f2318, accent: 0x2c476b, trim: 0xb68d48, glow: 0xe6b450 },
+      bronze_ram: { main: 0x4b3822, accent: 0x2b2016, trim: 0xd4a44a, glow: 0xffc65c },
+      jade_slider: { main: 0x5c8986, accent: 0x375856, trim: 0xc2d8d4, glow: 0x7ff5d4 },
+      bamboo_gate: { main: 0x536c3e, accent: 0x3a2618, trim: 0xc0954d, glow: 0xdbe69c },
+    };
+    const pal = palette[style];
+    const mainMat = new THREE.MeshPhysicalMaterial({
+      color: pal.main,
+      roughness: 0.34,
+      metalness: style === 'bronze_ram' ? 0.72 : 0.14,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.22,
+    });
+    const accentMat = new THREE.MeshPhysicalMaterial({
+      color: pal.accent,
+      roughness: 0.36,
+      metalness: style === 'bronze_ram' ? 0.55 : 0.2,
+      clearcoat: 0.45,
+    });
+    const trimMat = new THREE.MeshPhysicalMaterial({
+      color: pal.trim,
+      roughness: 0.28,
+      metalness: 0.85,
+      clearcoat: 0.3,
+    });
+    const glowMat = new THREE.MeshPhysicalMaterial({
+      color: pal.glow,
+      emissive: new THREE.Color(pal.glow),
+      emissiveIntensity: 1.45,
+      roughness: 0.2,
+      clearcoat: 0.8,
+    });
+
+    // Telegraph floor rail showing full horizontal sweep span
+    const railGroup = new THREE.Group();
+    railGroup.position.set(basePos[0], basePos[1] - h * 0.5 + 0.03, basePos[2]);
+    const railSpan = travel * 2 + (axis === 'x' ? w : l);
+    const railMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(axis === 'x' ? railSpan : 0.28, 0.05, axis === 'z' ? railSpan : 0.28),
+      trimMat
+    );
+    railGroup.add(railMesh);
+    this.scene.add(railGroup);
+
+    const wallGroup = new THREE.Group();
+    wallGroup.position.set(...basePos);
+
+    // Core carved timber/bronze block
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, h * 0.92, l * 0.94), mainMat);
+    slab.castShadow = true;
+    slab.receiveShadow = true;
+    wallGroup.add(slab);
+
+    // Stepped carved top & bottom moldings
+    const trimTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.14, l + 0.08), trimMat);
+    trimTop.position.y = h * 0.5 - 0.04;
+    trimTop.castShadow = true;
+    const trimBot = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.12, l + 0.06), accentMat);
+    trimBot.position.y = -h * 0.5 + 0.06;
+    wallGroup.add(trimTop, trimBot);
+
+    // Corner bronze-riveted stiles
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, h * 0.96, 0.14), trimMat);
+        post.position.set(sx * (w * 0.5 - 0.06), 0, sz * (l * 0.5 - 0.06));
+        post.castShadow = true;
+        wallGroup.add(post);
+      }
+    }
+
+    // Recessed ornamental panel + octagonal gilded boss & glowing jade/amber medallion on the pushing faces!
+    const medR = Math.min(w, h, l) * 0.24;
+    if (axis === 'x') {
+      const recess = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, h * 0.62, Math.max(0.24, l * 0.68)), accentMat);
+      wallGroup.add(recess);
+      const boss = new THREE.Mesh(new THREE.CylinderGeometry(medR * 1.25, medR * 1.32, w + 0.08, 8), trimMat);
+      boss.rotation.z = Math.PI / 2;
+      const gem = new THREE.Mesh(new THREE.CylinderGeometry(medR * 0.78, medR * 0.78, w + 0.11, 16), glowMat);
+      gem.rotation.z = Math.PI / 2;
+      wallGroup.add(boss, gem);
+    } else {
+      const recess = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.24, w * 0.68), h * 0.62, l + 0.02), accentMat);
+      wallGroup.add(recess);
+      const boss = new THREE.Mesh(new THREE.CylinderGeometry(medR * 1.25, medR * 1.32, l + 0.08, 8), trimMat);
+      boss.rotation.x = Math.PI / 2;
+      const gem = new THREE.Mesh(new THREE.CylinderGeometry(medR * 0.78, medR * 0.78, l + 0.11, 16), glowMat);
+      gem.rotation.x = Math.PI / 2;
+      wallGroup.add(boss, gem);
+    }
+
+    this.scene.add(wallGroup);
+
+    const body = this.physics.world.createRigidBody(
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(basePos[0], basePos[1], basePos[2])
+    );
+    const br = Math.min(0.03, w * 0.1, h * 0.1, l * 0.1);
+    const collider = this.physics.world.createCollider(
+      RAPIER.ColliderDesc.roundCuboid(
+        Math.max(0.1, w * 0.5 - br),
+        Math.max(0.1, h * 0.5 - br),
+        Math.max(0.1, l * 0.5 - br),
+        br
+      )
+        .setFriction(0.25)
+        .setRestitution(0.32)
+        .setCollisionGroups(INTERACTION_GROUPS.MECHANISM)
+        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+      body
+    );
+    this.physics.registerTag(collider, { kind: 'track', surface: 'wood' });
+
+    const baseVec = new THREE.Vector3(...basePos);
+    this.pushWalls.push({
+      id,
+      basePos: baseVec,
+      size,
+      axis,
+      travel,
+      speed,
+      phase,
+      style,
+      currentPos: baseVec.clone(),
+      prevPos: baseVec.clone(),
+      wallGroup,
+      railGroup,
+      body,
+      collider,
+      hitCooldown: 0,
+    });
+  }
+
+  /** V6 Mechanism 9: Radial Taiji Polarity Vortex Wells (`vortexWells`) */
+  public addVortexWell(
+    id: string,
+    center: [number, number, number],
+    radius: number,
+    opts: {
+      strength?: number;
+      polarity?: VortexPolarity;
+      affectsOnlyMagnetic?: boolean;
+    } = {}
+  ): void {
+    const strength = opts.strength ?? 14.0;
+    const polarity: VortexPolarity = opts.polarity ?? 'attract';
+    const affectsOnlyMagnetic = Boolean(opts.affectsOnlyMagnetic);
+
+    const colHex =
+      polarity === 'attract' ? 0x52a8ff : polarity === 'repel' ? 0xff6e42 : 0xc07cff;
+
+    const group = new THREE.Group();
+    group.position.set(center[0], center[1], center[2]);
+
+    const ringMat = new THREE.MeshPhysicalMaterial({
+      color: colHex,
+      emissive: new THREE.Color(colHex),
+      emissiveIntensity: 1.75,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.2,
+      side: THREE.DoubleSide,
+    });
+
+    const outerRing = new THREE.Mesh(new THREE.RingGeometry(radius * 0.86, radius * 0.96, 36), ringMat);
+    outerRing.rotation.x = -Math.PI / 2;
+    outerRing.position.y = 0.04;
+    group.add(outerRing);
+
+    const swirlGroup = new THREE.Group();
+    for (let i = 0; i < 2; i++) {
+      const arc = new THREE.Mesh(
+        new THREE.RingGeometry(radius * 0.34, radius * 0.46, 20, 1, i * Math.PI, Math.PI * 0.72),
+        ringMat
+      );
+      arc.rotation.x = -Math.PI / 2;
+      arc.position.y = 0.055;
+      swirlGroup.add(arc);
+    }
+    const coreDot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 16), ringMat);
+    coreDot.position.y = 0.05;
+    swirlGroup.add(coreDot);
+    group.add(swirlGroup);
+
+    this.scene.add(group);
+    this.vortexWells.push({
+      id,
+      center: new THREE.Vector3(...center),
+      radius,
+      strength,
+      polarity,
+      affectsOnlyMagnetic,
+      group,
+      swirlGroup,
+      ringMat,
+    });
+  }
+
+  /** V6 Mechanism 10: Coupled Pulley Twin-Platform Counterweights (`counterweights`) */
+  public addCounterweightPair(
+    id: string,
+    platformA: [number, number, number],
+    platformB: [number, number, number],
+    sizeA: [number, number, number],
+    sizeB: [number, number, number],
+    travelY: number,
+    requiredDeltaMass: number,
+    opts: {
+      latchOnBlock?: boolean;
+      hint?: string;
+      woodMat?: THREE.Material;
+    } = {}
+  ): void {
+    const bronzeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xb08a48,
+      roughness: 0.3,
+      metalness: 0.85,
+      clearcoat: 0.25,
+    });
+    const woodMat =
+      opts.woodMat ??
+      new THREE.MeshPhysicalMaterial({ color: 0x4c271b, roughness: 0.34, clearcoat: 0.44 });
+    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc9a968, roughness: 0.55, metalness: 0.45 });
+
+    const glowMatA = new THREE.MeshPhysicalMaterial({
+      color: 0xf4c45c,
+      emissive: new THREE.Color(0xe69f2e),
+      emissiveIntensity: 1.0,
+      roughness: 0.2,
+      side: THREE.DoubleSide,
+    });
+    const glowMatB = new THREE.MeshPhysicalMaterial({
+      color: 0x72e8c0,
+      emissive: new THREE.Color(0x45c8a0),
+      emissiveIntensity: 1.0,
+      roughness: 0.2,
+      side: THREE.DoubleSide,
+    });
+
+    const buildPlatform = (
+      pos: [number, number, number],
+      size: [number, number, number],
+      glowMat: THREE.MeshPhysicalMaterial
+    ) => {
+      const g = new THREE.Group();
+      g.position.set(pos[0], pos[1], pos[2]);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), woodMat);
+      slab.position.y = -size[1] * 0.5;
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      g.add(slab);
+
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(size[0] + 0.14, 0.12, size[2] + 0.14), bronzeMat);
+      trim.position.y = -0.06;
+      g.add(trim);
+
+      const ringR = Math.min(size[0], size[2]) * 0.32;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(ringR * 0.7, ringR, 20), glowMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.015;
+      g.add(ring);
+      this.scene.add(g);
+
+      const body = this.physics.world.createRigidBody(
+        RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(pos[0], pos[1] - size[1] * 0.5, pos[2])
+      );
+      const br = Math.min(0.024, size[0] * 0.1, size[1] * 0.1, size[2] * 0.1);
+      const collider = this.physics.world.createCollider(
+        RAPIER.ColliderDesc.roundCuboid(
+          Math.max(0.15, size[0] * 0.5 - br),
+          Math.max(0.06, size[1] * 0.5 - br),
+          Math.max(0.15, size[2] * 0.5 - br),
+          br
+        )
+          .setFriction(0.92)
+          .setRestitution(0.06)
+          .setCollisionGroups(INTERACTION_GROUPS.WORLD)
+          .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+        body
+      );
+      this.physics.registerTag(collider, { kind: 'track', surface: 'wood' });
+      return { g, body, collider };
+    };
+
+    const pA = buildPlatform(platformA, sizeA, glowMatA);
+    const pB = buildPlatform(platformB, sizeB, glowMatB);
+
+    // Overhead Bronze Pulley Beam connecting Platform A <-> Platform B visually!
+    const archGroup = new THREE.Group();
+    const beamY = Math.max(platformA[1], platformB[1]) + Math.abs(travelY) + 3.6;
+    const vecA = new THREE.Vector3(platformA[0], beamY, platformA[2]);
+    const vecB = new THREE.Vector3(platformB[0], beamY, platformB[2]);
+    const spanVec = vecB.clone().sub(vecA);
+    const spanLen = Math.max(0.8, spanVec.length());
+    const midBeam = vecA.clone().add(vecB).multiplyScalar(0.5);
+
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, spanLen + 0.6, 10), bronzeMat);
+    beam.position.copy(midBeam);
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), spanVec.clone().normalize());
+    beam.castShadow = true;
+    archGroup.add(beam);
+
+    for (const pt of [vecA, vecB]) {
+      const pulley = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 8, 18), bronzeMat);
+      pulley.position.copy(pt);
+      archGroup.add(pulley);
+    }
+
+    const ropeGeo = new THREE.CylinderGeometry(0.036, 0.036, 1.0, 6);
+    const ropeA = new THREE.Mesh(ropeGeo, ropeMat);
+    const ropeB = new THREE.Mesh(ropeGeo, ropeMat);
+    archGroup.add(ropeA, ropeB);
+    this.scene.add(archGroup);
+
+    const rt: CounterweightPairRuntime = {
+      id,
+      platformA: new THREE.Vector3(...platformA),
+      platformB: new THREE.Vector3(...platformB),
+      sizeA,
+      sizeB,
+      travelY,
+      requiredDeltaMass,
+      latchOnBlock: opts.latchOnBlock !== false,
+      hint: opts.hint,
+      progress: 0,
+      latched: false,
+      active: false,
+      currentTopA: platformA[1],
+      currentTopB: platformB[1],
+      archGroup,
+      groupA: pA.g,
+      groupB: pB.g,
+      ropeA,
+      ropeB,
+      glowMatA,
+      glowMatB,
+      bodyA: pA.body,
+      colliderA: pA.collider,
+      bodyB: pB.body,
+      colliderB: pB.collider,
+    };
+    this.syncCounterweightPair(rt, beamY);
+    this.counterweights.push(rt);
+  }
+
+  private syncCounterweightPair(cw: CounterweightPairRuntime, beamY?: number): void {
+    const ease = cw.progress * cw.progress * (3 - 2 * cw.progress);
+    const topA = cw.platformA.y - cw.travelY * ease;
+    const topB = cw.platformB.y + cw.travelY * ease;
+    cw.currentTopA = topA;
+    cw.currentTopB = topB;
+
+    cw.groupA.position.set(cw.platformA.x, topA, cw.platformA.z);
+    cw.bodyA.setNextKinematicTranslation({
+      x: cw.platformA.x,
+      y: topA - cw.sizeA[1] * 0.5,
+      z: cw.platformA.z,
+    });
+    cw.groupB.position.set(cw.platformB.x, topB, cw.platformB.z);
+    cw.bodyB.setNextKinematicTranslation({
+      x: cw.platformB.x,
+      y: topB - cw.sizeB[1] * 0.5,
+      z: cw.platformB.z,
+    });
+
+    const topAnchorY = beamY ?? Math.max(cw.platformA.y, cw.platformB.y) + Math.abs(cw.travelY) + 3.6;
+    const lenA = Math.max(0.2, topAnchorY - topA);
+    const lenB = Math.max(0.2, topAnchorY - topB);
+    cw.ropeA.position.set(cw.platformA.x, topA + lenA * 0.5, cw.platformA.z);
+    cw.ropeA.scale.set(1, lenA, 1);
+    cw.ropeB.position.set(cw.platformB.x, topB + lenB * 0.5, cw.platformB.z);
+    cw.ropeB.scale.set(1, lenB, 1);
+
+    const lit = cw.active || cw.latched;
+    cw.glowMatA.emissiveIntensity = lit ? 2.0 : 0.85;
+    cw.glowMatB.emissiveIntensity = lit ? 2.1 : 0.85;
   }
 
   private syncPistonTransform(pt: PistonRuntime, frac: number): void {
@@ -2526,6 +3939,7 @@ export class MechanismSystem {
     windVec: THREE.Vector3;
     activeTimedSec: number | null;
     activeTimedLabel: string;
+    activeSurfaceZoneLabel: string;
   } {
     this.time += dt;
     const ballPos = ball.getPosition(new THREE.Vector3());
@@ -2535,6 +3949,7 @@ export class MechanismSystem {
     let nearLowGate = false;
     let activeTimedSec: number | null = null;
     let activeTimedLabel = '';
+    let activeSurfaceZoneLabel = '';
 
     const counts = ball.getPropCounts();
     const massFactor = ball.getTotalMassFactor();
@@ -3290,7 +4705,488 @@ export class MechanismSystem {
       }
     }
 
-    return { inWind, inMagnetic, nearLowGate, windVec, activeTimedSec, activeTimedLabel };
+    // 16. V6 Mechanism 1: Animated Directional Conveyor Belts
+    for (const cv of this.conveyors) {
+      const spd = cv.velocity.length();
+      const sign = cv.reversed ? -1 : 1;
+      cv.stripeTex.offset.y -= sign * Math.max(0.5, spd * 0.24) * dt;
+
+      const ry = cv.rotation[1] || 0;
+      const cosY = Math.cos(ry);
+      const sinY = Math.sin(ry);
+      const relX = ballPos.x - cv.position.x;
+      const relZ = ballPos.z - cv.position.z;
+      const localX = relX * cosY - relZ * sinY;
+      const localZ = relX * sinY + relZ * cosY;
+      const topY = cv.position.y + cv.size[1] * 0.5;
+      const onBelt =
+        Math.abs(localX) <= cv.size[0] * 0.5 + 0.14 &&
+        Math.abs(localZ) <= cv.size[2] * 0.5 + 0.14 &&
+        ballPos.y >= topY - 0.25 &&
+        ballPos.y <= topY + ball.coreRadius + 0.45;
+
+      if (onBelt && spd > 0.05) {
+        const lv = ball.body.linvel();
+        if (Math.abs(lv.y) < 1.8) {
+          // Smooth belt velocity carry + tangential traction impulse
+          const tr = ball.body.translation();
+          ball.body.setTranslation(
+            {
+              x: tr.x + cv.velocity.x * dt * 0.55,
+              y: tr.y,
+              z: tr.z + cv.velocity.z * dt * 0.55,
+            },
+            true
+          );
+        }
+        ball.body.applyImpulse(
+          { x: cv.velocity.x * 2.4 * dt, y: cv.velocity.y * 2.4 * dt, z: cv.velocity.z * 2.4 * dt },
+          true
+        );
+      }
+
+      // Also carry pushable puzzle blocks resting on conveyors!
+      for (const blk of this.puzzleBlocks) {
+        if (blk.locked) continue;
+        const btr = blk.body.translation();
+        const bdx = btr.x - cv.position.x;
+        const bdz = btr.z - cv.position.z;
+        const blx = bdx * cosY - bdz * sinY;
+        const blz = bdx * sinY + bdz * cosY;
+        if (
+          Math.abs(blx) <= cv.size[0] * 0.5 + 0.2 &&
+          Math.abs(blz) <= cv.size[2] * 0.5 + 0.2 &&
+          Math.abs(btr.y - (topY + blk.size * 0.5)) < 0.55
+        ) {
+          blk.body.applyImpulse({ x: cv.velocity.x * 1.8 * dt, y: 0, z: cv.velocity.z * 1.8 * dt }, true);
+        }
+      }
+    }
+
+    // 17. V6 Mechanism 2: Fragile Timed Crumble Tiles
+    for (const ct of this.crumbleTiles) {
+      const topY = ct.position.y + ct.size[1] * 0.5;
+      if (ct.state === 'solid') {
+        const onTile =
+          Math.abs(ballPos.x - ct.position.x) <= ct.size[0] * 0.5 + 0.16 &&
+          Math.abs(ballPos.z - ct.position.z) <= ct.size[2] * 0.5 + 0.16 &&
+          ballPos.y >= topY - 0.22 &&
+          ballPos.y <= topY + ball.coreRadius + 0.36;
+        if (onTile) {
+          ct.state = 'shaking';
+          ct.stateTimer = ct.delaySec;
+          callbacks.onCrumbleTile?.(ct.id, false);
+        }
+      } else if (ct.state === 'shaking') {
+        ct.stateTimer -= dt;
+        const jitter = 0.045;
+        ct.group.position.set(
+          ct.position.x + (Math.random() - 0.5) * jitter * 2,
+          ct.position.y - (1 - Math.max(0, ct.stateTimer / ct.delaySec)) * 0.06,
+          ct.position.z + (Math.random() - 0.5) * jitter * 2
+        );
+        ct.deckMat.emissive.setHex(0xd95634);
+        ct.deckMat.emissiveIntensity = 0.45 + 0.4 * Math.sin(this.time * 36.0);
+        if (ct.stateTimer <= 0) {
+          ct.state = 'fallen';
+          ct.stateTimer = ct.respawnSec;
+          ct.group.visible = false;
+          // Move kinematic collider far out of play while fallen (preserves exact collider count!)
+          ct.body.setNextKinematicTranslation({ x: ct.position.x, y: ct.position.y - 30.0, z: ct.position.z });
+          callbacks.onCrumbleTile?.(ct.id, true);
+        }
+      } else {
+        ct.stateTimer -= dt;
+        if (ct.stateTimer <= 0) {
+          ct.state = 'solid';
+          ct.group.visible = true;
+          ct.group.position.copy(ct.position);
+          ct.deckMat.emissive.setHex(0x000000);
+          ct.deckMat.emissiveIntensity = 0;
+          ct.body.setNextKinematicTranslation({ x: ct.position.x, y: ct.position.y, z: ct.position.z });
+        }
+      }
+    }
+
+    // 18. V6 Mechanism 3: Elastic Radial Rebound Bumpers
+    for (const bp of this.bumpers) {
+      if (bp.hitCooldown > 0) bp.hitCooldown = Math.max(0, bp.hitCooldown - dt);
+      if (bp.pulseTimer > 0) {
+        bp.pulseTimer = Math.max(0, bp.pulseTimer - dt);
+        const s = 1.0 + Math.sin((bp.pulseTimer / 0.28) * Math.PI) * 0.24;
+        bp.group.scale.set(s, 1.0 / Math.sqrt(s), s);
+        bp.glowMat.emissiveIntensity = 1.35 + (bp.pulseTimer / 0.28) * 1.4;
+      } else {
+        bp.group.scale.set(1, 1, 1);
+        bp.glowMat.emissiveIntensity = 1.35;
+      }
+
+      if (bp.hitCooldown <= 0) {
+        const dx = ballPos.x - bp.position.x;
+        const dz = ballPos.z - bp.position.z;
+        const distXZ = Math.hypot(dx, dz);
+        const inHeight =
+          ballPos.y >= bp.position.y - 0.15 &&
+          ballPos.y <= bp.position.y + bp.height + ball.coreRadius * 0.8;
+        if (inHeight && distXZ <= bp.radius + ball.coreRadius + 0.12) {
+          const nx = distXZ > 0.02 ? dx / distXZ : 1;
+          const nz = distXZ > 0.02 ? dz / distXZ : 0;
+          const resist = THREE.MathUtils.clamp(4.4 / massFactor, 0.62, 1.2);
+          ball.body.applyImpulse(
+            { x: nx * bp.impulse * resist, y: Math.min(3.5, bp.impulse * 0.18), z: nz * bp.impulse * resist },
+            true
+          );
+          ball.triggerSquash(-2.8);
+          bp.pulseTimer = 0.28;
+          bp.hitCooldown = 0.24;
+          callbacks.onBumperHit?.(bp.id);
+        }
+      }
+    }
+
+    // 19. V6 Mechanism 4: Paired Ink-Mirror / Taiji Spatial Portals
+    for (const pr of this.portals) {
+      if (pr.cooldown > 0) pr.cooldown = Math.max(0, pr.cooldown - dt);
+      pr.entryRing.rotation.z = this.time * 1.8;
+      pr.exitRing.rotation.z = -this.time * 1.8;
+
+      if (pr.cooldown <= 0) {
+        const dEntry = Math.hypot(ballPos.x - pr.entryPos.x, ballPos.z - pr.entryPos.z);
+        const dyEntry = Math.abs(ballPos.y - pr.entryPos.y);
+        const hitEntry = dEntry <= pr.radius && dyEntry <= 1.55;
+
+        const dExit = Math.hypot(ballPos.x - pr.exitPos.x, ballPos.z - pr.exitPos.z);
+        const dyExit = Math.abs(ballPos.y - pr.exitPos.y);
+        const hitExit = pr.bidirectional && dExit <= pr.radius && dyExit <= 1.55;
+
+        if (hitEntry || hitExit) {
+          const dest = hitEntry ? pr.exitPos : pr.entryPos;
+          const outDir = hitEntry ? pr.exitDir : pr.exitDir.clone().negate();
+          const lv = ball.body.linvel();
+          const curSpd = Math.hypot(lv.x, lv.z);
+          const launchSpd = Math.max(curSpd, pr.exitSpeed);
+          const spawnOffset = Math.max(0.45, pr.radius * 0.45);
+          const spawnX = dest.x + outDir.x * spawnOffset;
+          const spawnZ = dest.z + outDir.z * spawnOffset;
+          // Raycast ground beneath portal exit so ball ALWAYS spawns safely above deck regardless of whether exitPos is floorY or floorY+1.0!
+          const ground = this.physics.sampleGroundSupport(spawnX, dest.y + 1.4, spawnZ, 4.0, ball.body);
+          const safeExitY = ground
+            ? Math.max(ground.groundY + ball.coreRadius + 0.08, dest.y - 0.35)
+            : dest.y + 0.12;
+          ball.body.setTranslation(
+            {
+              x: spawnX,
+              y: safeExitY,
+              z: spawnZ,
+            },
+            true
+          );
+          ball.body.setLinvel(
+            {
+              x: outDir.x * launchSpd,
+              y: Math.max(0.35, outDir.y * launchSpd),
+              z: outDir.z * launchSpd,
+            },
+            true
+          );
+          ball.triggerSquash(2.4);
+          pr.cooldown = 0.85;
+          callbacks.onPortalWarp?.(pr.id, pr.hint);
+        }
+      }
+    }
+
+    // 20. V6 Mechanism 5: Ordered Multi-Node Sequence Puzzle Locks
+    for (const sl of this.sequenceLocks) {
+      if (sl.nodeCooldown > 0) sl.nodeCooldown = Math.max(0, sl.nodeCooldown - dt);
+      if (sl.errorFlashTimer > 0) sl.errorFlashTimer = Math.max(0, sl.errorFlashTimer - dt);
+
+      for (let idx = 0; idx < sl.nodes.length; idx++) {
+        const nd = sl.nodes[idx];
+        nd.beaconMesh.position.y = 1.25 + Math.sin(this.time * 2.8 + idx) * 0.10;
+        nd.beaconMesh.rotation.y = this.time * 1.1;
+
+        if (sl.errorFlashTimer > 0) {
+          nd.ringMat.emissive.setHex(0xff3828);
+          nd.ringMat.emissiveIntensity = 2.2;
+        } else if (nd.lit || sl.solved) {
+          nd.ringMat.emissive.setHex(0x62ffca);
+          nd.ringMat.emissiveIntensity = 2.05;
+        } else if (idx === sl.nextIndex) {
+          nd.ringMat.emissive.setHex(nd.baseColor);
+          nd.ringMat.emissiveIntensity = 1.35 + Math.sin(this.time * 5.0) * 0.35;
+        } else {
+          nd.ringMat.emissive.setHex(nd.baseColor);
+          nd.ringMat.emissiveIntensity = 0.55;
+        }
+
+        if (!sl.solved) {
+          const distXZ = Math.hypot(ballPos.x - nd.position.x, ballPos.z - nd.position.z);
+          const nearY = Math.abs(ballPos.y - (nd.position.y + ball.coreRadius)) < 1.1;
+          const onThisNode = distXZ <= sl.triggerRadius && nearY;
+
+          // Clear wrong-node latch once player rolls off that wrong medallion so it never loops continuously!
+          if (idx === sl.lastWrongNodeIdx && !onThisNode) {
+            sl.lastWrongNodeIdx = -1;
+          }
+
+          if (sl.nodeCooldown <= 0 && onThisNode) {
+            if (idx === sl.nextIndex) {
+              nd.lit = true;
+              sl.nextIndex++;
+              sl.nodeCooldown = 0.32;
+              sl.lastWrongNodeIdx = -1;
+              const complete = sl.nextIndex >= sl.nodes.length;
+              if (complete) sl.solved = true;
+              callbacks.onSequenceStep?.(sl.id, sl.nextIndex, sl.nodes.length, complete, sl.hint);
+            } else if (!nd.lit && sl.lastWrongNodeIdx !== idx) {
+              // Wrong order! Gently flash crimson and reset sequence cleanly (once per entry)
+              for (const n of sl.nodes) n.lit = false;
+              sl.nextIndex = 0;
+              sl.lastWrongNodeIdx = idx;
+              sl.errorFlashTimer = 0.70;
+              sl.nodeCooldown = 0.55;
+              callbacks.onSequenceReset?.(sl.id);
+            }
+          }
+        }
+      }
+
+      this.updateLinkedActuator(sl.actuator, dt, sl.solved, ball, ballPos);
+    }
+
+    // 21. V6 Mechanism 6: Surface Physics Modifier Zones (ice / ink_mire / accel_strip / low_gravity)
+    for (const sz of this.surfaceZones) {
+      if (sz.overlayTex) {
+        sz.overlayTex.offset.y -= 1.65 * dt;
+      }
+      if (sz.particles) {
+        const attr = sz.particles.geometry.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < attr.count; i++) {
+          let py = attr.getY(i) + dt * 1.4;
+          if (py > sz.halfSize.y) py = -sz.halfSize.y;
+          attr.setY(i, py);
+        }
+        attr.needsUpdate = true;
+      }
+
+      const inside =
+        Math.abs(ballPos.x - sz.center.x) <= sz.halfSize.x &&
+        Math.abs(ballPos.y - sz.center.y) <= sz.halfSize.y &&
+        Math.abs(ballPos.z - sz.center.z) <= sz.halfSize.z;
+
+      if (inside) {
+        activeSurfaceZoneLabel = sz.label;
+        const lv = ball.body.linvel();
+        if (sz.kind === 'ice') {
+          // Near-zero drag glassy slip-drift (conserves horizontal momentum & reduces turning grip!)
+          const hSpd = Math.hypot(lv.x, lv.z);
+          if (hSpd > 0.3 && !ball.isCharging) {
+            const glideBoost = Math.min(1.6, 0.42 * sz.strength);
+            ball.body.applyImpulse(
+              { x: lv.x * glideBoost * dt, y: 0, z: lv.z * glideBoost * dt },
+              true
+            );
+          }
+        } else if (sz.kind === 'ink_mire') {
+          // Viscous pine-soot mire slows heavy balls strongly while celadon beads & paper cranes skim easier!
+          const skimRelief = Math.max(0.32, 1.0 - counts.celadon * 0.28 - counts.paper * 0.22);
+          const drag = Math.min(0.88, (2.6 + counts.coin * 0.45) * sz.strength * skimRelief * dt);
+          ball.body.setLinvel({ x: lv.x * (1 - drag), y: lv.y, z: lv.z * (1 - drag) }, true);
+        } else if (sz.kind === 'accel_strip') {
+          // Punchy calligraphy-ink speed burst: mass-scaled impulse + rolling spin torque so high-friction decks never choke acceleration!
+          const bodyMass = Math.max(3.5, ball.body.mass());
+          const boostImp = bodyMass * sz.strength * 1.15 * dt;
+          ball.body.applyImpulse(
+            { x: sz.direction.x * boostImp, y: sz.direction.y * boostImp, z: sz.direction.z * boostImp },
+            true
+          );
+          ball.body.applyTorqueImpulse(
+            { x: sz.direction.z * boostImp * 0.65, y: 0, z: -sz.direction.x * boostImp * 0.65 },
+            true
+          );
+        } else if (sz.kind === 'low_gravity') {
+          // Cancel ~55% of -18 m/s^2 gravity for graceful moon-like floating leaps!
+          const gravCancel = 18.0 * THREE.MathUtils.clamp(sz.strength, 0.25, 0.78);
+          ball.body.applyImpulse({ x: 0, y: gravCancel * 4.0 * dt, z: 0 }, true);
+        }
+      }
+    }
+
+    // 22. V6 Mechanism 7: Motorized Periodic Cam-Tilting Wave Bridges
+    for (const tb of this.tiltingBridges) {
+      tb.angle = Math.sin(this.time * tb.speed + tb.phase) * tb.maxAngle;
+      const rx = tb.axis === 'x' ? tb.angle : 0;
+      const rz = tb.axis === 'z' ? tb.angle : 0;
+      tb.deckGroup.rotation.set(rx, 0, rz);
+      tb.body.setNextKinematicTranslation({ x: tb.pivot.x, y: tb.pivot.y, z: tb.pivot.z });
+      tb.body.setNextKinematicRotation(eulerToQuat(rx, 0, rz));
+    }
+
+    // 23. V6 Mechanism 8: Horizontal Kinematic Sliding Rams / Book Presses
+    for (const pw of this.pushWalls) {
+      if (pw.hitCooldown > 0) pw.hitCooldown = Math.max(0, pw.hitCooldown - dt);
+      pw.prevPos.copy(pw.currentPos);
+      const offset = Math.sin(this.time * pw.speed + pw.phase) * pw.travel;
+      pw.currentPos.set(
+        pw.basePos.x + (pw.axis === 'x' ? offset : 0),
+        pw.basePos.y,
+        pw.basePos.z + (pw.axis === 'z' ? offset : 0)
+      );
+      pw.wallGroup.position.copy(pw.currentPos);
+      pw.body.setNextKinematicTranslation({
+        x: pw.currentPos.x,
+        y: pw.currentPos.y,
+        z: pw.currentPos.z,
+      });
+
+      // Safe edge push impulse if ball grazes moving wall face
+      const dx = ballPos.x - pw.currentPos.x;
+      const dy = ballPos.y - pw.currentPos.y;
+      const dz = ballPos.z - pw.currentPos.z;
+      const nearWall =
+        Math.abs(dx) < pw.size[0] * 0.5 + ball.coreRadius + 0.12 &&
+        Math.abs(dy) < pw.size[1] * 0.5 + ball.coreRadius * 0.8 &&
+        Math.abs(dz) < pw.size[2] * 0.5 + ball.coreRadius + 0.12;
+      if (nearWall && pw.hitCooldown <= 0) {
+        const vx = dt > 1e-4 ? (pw.currentPos.x - pw.prevPos.x) / dt : 0;
+        const vz = dt > 1e-4 ? (pw.currentPos.z - pw.prevPos.z) / dt : 0;
+        const pushX = pw.axis === 'x' ? (vx !== 0 ? Math.sign(vx) : Math.sign(dx) || 1) : 0;
+        const pushZ = pw.axis === 'z' ? (vz !== 0 ? Math.sign(vz) : Math.sign(dz) || 1) : 0;
+        ball.body.applyImpulse({ x: pushX * 11.5, y: 1.5, z: pushZ * 11.5 }, true);
+        pw.hitCooldown = 0.32;
+      }
+    }
+
+    // 24. V6 Mechanism 9: Radial Taiji Polarity Vortex Wells
+    for (const vw of this.vortexWells) {
+      const spinSign = vw.polarity === 'repel' ? -1 : 1;
+      vw.swirlGroup.rotation.y += spinSign * 1.9 * dt;
+
+      const hasMetalOrMagnet = counts.magnet > 0 || counts.coin > 0;
+      if (vw.polarity === 'magnet_invert') {
+        vw.ringMat.emissive.setHex(hasMetalOrMagnet ? 0xff6e42 : 0x52a8ff);
+      }
+
+      if (vw.affectsOnlyMagnetic && !hasMetalOrMagnet) continue;
+
+      const dx = vw.center.x - ballPos.x;
+      const dz = vw.center.z - ballPos.z;
+      const distXZ = Math.hypot(dx, dz);
+      const dy = Math.abs(ballPos.y - vw.center.y);
+
+      if (distXZ > 0.18 && distXZ <= vw.radius && dy <= 3.2) {
+        const nx = dx / distXZ;
+        const nz = dz / distXZ;
+        const falloff = 1.0 - (distXZ / vw.radius) * 0.55;
+        let dirSign = 1; // +1 = attract toward center, -1 = repel outward
+        if (vw.polarity === 'repel') {
+          dirSign = -1;
+        } else if (vw.polarity === 'magnet_invert') {
+          dirSign = hasMetalOrMagnet ? -1 : 1;
+        }
+        const f = vw.strength * falloff * dirSign * dt;
+        ball.body.applyImpulse({ x: nx * f, y: 0, z: nz * f }, true);
+      }
+    }
+
+    // 25. V6 Mechanism 10: Coupled Pulley Twin-Platform Counterweights
+    for (const cw of this.counterweights) {
+      const onA =
+        Math.abs(ballPos.x - cw.platformA.x) <= cw.sizeA[0] * 0.5 + 0.18 &&
+        Math.abs(ballPos.z - cw.platformA.z) <= cw.sizeA[2] * 0.5 + 0.18 &&
+        ballPos.y >= cw.currentTopA - 0.35 &&
+        ballPos.y <= cw.currentTopA + ball.coreRadius + 0.65;
+
+      let blockOnA = false;
+      let blockMass = 0;
+      for (const blk of this.puzzleBlocks) {
+        const btr = blk.body.translation();
+        if (
+          Math.abs(btr.x - cw.platformA.x) <= cw.sizeA[0] * 0.5 + blk.size * 0.3 &&
+          Math.abs(btr.z - cw.platformA.z) <= cw.sizeA[2] * 0.5 + blk.size * 0.3 &&
+          Math.abs(btr.y - (cw.currentTopA + blk.size * 0.5)) < 0.85
+        ) {
+          blockOnA = true;
+          blockMass += 12.0;
+        }
+      }
+
+      const loadMass = (onA ? massFactor : 0) + blockMass;
+      const enoughLoad = loadMass >= cw.requiredDeltaMass;
+      if (enoughLoad && blockOnA && cw.latchOnBlock) {
+        cw.latched = true;
+      }
+
+      const desiredActive = cw.latched || enoughLoad;
+      if (desiredActive !== cw.active) {
+        cw.active = desiredActive;
+        callbacks.onCounterweightShift?.(cw.id, cw.active, cw.hint);
+      }
+
+      const prevTopA = cw.currentTopA;
+      const prevTopB = cw.currentTopB;
+      const targetP = cw.active ? 1 : 0;
+      if (cw.progress < targetP) cw.progress = Math.min(targetP, cw.progress + dt * 0.85);
+      else if (cw.progress > targetP) cw.progress = Math.max(targetP, cw.progress - dt * 0.65);
+
+      this.syncCounterweightPair(cw);
+
+      const dyA = cw.currentTopA - prevTopA;
+      const dyB = cw.currentTopB - prevTopB;
+
+      // Ride-carry ink ball smoothly on Platform A or Platform B
+      if (onA && Math.abs(dyA) > 1e-4) {
+        const tr = ball.body.translation();
+        ball.body.setTranslation(
+          { x: tr.x, y: Math.max(tr.y + dyA, cw.currentTopA + ball.coreRadius), z: tr.z },
+          true
+        );
+      }
+      const onB =
+        Math.abs(ballPos.x - cw.platformB.x) <= cw.sizeB[0] * 0.5 + 0.18 &&
+        Math.abs(ballPos.z - cw.platformB.z) <= cw.sizeB[2] * 0.5 + 0.18 &&
+        ballPos.y >= cw.currentTopB - 0.35 &&
+        ballPos.y <= cw.currentTopB + ball.coreRadius + 0.65;
+      if (onB && Math.abs(dyB) > 1e-4) {
+        const tr = ball.body.translation();
+        ball.body.setTranslation(
+          { x: tr.x, y: Math.max(tr.y + dyB, cw.currentTopB + ball.coreRadius), z: tr.z },
+          true
+        );
+      }
+          // Also carry any puzzle block riding on Platform A cleanly (even if block already snapped to a socket on Platform A!)
+      if (blockOnA && Math.abs(dyA) > 1e-4) {
+        for (const blk of this.puzzleBlocks) {
+          const btr = blk.body.translation();
+          if (
+            Math.abs(btr.x - cw.platformA.x) <= cw.sizeA[0] * 0.5 + blk.size * 0.3 &&
+            Math.abs(btr.z - cw.platformA.z) <= cw.sizeA[2] * 0.5 + blk.size * 0.3 &&
+            Math.abs(btr.y - (prevTopA + blk.size * 0.5)) < 0.85
+          ) {
+            if (blk.locked) {
+              blk.socketPos.y = cw.currentTopA;
+              blk.socketGroup.position.y = cw.currentTopA;
+            } else {
+              blk.body.setTranslation(
+                { x: btr.x, y: Math.max(btr.y + dyA, cw.currentTopA + blk.size * 0.5), z: btr.z },
+                true
+              );
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      inWind,
+      inMagnetic,
+      nearLowGate,
+      windVec,
+      activeTimedSec,
+      activeTimedLabel,
+      activeSurfaceZoneLabel,
+    };
   }
 
   public dispose(): void {
@@ -3366,6 +5262,53 @@ export class MechanismSystem {
       this.physics.removeBody(sw.body);
       if (sw.actuator) this.disposeLinkedActuator(sw.actuator);
     }
+    for (const cv of this.conveyors) {
+      this.scene.remove(cv.group);
+      cv.stripeTex.dispose();
+      this.physics.removeBody(cv.body);
+    }
+    for (const ct of this.crumbleTiles) {
+      this.scene.remove(ct.group);
+      this.physics.removeBody(ct.body);
+    }
+    for (const bp of this.bumpers) {
+      this.scene.remove(bp.group);
+      this.physics.removeBody(bp.body);
+    }
+    for (const pr of this.portals) {
+      this.scene.remove(pr.entryGroup);
+      this.scene.remove(pr.exitGroup);
+    }
+    for (const sl of this.sequenceLocks) {
+      for (const nd of sl.nodes) {
+        this.scene.remove(nd.group);
+      }
+      this.disposeLinkedActuator(sl.actuator);
+    }
+    for (const sz of this.surfaceZones) {
+      this.scene.remove(sz.group);
+      sz.overlayTex?.dispose();
+    }
+    for (const tb of this.tiltingBridges) {
+      this.scene.remove(tb.deckGroup);
+      this.scene.remove(tb.supportGroup);
+      this.physics.removeBody(tb.body);
+    }
+    for (const pw of this.pushWalls) {
+      this.scene.remove(pw.wallGroup);
+      this.scene.remove(pw.railGroup);
+      this.physics.removeBody(pw.body);
+    }
+    for (const vw of this.vortexWells) {
+      this.scene.remove(vw.group);
+    }
+    for (const cw of this.counterweights) {
+      this.scene.remove(cw.archGroup);
+      this.scene.remove(cw.groupA);
+      this.scene.remove(cw.groupB);
+      this.physics.removeBody(cw.bodyA);
+      this.physics.removeBody(cw.bodyB);
+    }
     this.windZones = [];
     this.magneticZones = [];
     this.pendulums = [];
@@ -3381,5 +5324,15 @@ export class MechanismSystem {
     this.puzzleBlocks = [];
     this.turntables = [];
     this.switches = [];
+    this.conveyors = [];
+    this.crumbleTiles = [];
+    this.bumpers = [];
+    this.portals = [];
+    this.sequenceLocks = [];
+    this.surfaceZones = [];
+    this.tiltingBridges = [];
+    this.pushWalls = [];
+    this.vortexWells = [];
+    this.counterweights = [];
   }
 }

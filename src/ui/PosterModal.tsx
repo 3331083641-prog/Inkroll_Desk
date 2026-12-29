@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGameStore } from '../store/gameStore';
-import type { GameEngine } from '../core/GameEngine';
+import { BUILTIN_LEVELS, type GameEngine } from '../core/GameEngine';
 
 interface PosterModalProps {
   engineRef: React.MutableRefObject<GameEngine | null>;
@@ -11,7 +11,7 @@ export const PosterModal: React.FC<PosterModalProps> = ({ engineRef, onOpenWorks
   const { poster, currentLevelIndex, setPhase } = useGameStore();
   if (!poster) return null;
 
-  const hasNextLevel = currentLevelIndex >= 0 && currentLevelIndex < 2;
+  const hasNextLevel = currentLevelIndex >= 0 && currentLevelIndex < BUILTIN_LEVELS.length - 1;
 
   const handleDownload = () => {
     const a = document.createElement('a');

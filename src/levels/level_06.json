@@ -1,0 +1,1956 @@
+{
+  "id": "level_06",
+  "title": "第六回 · 踏雪寻梅",
+  "subtitle": "寒梅冰砚凌雪楼 · 黑冰墨刹、霜琉璃断桥、雪雾失重与冰障双镜十五机枢",
+  "themeColor": "#8fb9db",
+  "environmentTheme": "snow_plum_loft",
+  "atmosphere": {
+    "preset": "snow_plum",
+    "skyColor": "#253042",
+    "fogColor": "#334157",
+    "fogDensity": 0.0066,
+    "sunColor": "#eef5ff",
+    "sunIntensity": 2.45,
+    "deskTint": "#bcc8d8",
+    "ambientTint": "#dce8f6",
+    "label": "凌雪寒梅 · 素霜冰砚"
+  },
+  "spawn": [
+    0,
+    1.27,
+    1
+  ],
+  "fallY": -8.2,
+  "initialHint": "踏入寒梅凌雪楼！驾驭黑冰漂移与浓墨急刹、霜琉璃脆岛、低重雪雾轻功与隔崖水镜暗库，连响月下双铃！",
+  "goal": {
+    "position": [
+      -19.2,
+      7.55,
+      -218.8
+    ],
+    "radius": 1.75
+  },
+  "stages": [
+    {
+      "obstacleId": "OBS_076",
+      "stageIndex": 1,
+      "name": "玄冰镜面漂移初廊",
+      "position": [
+        4,
+        0.82,
+        -11
+      ],
+      "radius": 4.6,
+      "hint": "无护栏玄冰镜廊，提前轻点反舵划出优雅冰漂弧线！"
+    },
+    {
+      "obstacleId": "OBS_077",
+      "stageIndex": 2,
+      "name": "薄冰霜琉璃断桥",
+      "position": [
+        12,
+        0.82,
+        -21
+      ],
+      "radius": 4.6,
+      "hint": "0.72s 碎裂的霜琉璃薄冰桥，中高速直穿莫停顿！"
+    },
+    {
+      "obstacleId": "OBS_078",
+      "stageIndex": 3,
+      "name": "冰面与墨沼交替刹车阵",
+      "position": [
+        7.5,
+        0.82,
+        -42.5
+      ],
+      "radius": 4.6,
+      "hint": "反直觉妙用：把弯前浓墨泥沼当作急刹垫稳控 90° 冰弯！"
+    },
+    {
+      "obstacleId": "OBS_079",
+      "stageIndex": 4,
+      "name": "寒梅双镜冰窟折跃",
+      "position": [
+        0,
+        0.82,
+        -52.5
+      ],
+      "radius": 4.6,
+      "hint": "在玄冰道蓄速直冲寒梅水镜，凭动量继承飞跃冰窟！"
+    },
+    {
+      "obstacleId": "OBS_080",
+      "stageIndex": 5,
+      "name": "雪絮失重轻功跃台",
+      "position": [
+        0,
+        3.4,
+        -85
+      ],
+      "radius": 4.6,
+      "hint": "雪雾低重力抵消逾半重力，踏雪无痕连渡浮台！"
+    },
+    {
+      "obstacleId": "OBS_081",
+      "stageIndex": 6,
+      "name": "寒梅太极磁引斥峡",
+      "position": [
+        0,
+        4,
+        -107.2
+      ],
+      "radius": 4.6,
+      "hint": "先沾磁石将磁反漩涡由吸转斥，托球稳过险峡！"
+    },
+    {
+      "obstacleId": "OBS_082",
+      "stageIndex": 7,
+      "name": "冰面无阻推块入梅槽",
+      "position": [
+        0,
+        4,
+        -119.7
+      ],
+      "radius": 4.6,
+      "hint": "在滑冰殿堂顺轴轻推玄铁块稳落梅槽展开西桥！"
+    },
+    {
+      "obstacleId": "OBS_083",
+      "stageIndex": 8,
+      "name": "雪檐冰棱对推窄道",
+      "position": [
+        -19.4,
+        4,
+        -120
+      ],
+      "radius": 4.6,
+      "hint": "冰面惯性大，提前预留制动距卡位穿行冰棱滑壁！"
+    },
+    {
+      "obstacleId": "OBS_084",
+      "stageIndex": 9,
+      "name": "踏雪寻梅三瓣顺印",
+      "position": [
+        -29.94,
+        4,
+        -129
+      ],
+      "radius": 4.6,
+      "hint": "按“寒→冰→梅”顺次踏亮脆冰三瓣岛，解锁天平长桥！"
+    },
+    {
+      "obstacleId": "OBS_085",
+      "stageIndex": 10,
+      "name": "冰砚双衡升降雪台",
+      "position": [
+        -27,
+        4,
+        -146.2
+      ],
+      "radius": 4.6,
+      "hint": "低重力削弱球重，推玄铁块压沉 A 盘拉升 B 台登阁！"
+    },
+    {
+      "obstacleId": "OBS_086",
+      "stageIndex": 11,
+      "name": "冰晶莲柱弹射弧道",
+      "position": [
+        1.3,
+        7.6,
+        -154.9
+      ],
+      "radius": 4.6,
+      "hint": "大胆斜撞外弯冰晶莲柱，借力反折零失速过 180° 发夹弯！"
+    },
+    {
+      "obstacleId": "OBS_087",
+      "stageIndex": 12,
+      "name": "镜穿冰障解封雪门",
+      "position": [
+        -23,
+        7.6,
+        -159.2
+      ],
+      "radius": 4.6,
+      "hint": "穿侧壁水镜潜入冰障暗库取满铜钱，折返压开主雪门！"
+    },
+    {
+      "obstacleId": "OBS_088",
+      "stageIndex": 13,
+      "name": "凌雪悬霜斜倾桥",
+      "position": [
+        -19.2,
+        7.6,
+        -170.3
+      ],
+      "radius": 4.6,
+      "hint": "逆着凛冽寒风踏稳两段翻倾霜瓷天桥！"
+    },
+    {
+      "obstacleId": "OBS_089",
+      "stageIndex": 14,
+      "name": "雪亭矮门冰道极速穿",
+      "position": [
+        -19.2,
+        7.6,
+        -187.2
+      ],
+      "radius": 4.6,
+      "hint": "踩开限时霜闸即刻瘦身钻过 1.35m 矮门，借余速抢过终闸！"
+    },
+    {
+      "obstacleId": "OBS_090",
+      "stageIndex": 15,
+      "name": "寒梅双铃月下绝响",
+      "position": [
+        -19.2,
+        7.6,
+        -199
+      ],
+      "radius": 4.6,
+      "hint": "立于失重雪雾露台稳姿连敲双铃，荣登第六回玉玺！"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "t6_start",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        6.6,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t6_ice_n",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        0,
+        -9.02
+      ],
+      "size": [
+        5.4,
+        0.44,
+        12
+      ],
+      "friction": 0.32
+    },
+    {
+      "id": "t6_ice_e",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        8.72,
+        0,
+        -12.32
+      ],
+      "size": [
+        12,
+        0.44,
+        5.4
+      ],
+      "friction": 0.32
+    },
+    {
+      "id": "t6_chicane_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        12,
+        0,
+        -30.2
+      ],
+      "size": [
+        7,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t6_brake_1",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        12,
+        0,
+        -39.22
+      ],
+      "size": [
+        5.4,
+        0.44,
+        12
+      ],
+      "friction": 0.36
+    },
+    {
+      "id": "t6_brake_2",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        3.28,
+        0,
+        -42.52
+      ],
+      "size": [
+        12,
+        0.44,
+        5.4
+      ],
+      "friction": 0.36
+    },
+    {
+      "id": "t6_cave_launch",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        0,
+        -50.24
+      ],
+      "size": [
+        5.8,
+        0.44,
+        10
+      ],
+      "friction": 0.32
+    },
+    {
+      "id": "t6_plum_loft",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        0,
+        1.98,
+        -71
+      ],
+      "size": [
+        6.8,
+        0.44,
+        12
+      ]
+    },
+    {
+      "id": "t6_float_step_1",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        2.38,
+        -81.9
+      ],
+      "size": [
+        5.4,
+        0.44,
+        5
+      ]
+    },
+    {
+      "id": "t6_float_step_2",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        2.78,
+        -89.3
+      ],
+      "size": [
+        5.4,
+        0.44,
+        5
+      ]
+    },
+    {
+      "id": "t6_vortex_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        0,
+        3.18,
+        -97.7
+      ],
+      "size": [
+        7.4,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t6_mag_gorge",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        3.18,
+        -107.22
+      ],
+      "size": [
+        3.8,
+        0.44,
+        12
+      ],
+      "friction": 0.42
+    },
+    {
+      "id": "t6_ice_soko",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        0,
+        3.18,
+        -119.74
+      ],
+      "size": [
+        10.6,
+        0.44,
+        13
+      ],
+      "friction": 0.32
+    },
+    {
+      "id": "t6_slider_hall",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -19.42,
+        3.18,
+        -120
+      ],
+      "size": [
+        14,
+        0.44,
+        5.6
+      ],
+      "friction": 0.32
+    },
+    {
+      "id": "t6_petal_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -29.94,
+        3.18,
+        -120.7
+      ],
+      "size": [
+        7,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t6_cwt_deck",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -29.94,
+        3.18,
+        -146.26
+      ],
+      "size": [
+        8.4,
+        0.44,
+        11
+      ]
+    },
+    {
+      "id": "t6_hairpin_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -18.2,
+        6.78,
+        -150.1
+      ],
+      "size": [
+        7,
+        0.44,
+        7
+      ]
+    },
+    {
+      "id": "t6_hairpin_1",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -8.68,
+        6.78,
+        -150.1
+      ],
+      "size": [
+        12,
+        0.44,
+        5.4
+      ],
+      "friction": 0.3
+    },
+    {
+      "id": "t6_hairpin_turn",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        1.34,
+        6.78,
+        -154.9
+      ],
+      "size": [
+        8,
+        0.44,
+        15
+      ],
+      "friction": 0.3
+    },
+    {
+      "id": "t6_hairpin_2",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -8.68,
+        6.78,
+        -159.7
+      ],
+      "size": [
+        12,
+        0.44,
+        5.4
+      ],
+      "friction": 0.3
+    },
+    {
+      "id": "t6_vault_hub",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -19.2,
+        6.78,
+        -159.7
+      ],
+      "size": [
+        9,
+        0.44,
+        9
+      ]
+    },
+    {
+      "id": "t6_secret_vault",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -28.2,
+        6.78,
+        -159.2
+      ],
+      "size": [
+        6.4,
+        0.44,
+        6
+      ]
+    },
+    {
+      "id": "t6_slim_sprint",
+      "shape": "box",
+      "surface": "stone",
+      "position": [
+        -19.2,
+        6.78,
+        -185.48
+      ],
+      "size": [
+        6.2,
+        0.44,
+        18
+      ],
+      "friction": 0.34
+    },
+    {
+      "id": "t6_bell_terrace",
+      "shape": "box",
+      "surface": "book",
+      "position": [
+        -19.2,
+        6.44,
+        -199
+      ],
+      "size": [
+        7.4,
+        1.12,
+        9
+      ],
+      "modelOverride": "./models/prop_book_platform.glb",
+      "modelOffset": [
+        0,
+        -0.56,
+        0
+      ],
+      "modelScale": [
+        1.4,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "t6_goal_island",
+      "shape": "box",
+      "surface": "wood",
+      "position": [
+        -19.2,
+        6.78,
+        -217.5
+      ],
+      "size": [
+        7.8,
+        0.44,
+        9.4
+      ]
+    }
+  ],
+  "surfaceZones": [
+    {
+      "id": "sz6_ice_1",
+      "kind": "ice",
+      "center": [
+        0,
+        1.42,
+        -9.02
+      ],
+      "halfSize": [
+        2.6,
+        1.2,
+        5.8
+      ],
+      "strength": 0.95,
+      "label": "玄冰镜廊 · 惯性滑漂",
+      "obstacleId": "OBS_076"
+    },
+    {
+      "id": "sz6_ice_2",
+      "kind": "ice",
+      "center": [
+        8.72,
+        1.42,
+        -12.32
+      ],
+      "halfSize": [
+        5.8,
+        1.2,
+        2.6
+      ],
+      "strength": 0.95,
+      "label": "玄冰镜廊 · 惯性滑漂",
+      "obstacleId": "OBS_076"
+    },
+    {
+      "id": "sz6_brake_ice1",
+      "kind": "ice",
+      "center": [
+        12,
+        1.42,
+        -37.2
+      ],
+      "halfSize": [
+        2.6,
+        1.2,
+        3.8
+      ],
+      "strength": 0.95,
+      "label": "寒冰加速段",
+      "obstacleId": "OBS_078"
+    },
+    {
+      "id": "sz6_brake_mire1",
+      "kind": "ink_mire",
+      "center": [
+        12,
+        1.42,
+        -43.2
+      ],
+      "halfSize": [
+        2.6,
+        1.2,
+        1.9
+      ],
+      "strength": 2.2,
+      "label": "浓墨急刹垫 · 稳控入弯",
+      "obstacleId": "OBS_078"
+    },
+    {
+      "id": "sz6_brake_ice2",
+      "kind": "ice",
+      "center": [
+        5.4,
+        1.42,
+        -42.52
+      ],
+      "halfSize": [
+        3.6,
+        1.2,
+        2.6
+      ],
+      "strength": 0.95,
+      "label": "寒冰横移段",
+      "obstacleId": "OBS_078"
+    },
+    {
+      "id": "sz6_brake_mire2",
+      "kind": "ink_mire",
+      "center": [
+        -0.6,
+        1.42,
+        -42.52
+      ],
+      "halfSize": [
+        2,
+        1.2,
+        2.6
+      ],
+      "strength": 2.2,
+      "label": "浓墨急刹垫 · 稳控折北",
+      "obstacleId": "OBS_078"
+    },
+    {
+      "id": "sz6_cave_ice",
+      "kind": "ice",
+      "center": [
+        0,
+        1.42,
+        -50.24
+      ],
+      "halfSize": [
+        2.8,
+        1.2,
+        4.8
+      ],
+      "strength": 1,
+      "label": "玄冰冲镜滑道",
+      "obstacleId": "OBS_079"
+    },
+    {
+      "id": "sz6_snow_float",
+      "kind": "low_gravity",
+      "center": [
+        0,
+        6,
+        -86.2
+      ],
+      "halfSize": [
+        5.2,
+        3.8,
+        12.8
+      ],
+      "strength": 0.56,
+      "label": "雪絮失重 · 踏雪无痕",
+      "obstacleId": "OBS_080"
+    },
+    {
+      "id": "sz6_soko_ice",
+      "kind": "ice",
+      "center": [
+        0,
+        4.6,
+        -119.74
+      ],
+      "halfSize": [
+        5,
+        1.2,
+        6.2
+      ],
+      "strength": 0.85,
+      "label": "冰殿推箱镜坪",
+      "obstacleId": "OBS_082"
+    },
+    {
+      "id": "sz6_slider_ice",
+      "kind": "ice",
+      "center": [
+        -19.42,
+        4.6,
+        -120
+      ],
+      "halfSize": [
+        6.8,
+        1.2,
+        2.6
+      ],
+      "strength": 0.85,
+      "label": "雪檐寒冰滑道",
+      "obstacleId": "OBS_083"
+    },
+    {
+      "id": "sz6_cwt_lowg",
+      "kind": "low_gravity",
+      "center": [
+        -28,
+        6.2,
+        -146.26
+      ],
+      "halfSize": [
+        5.8,
+        2.8,
+        5.5
+      ],
+      "strength": 0.46,
+      "label": "雪雾低重天平区",
+      "obstacleId": "OBS_085"
+    },
+    {
+      "id": "sz6_hairpin_ice",
+      "kind": "ice",
+      "center": [
+        -3.5,
+        8.2,
+        -154.9
+      ],
+      "halfSize": [
+        8.6,
+        1.2,
+        7.2
+      ],
+      "strength": 1,
+      "label": "冰晶发夹弯滑道",
+      "obstacleId": "OBS_086"
+    },
+    {
+      "id": "sz6_sprint_ice",
+      "kind": "ice",
+      "center": [
+        -19.2,
+        8.2,
+        -187.2
+      ],
+      "halfSize": [
+        2.9,
+        1.2,
+        6.6
+      ],
+      "strength": 0.95,
+      "label": "雪亭冰道极速滑行",
+      "obstacleId": "OBS_089"
+    },
+    {
+      "id": "sz6_bell_lowg",
+      "kind": "low_gravity",
+      "center": [
+        -19.2,
+        9.6,
+        -199
+      ],
+      "halfSize": [
+        3.6,
+        2.6,
+        4.4
+      ],
+      "strength": 0.44,
+      "label": "月下失重鸣钟台",
+      "obstacleId": "OBS_090"
+    }
+  ],
+  "crumbleTiles": [
+    {
+      "id": "ct6_glass_1",
+      "position": [
+        12,
+        0.08,
+        -16.5
+      ],
+      "size": [
+        3.6,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.72,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_077"
+    },
+    {
+      "id": "ct6_glass_2",
+      "position": [
+        12,
+        0.08,
+        -19.52
+      ],
+      "size": [
+        3.6,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.72,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_077"
+    },
+    {
+      "id": "ct6_glass_3",
+      "position": [
+        12,
+        0.08,
+        -22.54
+      ],
+      "size": [
+        3.6,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.72,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_077"
+    },
+    {
+      "id": "ct6_glass_4",
+      "position": [
+        12,
+        0.08,
+        -25.56
+      ],
+      "size": [
+        3.6,
+        0.28,
+        2.8
+      ],
+      "delaySec": 0.72,
+      "respawnSec": 3.4,
+      "style": "frost_glass",
+      "obstacleId": "OBS_077"
+    },
+    {
+      "id": "ct6_p0",
+      "position": [
+        -29.94,
+        3.26,
+        -125.8
+      ],
+      "size": [
+        3.2,
+        0.28,
+        3
+      ],
+      "delaySec": 1,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_084"
+    },
+    {
+      "id": "ct6_p_mid",
+      "position": [
+        -29.94,
+        3.26,
+        -129.06
+      ],
+      "size": [
+        3,
+        0.28,
+        3
+      ],
+      "delaySec": 1.05,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_084"
+    },
+    {
+      "id": "ct6_p1_w",
+      "position": [
+        -33.24,
+        3.26,
+        -129.06
+      ],
+      "size": [
+        3.2,
+        0.28,
+        3.2
+      ],
+      "delaySec": 1.05,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_084"
+    },
+    {
+      "id": "ct6_p2_e",
+      "position": [
+        -26.64,
+        3.26,
+        -129.06
+      ],
+      "size": [
+        3.2,
+        0.28,
+        3.2
+      ],
+      "delaySec": 1.05,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_084"
+    },
+    {
+      "id": "ct6_p3_n",
+      "position": [
+        -29.94,
+        3.26,
+        -132.36
+      ],
+      "size": [
+        3.2,
+        0.28,
+        3.2
+      ],
+      "delaySec": 1.05,
+      "respawnSec": 3.2,
+      "style": "frost_glass",
+      "obstacleId": "OBS_084"
+    }
+  ],
+  "portals": [
+    {
+      "id": "pt6_ice_cave",
+      "entryPos": [
+        0,
+        0.22,
+        -53
+      ],
+      "exitPos": [
+        0,
+        2.2,
+        -67.8
+      ],
+      "radius": 1.25,
+      "exitDir": [
+        0,
+        0,
+        -1
+      ],
+      "exitSpeed": 8.5,
+      "bidirectional": true,
+      "colorHex": "#7bd4ff",
+      "hint": "穿镜越过冰窟！前方进入雪絮失重轻功台！",
+      "obstacleId": "OBS_079"
+    },
+    {
+      "id": "pt6_vault_bypass",
+      "entryPos": [
+        -22.2,
+        7,
+        -158
+      ],
+      "exitPos": [
+        -26.8,
+        7,
+        -158
+      ],
+      "radius": 1.15,
+      "exitDir": [
+        -1,
+        0,
+        0
+      ],
+      "exitSpeed": 5.5,
+      "bidirectional": true,
+      "colorHex": "#8be0ff",
+      "hint": "潜入冰障暗库！拾满铜钱后再经水镜折返压开主雪门！",
+      "obstacleId": "OBS_087"
+    }
+  ],
+  "bouncePads": [
+    {
+      "id": "bp6_snow_float",
+      "center": [
+        0,
+        2.36,
+        -75.4
+      ],
+      "radius": 1.55,
+      "boostY": 9.8,
+      "boostForwardZ": -7.5
+    }
+  ],
+  "vortexWells": [
+    {
+      "id": "vw6_frost_invert",
+      "center": [
+        -3.3,
+        3.4,
+        -107.2
+      ],
+      "radius": 5.2,
+      "strength": 12.5,
+      "polarity": "magnet_invert",
+      "obstacleId": "OBS_081"
+    }
+  ],
+  "puzzleBlocks": [
+    {
+      "id": "pb6_plum_block",
+      "spawn": [
+        -2.4,
+        3.88,
+        -116.8
+      ],
+      "size": 0.96,
+      "socketPos": [
+        2.8,
+        3.4,
+        -122.6
+      ],
+      "socketRadius": 1,
+      "targetType": "bridge",
+      "targetPos": [
+        -8.86,
+        3.26,
+        -120
+      ],
+      "targetSize": [
+        7,
+        0.28,
+        3.8
+      ],
+      "hint": "冰殿推块精准入梅槽！西翼雪檐长桥展开！"
+    },
+    {
+      "id": "pb6_cwt_block",
+      "spawn": [
+        -31.6,
+        3.88,
+        -144.6
+      ],
+      "size": 0.96,
+      "socketPos": [
+        -23.7,
+        3.4,
+        -144.6
+      ],
+      "socketRadius": 1.05,
+      "targetType": "none",
+      "targetPos": [
+        -23.7,
+        3.4,
+        -144.6
+      ],
+      "targetSize": [
+        1,
+        0.2,
+        1
+      ],
+      "hint": "玄铁重块镇压 A 盘！雪楼天平已升平至 +7.0m！"
+    }
+  ],
+  "pushWalls": [
+    {
+      "id": "pw6_frost_1",
+      "basePos": [
+        -16.6,
+        4.34,
+        -120
+      ],
+      "size": [
+        1.6,
+        1.8,
+        2.2
+      ],
+      "axis": "z",
+      "travel": 1.55,
+      "speed": 1.45,
+      "phase": 0,
+      "style": "jade_slider",
+      "obstacleId": "OBS_083"
+    },
+    {
+      "id": "pw6_frost_2",
+      "basePos": [
+        -22.2,
+        4.34,
+        -120
+      ],
+      "size": [
+        1.6,
+        1.8,
+        2.2
+      ],
+      "axis": "z",
+      "travel": 1.55,
+      "speed": 1.45,
+      "phase": 3.14,
+      "style": "jade_slider",
+      "obstacleId": "OBS_083"
+    }
+  ],
+  "sequenceLocks": [
+    {
+      "id": "sl6_three_petals",
+      "nodes": [
+        {
+          "id": "n6_han",
+          "position": [
+            -33.24,
+            3.4,
+            -129.06
+          ],
+          "label": "寒",
+          "colorHex": "#84d2ff"
+        },
+        {
+          "id": "n6_bing",
+          "position": [
+            -26.64,
+            3.4,
+            -129.06
+          ],
+          "label": "冰",
+          "colorHex": "#c6e8ff"
+        },
+        {
+          "id": "n6_mei",
+          "position": [
+            -29.94,
+            3.4,
+            -132.36
+          ],
+          "label": "梅",
+          "colorHex": "#f07898"
+        }
+      ],
+      "triggerRadius": 1.15,
+      "targetType": "bridge",
+      "targetPos": [
+        -29.94,
+        3.26,
+        -137.36
+      ],
+      "targetSize": [
+        3.8,
+        0.28,
+        6.6
+      ],
+      "hint": "寒·冰·梅三瓣梅印顺次绽放！冰砚天平长桥降下！",
+      "obstacleId": "OBS_084"
+    }
+  ],
+  "counterweights": [
+    {
+      "id": "cw6_snow_loft",
+      "platformA": [
+        -23.7,
+        3.4,
+        -144.6
+      ],
+      "platformB": [
+        -23.7,
+        3.4,
+        -149.6
+      ],
+      "sizeA": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "sizeB": [
+        3.8,
+        0.36,
+        3.8
+      ],
+      "travelY": 3.6,
+      "requiredDeltaMass": 10,
+      "latchOnBlock": true,
+      "hint": "冰砚双衡升降锁定！踏上 B 盘直登 +7.0m 凌雪高阁！",
+      "obstacleId": "OBS_085"
+    }
+  ],
+  "bumpers": [
+    {
+      "id": "bm6_lotus_1",
+      "position": [
+        3.8,
+        7,
+        -149.2
+      ],
+      "radius": 0.65,
+      "height": 1,
+      "impulse": 12,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_086"
+    },
+    {
+      "id": "bm6_lotus_2",
+      "position": [
+        4.2,
+        7,
+        -153.2
+      ],
+      "radius": 0.65,
+      "height": 1,
+      "impulse": 12,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_086"
+    },
+    {
+      "id": "bm6_lotus_3",
+      "position": [
+        4.2,
+        7,
+        -157
+      ],
+      "radius": 0.65,
+      "height": 1,
+      "impulse": 12,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_086"
+    },
+    {
+      "id": "bm6_lotus_4",
+      "position": [
+        3.6,
+        7,
+        -160.8
+      ],
+      "radius": 0.65,
+      "height": 1,
+      "impulse": 12,
+      "style": "jade_lotus",
+      "obstacleId": "OBS_086"
+    }
+  ],
+  "pressurePlates": [
+    {
+      "id": "pp6_snow_vault",
+      "position": [
+        -19.2,
+        7,
+        -161.2
+      ],
+      "radius": 1.3,
+      "requiredMass": 9,
+      "latch": true,
+      "targetType": "gate",
+      "targetPos": [
+        -19.2,
+        8.1,
+        -163.8
+      ],
+      "targetSize": [
+        8.3,
+        2.2,
+        0.5
+      ],
+      "hint": "雪门重锁大开！前方是凌雪悬霜斜倾桥，小心侧风！"
+    },
+    {
+      "id": "pp6_frost_sprint",
+      "position": [
+        -19.2,
+        7,
+        -181.2
+      ],
+      "radius": 1.25,
+      "requiredMass": 3.8,
+      "latch": false,
+      "timedSec": 6.4,
+      "targetType": "gate",
+      "targetPos": [
+        -19.2,
+        8.1,
+        -193.2
+      ],
+      "targetSize": [
+        5.5,
+        2.2,
+        0.5
+      ],
+      "hint": "霜门限时开启 6.4 秒！立刻短按 Space 瘦身钻过 1.35m 寒梅矮门冲过终闸！"
+    }
+  ],
+  "tiltingBridges": [
+    {
+      "id": "tb6_frost_1",
+      "pivot": [
+        -19.2,
+        6.86,
+        -167.28
+      ],
+      "size": [
+        3.8,
+        0.28,
+        6
+      ],
+      "axis": "z",
+      "maxAngle": 0.19,
+      "speed": 1.25,
+      "phase": 0,
+      "style": "celadon_slab",
+      "obstacleId": "OBS_088"
+    },
+    {
+      "id": "tb6_frost_2",
+      "pivot": [
+        -19.2,
+        6.86,
+        -173.38
+      ],
+      "size": [
+        3.8,
+        0.28,
+        6
+      ],
+      "axis": "z",
+      "maxAngle": 0.19,
+      "speed": 1.25,
+      "phase": 2.4,
+      "style": "celadon_slab",
+      "obstacleId": "OBS_088"
+    }
+  ],
+  "windZones": [
+    {
+      "id": "wind6_frost_gust",
+      "kind": "crosswind",
+      "center": [
+        -19.2,
+        8.2,
+        -170.3
+      ],
+      "halfSize": [
+        3.8,
+        2,
+        6.2
+      ],
+      "force": [
+        9.5,
+        0,
+        0
+      ],
+      "gustPeriod": 4
+    }
+  ],
+  "lowGates": [
+    {
+      "id": "lg6_plum_screen",
+      "center": [
+        -19.2,
+        7,
+        -187.2
+      ],
+      "halfWidth": 2.15,
+      "clearanceHeight": 1.35
+    }
+  ],
+  "bellBridges": [
+    {
+      "id": "bell6_moonlit_twin",
+      "bellPivot": [
+        -23.65,
+        9.85,
+        -208.2
+      ],
+      "extraBellPivots": [
+        [
+          -14.75,
+          9.85,
+          -208.2
+        ]
+      ],
+      "bridgePivot": [
+        -19.2,
+        6.92,
+        -212.8
+      ],
+      "bridgeSize": [
+        3.2,
+        0.16,
+        9.4
+      ]
+    }
+  ],
+  "inkPuddles": [
+    {
+      "id": "ip6_1",
+      "center": [
+        10,
+        0.24,
+        -28.6
+      ],
+      "radius": 0.95
+    },
+    {
+      "id": "ip6_2",
+      "center": [
+        -28,
+        3.42,
+        -142.4
+      ],
+      "radius": 0.95
+    },
+    {
+      "id": "ip6_3",
+      "center": [
+        -17.4,
+        7.02,
+        -195.8
+      ],
+      "radius": 0.92
+    }
+  ],
+  "checkpoints": [
+    {
+      "index": 1,
+      "position": [
+        12,
+        1.16,
+        -30.2
+      ],
+      "hint": "前方冰面弯前嵌有浓墨泥沼——请主动踩入墨沼当作“急刹垫”稳过急弯，再冲镜飞越冰窟！"
+    },
+    {
+      "index": 2,
+      "position": [
+        0,
+        4.34,
+        -97.7
+      ],
+      "hint": "先赴西侧梅龛沾取磁石，即可将寒梅磁涡由吸转斥稳渡绝峡，随后迎来冰殿推箱！"
+    },
+    {
+      "index": 3,
+      "position": [
+        -29.94,
+        4.34,
+        -120.7
+      ],
+      "hint": "按“寒→冰→梅”顺次踏亮霜琉璃脆岛三瓣印，再用重块镇压低重冰砚天平登临 +7.0m 凌雪阁！"
+    },
+    {
+      "index": 4,
+      "position": [
+        -18.2,
+        7.94,
+        -150.1
+      ],
+      "hint": "大胆借冰晶莲柱弹射过 180° 发夹弯！主门缺钱时请穿侧壁水镜进冰障暗库取钱！"
+    },
+    {
+      "index": 5,
+      "position": [
+        -19.2,
+        7.94,
+        -178.4
+      ],
+      "hint": "踩开限时霜闸后立刻短按瘦身钻过 1.35m 寒梅矮门，滑上月下失重双铃台夺取第六回玉玺！"
+    }
+  ],
+  "props": [
+    {
+      "id": "l6_cel1",
+      "type": "celadon",
+      "position": [
+        0,
+        0.47,
+        -4.5
+      ]
+    },
+    {
+      "id": "l6_cin1",
+      "type": "cinnabar",
+      "position": [
+        -1.2,
+        2.45,
+        -72.8
+      ]
+    },
+    {
+      "id": "l6_cin2",
+      "type": "cinnabar",
+      "position": [
+        1.2,
+        2.45,
+        -72.8
+      ]
+    },
+    {
+      "id": "l6_mag1",
+      "type": "magnet",
+      "position": [
+        -2.4,
+        3.66,
+        -98.8
+      ]
+    },
+    {
+      "id": "l6_mag2",
+      "type": "magnet",
+      "position": [
+        -1.5,
+        3.66,
+        -99.8
+      ]
+    },
+    {
+      "id": "l6_mag3",
+      "type": "magnet",
+      "position": [
+        -2.5,
+        3.66,
+        -100.4
+      ]
+    },
+    {
+      "id": "l6_c1",
+      "type": "coin",
+      "position": [
+        -27.4,
+        3.66,
+        -147.6
+      ]
+    },
+    {
+      "id": "l6_c2",
+      "type": "coin",
+      "position": [
+        -29.2,
+        3.66,
+        -149.4
+      ]
+    },
+    {
+      "id": "l6_c3",
+      "type": "coin",
+      "position": [
+        -27.2,
+        7.26,
+        -160.2
+      ]
+    },
+    {
+      "id": "l6_c4",
+      "type": "coin",
+      "position": [
+        -28.6,
+        7.26,
+        -160.6
+      ]
+    },
+    {
+      "id": "l6_c5",
+      "type": "coin",
+      "position": [
+        -29.4,
+        7.26,
+        -159.2
+      ]
+    },
+    {
+      "id": "l6_c6",
+      "type": "coin",
+      "position": [
+        -28.4,
+        7.26,
+        -158
+      ]
+    },
+    {
+      "id": "l6_cel2",
+      "type": "celadon",
+      "position": [
+        -8.68,
+        7.25,
+        -150.1
+      ]
+    },
+    {
+      "id": "l6_cel3",
+      "type": "celadon",
+      "position": [
+        -19.2,
+        7.25,
+        -183.8
+      ]
+    },
+    {
+      "id": "l6_c7",
+      "type": "coin",
+      "position": [
+        -20.8,
+        7.26,
+        -197.4
+      ]
+    },
+    {
+      "id": "l6_c8",
+      "type": "coin",
+      "position": [
+        -19.2,
+        7.26,
+        -198.2
+      ]
+    },
+    {
+      "id": "l6_c9",
+      "type": "coin",
+      "position": [
+        -17.6,
+        7.26,
+        -197.4
+      ]
+    },
+    {
+      "id": "l6_c10",
+      "type": "coin",
+      "position": [
+        -20.6,
+        7.26,
+        -200.4
+      ]
+    },
+    {
+      "id": "l6_c11",
+      "type": "coin",
+      "position": [
+        -17.8,
+        7.26,
+        -200.4
+      ]
+    },
+    {
+      "id": "l6_c12",
+      "type": "coin",
+      "position": [
+        -19.2,
+        7.26,
+        -201.4
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "model": "./models/landmark_inkstone.glb",
+      "position": [
+        0,
+        0.06,
+        1
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        -2.4,
+        0.22,
+        2
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        2.4,
+        0.22,
+        2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_celadon_washer.glb",
+      "position": [
+        9.4,
+        0.22,
+        -31.8
+      ],
+      "scale": [
+        0.54,
+        0.54,
+        0.54
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        -2.6,
+        2.2,
+        -67
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    {
+      "model": "./models/env_mini_bonsai.glb",
+      "position": [
+        2.6,
+        3.4,
+        -95.4
+      ],
+      "rotation": [
+        0,
+        -0.5,
+        0
+      ],
+      "scale": [
+        0.54,
+        0.54,
+        0.54
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        -32.2,
+        3.4,
+        -118.2
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        -30.2,
+        7,
+        -157
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    {
+      "model": "./models/landmark_brush_rack.glb",
+      "position": [
+        -19.2,
+        7,
+        -187.2
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        -21.8,
+        7,
+        -202.2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_desk_lantern.glb",
+      "position": [
+        -16.6,
+        7,
+        -202.2
+      ],
+      "scale": [
+        0.84,
+        0.84,
+        0.84
+      ]
+    },
+    {
+      "model": "./models/env_pagoda_censer.glb",
+      "position": [
+        -28,
+        -9.6,
+        -217.5
+      ],
+      "rotation": [
+        0,
+        0.4,
+        0
+      ],
+      "scale": [
+        1.3,
+        1.9,
+        1.3
+      ]
+    },
+    {
+      "model": "./models/env_pagoda_censer.glb",
+      "position": [
+        -10.4,
+        -9.6,
+        -217.5
+      ],
+      "rotation": [
+        0,
+        -0.4,
+        0
+      ],
+      "scale": [
+        1.3,
+        1.9,
+        1.3
+      ]
+    },
+    {
+      "model": "./models/env_porcelain_vase.glb",
+      "position": [
+        -22,
+        7,
+        -220.4
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    {
+      "model": "./models/env_mini_bonsai.glb",
+      "position": [
+        -16.4,
+        7,
+        -220.4
+      ],
+      "rotation": [
+        0,
+        -0.4,
+        0
+      ],
+      "scale": [
+        0.54,
+        0.54,
+        0.54
+      ]
+    },
+    {
+      "model": "./models/landmark_jade_seal.glb",
+      "position": [
+        -19.2,
+        7,
+        -220.2
+      ],
+      "rotation": [
+        0,
+        3.1416,
+        0
+      ],
+      "scale": [
+        1.02,
+        1.02,
+        1.02
+      ]
+    }
+  ]
+}

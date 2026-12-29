@@ -1,14 +1,33 @@
 {
   "id": "level_01",
   "title": "第一回 · 初出砚池",
-  "subtitle": "衡重压板 · 推块展桥 · 八卦转盘 · 令旗停柱 · 限时瓷珠二十重巧案",
+  "subtitle": "晨曦宋明大书房 · 六态启蒙与锦轴脆宣十五重机枢",
+  "themeColor": "#c98b4b",
+  "environmentTheme": "morning_study",
   "spawn": [0, 1.35, 0],
   "fallY": -8.2,
-  "initialHint": "WASD 滚动粘附文房小物！二十重宋明巧案已启：先重后轻反转门、玄铁推块展桥、八卦罗盘转盘、龙首令旗停捣柱与高空限时瓷珠冲门！",
+  "initialHint": "WASD 滚动粘附文房小物！第一回「晨曦书房」含 15 道独立机枢：先重后轻反转门、锦缎逆行带、玄铁推块、脆宣连环步、青铜鼓坪与文房二印顺解！",
   "goal": {
     "position": [-8.5, 6.95, -219.4],
     "radius": 1.75
   },
+  "stages": [
+    { "obstacleId": "OBS_001", "stageIndex": 1, "name": "四钱宣轴初试", "position": [0, 0.18, -6.3], "radius": 4.8, "hint": "保持直推连粘四枚开元通宝，体验贴地配重与偏心滚动！" },
+    { "obstacleId": "OBS_002", "stageIndex": 2, "name": "沉谷竹筹偏心廊", "position": [0, -0.62, -22.6], "radius": 4.8, "hint": "竹算筹带来拄拐喜剧偏心；短按 Space 可随时优先甩脱瘦身！" },
+    { "obstacleId": "OBS_003", "stageIndex": 3, "name": "双臂竹宣旋风台", "position": [0, -0.62, -30.5], "radius": 5.2, "hint": "紧跟旋臂尾流切过中轴，切勿逆向硬撞臂端。" },
+    { "obstacleId": "OBS_004", "stageIndex": 4, "name": "朱砂跃沟双选涧", "position": [0, -0.42, -36.1], "radius": 4.5, "hint": "粘取朱砂印泥踩弹垫一跃登高，或走右侧窄木坡稳健保底！" },
+    { "obstacleId": "OBS_005", "stageIndex": 5, "name": "十五度熟宣登坡", "position": [0, 1.00, -66.4], "radius": 5.0, "hint": "坡前蓄足初速，满推一口气登顶 15° 高摩擦熟宣长坡！" },
+    { "obstacleId": "OBS_006", "stageIndex": 6, "name": "八卦衡重石门阵", "position": [0, 1.82, -72.0], "radius": 4.5, "hint": "收集 ≥2 枚铜钱（配重≥8.8）压沉八卦衡盘降下石门！" },
+    { "obstacleId": "OBS_007", "stageIndex": 7, "name": "先重后轻紫檀矮门", "position": [0, 1.82, -80.4], "radius": 4.2, "hint": "开闸后立刻短按 Space 甩掉铜钱瘦身，钻过 1.35m 紫檀笔架矮门！" },
+    { "obstacleId": "OBS_008", "stageIndex": 8, "name": "锦缎画卷逆行带", "position": [10.9, 1.82, -85.7], "radius": 4.8, "hint": "宋锦画卷逆向滚动！对准中线满推直冲，切莫左右摇摆泄速。" },
+    { "obstacleId": "OBS_009", "stageIndex": 9, "name": "玄铁推块展崖桥", "position": [18.5, 1.82, -94.5], "radius": 5.2, "hint": "控角将 0.96m 玄铁压块推入八卦金槽展开断崖长桥（掉落 0.6s 自动复归）。" },
+    { "obstacleId": "OBS_010", "stageIndex": 10, "name": "脆宣纸桥连环步", "position": [18.5, 1.82, -116.0], "radius": 5.2, "hint": "熟宣脆砖触碰 0.95s 后抖落悬空！踏上切勿迟疑，一气呵成冲往对岸！" },
+    { "obstacleId": "OBS_011", "stageIndex": 11, "name": "八卦罗盘九十度切盘", "position": [18.5, 1.82, -127.05], "radius": 4.6, "hint": "顺时针八卦罗盘赋予切向牵引，预判提前量 90° 西切上桥！" },
+    { "obstacleId": "OBS_012", "stageIndex": 12, "name": "龙首令旗定玉印", "position": [3.5, 1.82, -133.4], "radius": 5.0, "hint": "长按 Space 射出铜钱击转朱砂龙首令旗，将白玉御印捣柱高悬冻结 8.5 秒！" },
+    { "obstacleId": "OBS_013", "stageIndex": 13, "name": "青铜鼓阵弹跳坪", "position": [3.5, 6.42, -166.5], "radius": 5.0, "hint": "弹性青铜战鼓坪！低速绕 S 通道或借鼓面斜弹对正下一画廊。" },
+    { "obstacleId": "OBS_014", "stageIndex": 14, "name": "文房二印顺解竞速门", "position": [-2.6, 6.42, -184.05], "radius": 5.5, "hint": "依序触亮「一·墨 → 二·砚」双玉印解封石门，随即乘书法墨流加速带疾驰！" },
+    { "obstacleId": "OBS_015", "stageIndex": 15, "name": "初境悬钟吊桥", "position": [-8.5, 6.42, -206.0], "radius": 5.5, "hint": "粘取铜钱正对悬空青铜古钟，长按 Space 0.6s 破钟降桥直取白玉玉玺！" }
+  ],
   "tracks": [
     {
       "id": "t1_inkstone_base",
@@ -109,14 +128,6 @@
       "friction": 0.86
     },
     {
-      "id": "t1_turn_bridge_x",
-      "shape": "box",
-      "surface": "bridge",
-      "position": [10.9, 1.64, -85.7],
-      "size": [8.4, 0.36, 3.4],
-      "friction": 0.88
-    },
-    {
       "id": "t1_east_hub",
       "shape": "box",
       "surface": "wood",
@@ -133,19 +144,12 @@
       "friction": 0.86
     },
     {
-      "id": "t1_rail_dock",
+      "id": "t1_crumble_dock_in",
       "shape": "box",
       "surface": "wood",
       "position": [18.5, 1.64, -109.9],
       "size": [5.2, 0.36, 4.4],
       "friction": 0.88
-    },
-    {
-      "id": "t1_brush_rail_east",
-      "shape": "brush_pair",
-      "surface": "brush",
-      "position": [18.5, 1.72, -116.0],
-      "size": [0.86, 0.24, 8.0]
     },
     {
       "id": "t1_tt_entry",
@@ -188,36 +192,27 @@
       "friction": 0.88
     },
     {
-      "id": "t1_cloud_hub",
+      "id": "t1_drum_court",
       "shape": "box",
       "surface": "wood",
-      "position": [3.5, 6.24, -165.15],
-      "size": [6.4, 0.36, 6.6],
+      "position": [3.5, 6.24, -168.85],
+      "size": [7.2, 0.36, 14.0],
       "friction": 0.88
     },
     {
-      "id": "t1_sprint_lane",
+      "id": "t1_seq_hub",
       "shape": "box",
       "surface": "paper",
-      "position": [3.5, 6.24, -174.95],
-      "size": [5.2, 0.36, 13.0],
+      "position": [0.65, 6.24, -181.55],
+      "size": [12.9, 0.36, 11.4],
       "friction": 0.88
     },
     {
-      "id": "t1_high_curve_1",
+      "id": "t1_boost_lane",
       "shape": "box",
       "surface": "paper",
-      "position": [-2.6, 6.24, -184.05],
-      "size": [17.4, 0.36, 5.2],
-      "friction": 0.90
-    },
-    {
-      "id": "t1_high_curve_2",
-      "shape": "box",
-      "surface": "paper",
-      "position": [-8.5, 6.24, -191.65],
-      "size": [5.6, 0.36, 10.0],
-      "rotation": [0, 0, 0.045],
+      "position": [-8.5, 6.24, -189.25],
+      "size": [5.4, 0.36, 14.6],
       "friction": 0.90
     },
     {
@@ -225,7 +220,7 @@
       "shape": "box",
       "surface": "wood",
       "position": [-8.5, 6.24, -202.05],
-      "size": [6.8, 0.36, 10.8],
+      "size": [6.8, 0.36, 11.0],
       "friction": 0.88
     },
     {
@@ -234,6 +229,102 @@
       "surface": "wood",
       "position": [-8.5, 6.21, -219.0],
       "size": [6.4, 0.42, 6.2]
+    }
+  ],
+  "conveyors": [
+    {
+      "id": "conv_l1_silk_rev",
+      "position": [10.9, 1.64, -85.7],
+      "size": [8.4, 0.36, 3.8],
+      "velocity": [-3.0, 0, 0],
+      "reversibleBySwitch": false,
+      "style": "silk_scroll",
+      "obstacleId": "OBS_008"
+    }
+  ],
+  "crumbleTiles": [
+    {
+      "id": "ct_l1_xuan_1",
+      "position": [18.5, 1.64, -113.45],
+      "size": [3.2, 0.36, 2.45],
+      "delaySec": 0.95,
+      "respawnSec": 3.5,
+      "style": "xuan_paper",
+      "obstacleId": "OBS_010"
+    },
+    {
+      "id": "ct_l1_xuan_2",
+      "position": [18.5, 1.64, -116.0],
+      "size": [3.2, 0.36, 2.45],
+      "delaySec": 0.95,
+      "respawnSec": 3.5,
+      "style": "xuan_paper",
+      "obstacleId": "OBS_010"
+    },
+    {
+      "id": "ct_l1_xuan_3",
+      "position": [18.5, 1.64, -118.55],
+      "size": [3.2, 0.36, 2.45],
+      "delaySec": 0.95,
+      "respawnSec": 3.5,
+      "style": "xuan_paper",
+      "obstacleId": "OBS_010"
+    }
+  ],
+  "bumpers": [
+    {
+      "id": "bmp_l1_drum_1",
+      "position": [1.8, 6.42, -166.8],
+      "radius": 0.68,
+      "height": 1.10,
+      "impulse": 11.5,
+      "style": "bronze_drum",
+      "obstacleId": "OBS_013"
+    },
+    {
+      "id": "bmp_l1_drum_2",
+      "position": [5.2, 6.42, -169.4],
+      "radius": 0.68,
+      "height": 1.10,
+      "impulse": 11.5,
+      "style": "bronze_drum",
+      "obstacleId": "OBS_013"
+    },
+    {
+      "id": "bmp_l1_drum_3",
+      "position": [2.2, 6.42, -172.2],
+      "radius": 0.68,
+      "height": 1.10,
+      "impulse": 11.5,
+      "style": "bronze_drum",
+      "obstacleId": "OBS_013"
+    }
+  ],
+  "sequenceLocks": [
+    {
+      "id": "seq_l1_study_duo",
+      "nodes": [
+        { "id": "seq_l1_n1", "position": [3.8, 6.42, -183.2], "label": "一·墨", "colorHex": "#4fc49b" },
+        { "id": "seq_l1_n2", "position": [-3.0, 6.42, -179.4], "label": "二·砚", "colorHex": "#e8ae42" }
+      ],
+      "triggerRadius": 1.35,
+      "targetType": "gate",
+      "targetPos": [-8.5, 7.52, -186.2],
+      "targetSize": [4.7, 2.2, 0.5],
+      "hint": "文房二印顺解成功！踏上前方飞白墨流加速带直冲终局悬钟台！",
+      "obstacleId": "OBS_014"
+    }
+  ],
+  "surfaceZones": [
+    {
+      "id": "sz_l1_ink_boost",
+      "kind": "accel_strip",
+      "center": [-8.5, 7.42, -191.8],
+      "halfSize": [2.1, 1.0, 4.4],
+      "direction": [0, 0, -1],
+      "strength": 13.5,
+      "label": "飞白疾墨 · 顺势提速",
+      "obstacleId": "OBS_014"
     }
   ],
   "landmarks": [
@@ -250,15 +341,14 @@
     { "model": "./models/prop_scroll_roller.glb", "position": [0, 0.22, -56.2] },
     { "model": "./models/env_paper_mountains.glb", "position": [2.38, 1.82, -71.5], "rotation": [0, -1.48, 0], "scale": [0.50, 0.50, 0.50] },
     { "model": "./models/landmark_brush_rack.glb", "position": [0, 1.82, -80.4] },
-    { "model": "./models/env_arch_bridge.glb", "position": [10.9, 1.32, -85.7], "rotation": [0, 1.5708, 0], "scale": [0.95, 0.72, 0.94] },
     { "model": "./models/env_mini_bonsai.glb", "position": [20.6, 1.82, -83.1], "rotation": [0, -0.65, 0], "scale": [0.54, 0.54, 0.54] },
     { "model": "./models/env_desk_lantern.glb", "position": [15.4, 1.82, -98.8], "scale": [0.80, 0.80, 0.80] },
     { "model": "./models/env_desk_lantern.glb", "position": [21.6, 1.82, -98.8], "scale": [0.80, 0.80, 0.80] },
     { "model": "./models/env_celadon_washer.glb", "position": [16.6, 1.82, -108.9], "scale": [0.46, 0.46, 0.46] },
     { "model": "./models/env_porcelain_vase.glb", "position": [1.0, 1.82, -124.6], "rotation": [0, 0.55, 0], "scale": [0.58, 0.58, 0.58] },
     { "model": "./models/env_mini_bonsai.glb", "position": [1.4, 1.82, -157.2], "rotation": [0, 0.45, 0], "scale": [0.52, 0.52, 0.52] },
-    { "model": "./models/env_desk_lantern.glb", "position": [1.1, 6.42, -162.8], "scale": [0.82, 0.82, 0.82] },
-    { "model": "./models/env_paper_mountains.glb", "position": [-5.2, 6.42, -182.2], "rotation": [0, 0.08, 0], "scale": [0.55, 0.55, 0.55] },
+    { "model": "./models/env_desk_lantern.glb", "position": [0.6, 6.42, -163.2], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_paper_mountains.glb", "position": [-5.2, 6.42, -177.2], "rotation": [0, 0.08, 0], "scale": [0.52, 0.52, 0.52] },
     { "model": "./models/env_desk_lantern.glb", "position": [-11.0, 6.42, -206.4], "scale": [0.82, 0.82, 0.82] },
     { "model": "./models/env_desk_lantern.glb", "position": [-6.0, 6.42, -206.4], "scale": [0.82, 0.82, 0.82] },
     { "model": "./models/env_pagoda_censer.glb", "position": [-16.8, -9.6, -219.0], "rotation": [0, 0.45, 0], "scale": [1.35, 1.85, 1.35] },
@@ -342,18 +432,6 @@
       "targetPos": [0, 2.92, -75.4],
       "targetSize": [4.7, 2.2, 0.5],
       "hint": "石门已落锁！快短按 Space 轻甩铜钱瘦身，钻过前方 1.35m 紫檀笔架矮门！"
-    },
-    {
-      "id": "pp_l1_timed_sprint",
-      "position": [3.5, 6.42, -169.8],
-      "radius": 1.35,
-      "requiredMass": 3.8,
-      "latch": false,
-      "timedSec": 6.5,
-      "targetType": "gate",
-      "targetPos": [3.5, 7.52, -179.8],
-      "targetSize": [4.5, 2.2, 0.5],
-      "hint": "限时石门仅启 6.5 秒！滚吃天青瓷珠修圆提速（或按 4 切天青球）一举冲过！"
     }
   ],
   "puzzleBlocks": [
@@ -366,7 +444,7 @@
       "targetType": "bridge",
       "targetPos": [18.5, 1.68, -103.8],
       "targetSize": [3.4, 0.28, 7.8],
-      "hint": "玄铁压块咔哒入槽！断崖花梨长桥已自动铺展，直通东翼毛笔双轨！"
+      "hint": "玄铁压块咔哒入槽！断崖花梨长桥已自动铺展，直通前方脆宣纸连环桥！"
     }
   ],
   "turntables": [
@@ -418,7 +496,7 @@
   "inkPuddles": [
     { "id": "puddle_l1_1", "center": [0.9, 0.20, -11.5], "radius": 1.05 },
     { "id": "puddle_l1_2", "center": [18.5, 1.84, -109.9], "radius": 0.95 },
-    { "id": "puddle_l1_3", "center": [1.6, 6.44, -166.2], "radius": 0.95 }
+    { "id": "puddle_l1_3", "center": [1.2, 6.44, -165.0], "radius": 0.95 }
   ],
   "checkpoints": [
     {
@@ -434,17 +512,17 @@
     {
       "index": 3,
       "position": [18.5, 2.76, -85.7],
-      "hint": "已抵推箱庭院！将玄铁压块稳稳推入八卦金槽即可架起断崖长桥，再乘八卦罗盘转盘 90° 西切！"
+      "hint": "已逆冲锦缎画卷！将玄铁压块推入八卦金槽展桥，紧接脆宣纸连环步与八卦罗盘 90° 西切！"
     },
     {
       "index": 4,
       "position": [3.5, 2.76, -127.05],
-      "hint": "粘取铜钱长按 Space 射转前方朱砂龙首令旗，定格白玉捣柱 8.5 秒后乘宣纸渡筏与跃层电梯登云！"
+      "hint": "粘取铜钱长按 Space 射转朱砂龙首令旗，定格白玉捣柱 8.5 秒后乘宣纸渡筏与跃层电梯登云！"
     },
     {
       "index": 5,
-      "position": [3.5, 7.36, -165.0],
-      "hint": "已登 +6.4m 云端画廊！踩下限时压板滚吃天青瓷珠极速冲门，穿四臂风车击响终局铜铃直取玉玺！"
+      "position": [3.5, 7.36, -163.4],
+      "hint": "已登 +6.4m 晨曦云阁！巧穿青铜战鼓坪，按序点亮「一·墨→二·砚」双玉印乘墨流冲向悬钟！"
     }
   ],
   "props": [
@@ -472,9 +550,9 @@
     { "id": "l1_c12", "type": "coin", "position": [3.5, 2.06, -128.4] },
     { "id": "l1_c13", "type": "coin", "position": [4.8, 2.06, -128.6] },
     { "id": "l1_c14", "type": "coin", "position": [2.4, 2.06, -129.6] },
-    { "id": "l1_cel4", "type": "celadon", "position": [3.5, 6.68, -172.8] },
-    { "id": "l1_cel5", "type": "celadon", "position": [3.5, 6.68, -176.2] },
-    { "id": "l1_cel6", "type": "celadon", "position": [-2.6, 6.68, -184.05] },
+    { "id": "l1_cel4", "type": "celadon", "position": [3.5, 6.68, -174.4] },
+    { "id": "l1_cel5", "type": "celadon", "position": [-2.0, 6.68, -182.0] },
+    { "id": "l1_cel6", "type": "celadon", "position": [-8.5, 6.68, -190.5] },
     { "id": "l1_c15", "type": "coin", "position": [-9.8, 6.66, -204.2] },
     { "id": "l1_c16", "type": "coin", "position": [-8.5, 6.66, -204.8] },
     { "id": "l1_c17", "type": "coin", "position": [-7.2, 6.66, -204.2] },

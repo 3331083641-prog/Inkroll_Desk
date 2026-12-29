@@ -1,14 +1,33 @@
 {
   "id": "level_03",
   "title": "第三回 · 惊案大逃亡",
-  "subtitle": "双锁庭院 · 反向双转盘 · 四态连招试炼 · 绝壁击铃二十三重终极惊案",
+  "subtitle": "烛影夜案藏书廊 · 磁尺摆锤、初度墨镜与四态连招十五重机枢",
+  "themeColor": "#d85745",
+  "environmentTheme": "midnight_lantern",
   "spawn": [0, 3.25, 0],
   "fallY": -8.2,
-  "initialHint": "漆茶盘极速俯冲粘取瓷珠磁石！二十三重终极解谜惊案：双锁庭院、反向八卦齿轮、中段双铃、四态连招试炼、云端推块与绝壁击铃！",
+  "initialHint": "漆茶盘加速俯冲粘取磁石！第三回「烛影夜廊」巧设双锁夜庭、朱灯墨镜折跃、反向八卦双齿轮、太极磁反渡口、三灯点卯顺锁与四态连招！",
   "goal": {
     "position": [0, 8.25, -233.6],
     "radius": 1.75
   },
+  "stages": [
+    { "obstacleId": "OBS_031", "stageIndex": 1, "name": "漆盘急俯冲滑道", "position": [0, 1.50, -6.5], "radius": 5.0, "hint": "沿花梨漆茶盘与飞白墨流疾冲而下，底台收速粘取天然磁石！" },
+    { "obstacleId": "OBS_032", "stageIndex": 2, "name": "双轨磁吸镇尺岔路", "position": [0, 0.44, -28.0], "radius": 5.2, "hint": "携磁石牢吸青铜镇尺窄轨，待双裁纸刀摆锤荡开轨心果断穿行！" },
+    { "obstacleId": "OBS_033", "stageIndex": 3, "name": "双锁夜庭：推块加衡盘", "position": [0, 0.44, -50.1], "radius": 5.5, "hint": "西推玄铁压块入槽破外锁，东粘三枚铜钱踩八卦衡盘破内锁！" },
+    { "obstacleId": "OBS_034", "stageIndex": 4, "name": "寒夜令旗定三印中柱", "position": [0, 0.44, -62.0], "radius": 5.2, "hint": "撞击或射转入口龙首风阀冻结三连白玉捣柱中柱 8.5 秒，趁拍畅穿长廊！" },
+    { "obstacleId": "OBS_035", "stageIndex": 5, "name": "夜廊横波摇桥", "position": [11.6, 0.44, -73.6], "radius": 4.8, "hint": "90° 东折青铜凸轮摇波梁！平顺对正桥轴，顺着回正节拍匀速推进。" },
+    { "obstacleId": "OBS_036", "stageIndex": 6, "name": "朱灯墨镜初度穿隙", "position": [18.6, 0.44, -76.0], "radius": 4.8, "hint": "断桥尽头藏有朱红太极墨镜！蓄速冲入瞬间折跃至北翼高悬灯阁阳台！" },
+    { "obstacleId": "OBS_037", "stageIndex": 7, "name": "双八卦反向咬合转盘", "position": [18.6, 0.44, -95.0], "radius": 5.2, "hint": "一顺一逆咬合双八卦齿轮！看准中线切点顺势跨入第二转盘。" },
+    { "obstacleId": "OBS_038", "stageIndex": 8, "name": "太极磁极反斥渡口", "position": [18.6, 0.44, -104.0], "radius": 5.0, "hint": "太极磁反漩涡！裸墨会被拖偏，携磁石靠近即可化吸为斥助推过口！" },
+    { "obstacleId": "OBS_039", "stageIndex": 9, "name": "藏书压板错拍夹道", "position": [18.6, 0.44, -112.0], "radius": 5.0, "hint": "双侧刻经木板错拍对推藏书窄廊，看清地面青铜滑轨极限位果断提速！" },
+    { "obstacleId": "OBS_040", "stageIndex": 10, "name": "三灯点卯夜廊顺锁", "position": [18.6, 0.44, -124.0], "radius": 5.4, "hint": "依「子 → 丑 → 寅」时辰顺序巡游触亮三盏宫灯符印，放下藏书云桥！" },
+    { "obstacleId": "OBS_041", "stageIndex": 11, "name": "四态连招试炼台", "position": [18.6, 0.45, -143.0], "radius": 5.5, "hint": "磁尺窄桥 → 短按甩磁钻 1.35m 矮门 → 粘朱砂跃升（或走东侧电梯）→ 换纸鹤飞登 +7.95m 云顶！" },
+    { "obstacleId": "OBS_042", "stageIndex": 12, "name": "云端风阀断横飓", "position": [13.8, 7.95, -166.0], "radius": 5.2, "hint": "凌空立交拱桥遭狂风横扫！在云台粘铜钱远射龙首风阀关停横飓！" },
+    { "obstacleId": "OBS_043", "stageIndex": 13, "name": "焦宣断简夜渡步", "position": [0, 7.95, -177.0], "radius": 5.4, "hint": "夜空脆宣踏板伴朱红宫灯弹柱护口！提前对正中轴直线加速一气冲过！" },
+    { "obstacleId": "OBS_044", "stageIndex": 14, "name": "凌空双刀磁尺竞速门", "position": [0, 7.95, -199.0], "radius": 5.5, "hint": "携磁穿越双裁纸刀青铜尺，顺手吃瓷珠踩板 5.8s 极速冲入绝壁击铃台！" },
+    { "obstacleId": "OBS_045", "stageIndex": 15, "name": "绝壁青铜鸣钟吊桥", "position": [0, 7.95, -215.0], "radius": 5.5, "hint": "终极绝壁击铃台！粘铜钱对正悬空青铜大钟长按 Space 破钟降桥，穿仪仗风车夺玉玺！" }
+  ],
   "tracks": [
     {
       "id": "t3_start_top",
@@ -100,42 +119,54 @@
       "size": [10.4, 0.44, 5.2]
     },
     {
-      "id": "t3_east_dock",
+      "id": "t3_portal_entry_deck",
       "shape": "box",
       "surface": "wood",
-      "position": [18.6, 0.22, -73.6],
-      "size": [5.8, 0.44, 6.0]
+      "position": [18.6, 0.22, -74.6],
+      "size": [6.0, 0.44, 7.6]
     },
     {
-      "id": "t3_gear_dock",
+      "id": "t3_portal_exit_deck",
       "shape": "box",
       "surface": "wood",
-      "position": [18.6, 0.22, -89.7],
-      "size": [4.8, 0.44, 2.8]
+      "position": [18.6, 0.22, -88.2],
+      "size": [5.6, 0.44, 5.6]
     },
     {
-      "id": "t3_bell_plaza_1",
+      "id": "t3_vortex_deck",
       "shape": "box",
-      "surface": "book",
-      "position": [18.6, -0.125, -105.8],
-      "size": [5.8, 1.15, 7.6],
-      "modelOverride": "./models/prop_book_platform.glb",
-      "modelOffset": [0, -0.58, 0],
-      "modelScale": [1.14, 1.0, 1.9]
+      "surface": "stone",
+      "position": [18.6, 0.22, -104.8],
+      "size": [7.0, 0.44, 6.0]
     },
     {
-      "id": "t3_windmill_yard",
+      "id": "t3_press_corridor",
+      "shape": "box",
+      "surface": "paper",
+      "position": [18.6, 0.22, -112.4],
+      "size": [6.4, 0.44, 9.2],
+      "friction": 0.90
+    },
+    {
+      "id": "t3_seq_lantern_court",
       "shape": "box",
       "surface": "wood",
-      "position": [18.6, 0.20, -125.1],
-      "size": [7.8, 0.50, 13.4]
+      "position": [18.6, 0.22, -121.4],
+      "size": [8.4, 0.44, 8.8]
+    },
+    {
+      "id": "t3_combo_entry",
+      "shape": "box",
+      "surface": "wood",
+      "position": [18.6, 0.23, -133.2],
+      "size": [6.0, 0.44, 4.6]
     },
     {
       "id": "t3_combo_ruler",
       "shape": "box",
       "surface": "bronze",
-      "position": [18.6, 0.35, -136.2],
-      "size": [1.50, 0.20, 9.0],
+      "position": [18.6, 0.35, -139.8],
+      "size": [1.50, 0.20, 8.8],
       "modelOverride": "./models/prop_bronze_ruler.glb",
       "friction": 0.78
     },
@@ -143,49 +174,49 @@
       "id": "t3_combo_deck",
       "shape": "box",
       "surface": "wood",
-      "position": [18.6, 0.23, -144.4],
+      "position": [18.6, 0.23, -147.8],
       "size": [6.0, 0.44, 7.6]
     },
     {
       "id": "t3_lift_spur_in",
       "shape": "box",
       "surface": "wood",
-      "position": [23.0, 0.23, -146.3],
+      "position": [23.0, 0.23, -149.7],
       "size": [2.8, 0.44, 3.8]
     },
     {
       "id": "t3_lift_spur_out",
       "shape": "box",
       "surface": "wood",
-      "position": [23.0, 3.88, -153.5],
+      "position": [23.0, 3.88, -156.9],
       "size": [2.8, 0.44, 3.8]
     },
     {
       "id": "t3_mid_sky_east",
       "shape": "box",
       "surface": "wood",
-      "position": [18.6, 3.88, -153.4],
+      "position": [18.6, 3.88, -156.8],
       "size": [6.0, 0.44, 6.8]
     },
     {
       "id": "t3_thermal_apron",
       "shape": "box",
       "surface": "stone",
-      "position": [18.6, 3.92, -159.8],
-      "size": [5.8, 0.36, 6.0]
+      "position": [18.6, 3.92, -162.8],
+      "size": [5.8, 0.36, 5.2]
     },
     {
       "id": "t3_sky_east_top",
       "shape": "box",
       "surface": "wood",
-      "position": [18.6, 7.73, -166.0],
+      "position": [18.6, 7.73, -168.4],
       "size": [6.4, 0.44, 6.4]
     },
     {
       "id": "t3_sky_bridge_x",
       "shape": "box",
       "surface": "bridge",
-      "position": [9.3, 7.73, -166.0],
+      "position": [9.3, 7.73, -168.4],
       "size": [12.2, 0.44, 4.2],
       "friction": 0.90
     },
@@ -193,15 +224,15 @@
       "id": "t3_sky_center",
       "shape": "box",
       "surface": "wood",
-      "position": [0, 7.73, -166.0],
+      "position": [0, 7.73, -168.4],
       "size": [6.4, 0.44, 6.4]
     },
     {
-      "id": "t3_sky_block_deck",
+      "id": "t3_sky_crumble_exit",
       "shape": "box",
       "surface": "wood",
-      "position": [0, 7.73, -174.75],
-      "size": [7.4, 0.44, 11.1]
+      "position": [0, 7.73, -183.1],
+      "size": [6.0, 0.44, 5.4]
     },
     {
       "id": "t3_bronze_ruler_final_1",
@@ -247,6 +278,145 @@
       "size": [7.2, 0.50, 9.4]
     }
   ],
+  "surfaceZones": [
+    {
+      "id": "sz_l3_tray_boost",
+      "kind": "accel_strip",
+      "center": [0, 2.30, -6.5],
+      "halfSize": [1.8, 1.4, 3.8],
+      "direction": [0, 0, -1],
+      "strength": 11.5,
+      "label": "夜案漆盘疾冲",
+      "obstacleId": "OBS_031"
+    }
+  ],
+  "tiltingBridges": [
+    {
+      "id": "tb_l3_east_wave",
+      "pivot": [11.6, 0.32, -73.6],
+      "size": [8.0, 0.24, 3.2],
+      "axis": "x",
+      "maxAngle": 0.24,
+      "speed": 1.45,
+      "phase": 0.0,
+      "style": "huali_cam",
+      "obstacleId": "OBS_035"
+    }
+  ],
+  "portals": [
+    {
+      "id": "pr_l3_crimson_mirror",
+      "entryPos": [18.6, 0.44, -77.0],
+      "exitPos": [18.6, 0.44, -86.6],
+      "radius": 1.20,
+      "exitDir": [0, 0, -1],
+      "exitSpeed": 6.5,
+      "bidirectional": false,
+      "colorHex": "#e85a3c",
+      "hint": "穿入朱红太极墨镜！瞬移落上北翼藏书灯阁，直面反向双八卦齿轮！",
+      "obstacleId": "OBS_036"
+    }
+  ],
+  "vortexWells": [
+    {
+      "id": "vw_l3_mag_invert",
+      "center": [18.6, 0.44, -104.8],
+      "radius": 3.8,
+      "strength": 13.5,
+      "polarity": "magnet_invert",
+      "affectsOnlyMagnetic": false,
+      "obstacleId": "OBS_038"
+    }
+  ],
+  "pushWalls": [
+    {
+      "id": "pw_l3_press_1",
+      "basePos": [18.6, 1.18, -110.4],
+      "size": [2.6, 1.4, 0.85],
+      "axis": "x",
+      "travel": 1.9,
+      "speed": 1.55,
+      "phase": 0.0,
+      "style": "book_press",
+      "obstacleId": "OBS_039"
+    },
+    {
+      "id": "pw_l3_press_2",
+      "basePos": [18.6, 1.18, -114.2],
+      "size": [2.6, 1.4, 0.85],
+      "axis": "x",
+      "travel": 1.9,
+      "speed": 1.55,
+      "phase": 3.14,
+      "style": "book_press",
+      "obstacleId": "OBS_039"
+    }
+  ],
+  "sequenceLocks": [
+    {
+      "id": "seq_l3_three_lanterns",
+      "nodes": [
+        { "id": "seq_l3_n1", "position": [16.0, 0.44, -119.4], "label": "子", "colorHex": "#e85a3c" },
+        { "id": "seq_l3_n2", "position": [21.2, 0.44, -121.6], "label": "丑", "colorHex": "#f4b942" },
+        { "id": "seq_l3_n3", "position": [16.0, 0.44, -124.2], "label": "寅", "colorHex": "#5be4d2" }
+      ],
+      "triggerRadius": 1.20,
+      "targetType": "bridge",
+      "targetPos": [18.6, 0.30, -128.35],
+      "targetSize": [3.4, 0.28, 5.2],
+      "hint": "子·丑·寅三灯点卯齐明！藏书云桥已展开，开启四态连招试炼！",
+      "obstacleId": "OBS_040"
+    }
+  ],
+  "crumbleTiles": [
+    {
+      "id": "ct_l3_night_1",
+      "position": [0, 7.73, -173.1],
+      "size": [3.4, 0.44, 2.7],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "xuan_paper",
+      "obstacleId": "OBS_043"
+    },
+    {
+      "id": "ct_l3_night_2",
+      "position": [0, 7.73, -176.0],
+      "size": [3.4, 0.44, 2.7],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "xuan_paper",
+      "obstacleId": "OBS_043"
+    },
+    {
+      "id": "ct_l3_night_3",
+      "position": [0, 7.73, -178.9],
+      "size": [3.4, 0.44, 2.7],
+      "delaySec": 0.85,
+      "respawnSec": 3.4,
+      "style": "xuan_paper",
+      "obstacleId": "OBS_043"
+    }
+  ],
+  "bumpers": [
+    {
+      "id": "bmp_l3_lan_L",
+      "position": [-1.85, 7.95, -181.2],
+      "radius": 0.56,
+      "height": 1.15,
+      "impulse": 10.5,
+      "style": "lantern_post",
+      "obstacleId": "OBS_043"
+    },
+    {
+      "id": "bmp_l3_lan_R",
+      "position": [1.85, 7.95, -181.2],
+      "radius": 0.56,
+      "height": 1.15,
+      "impulse": 10.5,
+      "style": "lantern_post",
+      "obstacleId": "OBS_043"
+    }
+  ],
   "landmarks": [
     { "model": "./models/env_tea_set.glb", "position": [-2.05, 2.46, 1.45], "rotation": [0, 0.42, 0], "scale": [0.62, 0.62, 0.62] },
     { "model": "./models/env_desk_lantern.glb", "position": [2.25, 2.46, 1.55], "scale": [0.85, 0.85, 0.85] },
@@ -255,13 +425,13 @@
     { "model": "./models/env_paper_mountains.glb", "position": [-2.15, 0.44, -16.0], "rotation": [0, 0.85, 0], "scale": [0.52, 0.52, 0.52] },
     { "model": "./models/env_mini_bonsai.glb", "position": [-3.9, 0.44, -45.4], "rotation": [0, 0.4, 0], "scale": [0.52, 0.52, 0.52] },
     { "model": "./models/env_porcelain_vase.glb", "position": [3.9, 0.44, -45.4], "rotation": [0, -0.45, 0], "scale": [0.58, 0.58, 0.58] },
-    { "model": "./models/env_desk_lantern.glb", "position": [16.2, 0.45, -108.8], "scale": [0.82, 0.82, 0.82] },
-    { "model": "./models/env_desk_lantern.glb", "position": [21.0, 0.45, -108.8], "scale": [0.82, 0.82, 0.82] },
-    { "model": "./models/landmark_brush_rack.glb", "position": [18.6, 0.45, -143.0] },
-    { "model": "./models/landmark_censer.glb", "position": [18.6, 4.10, -160.2], "scale": [1.14, 1.14, 1.14] },
-    { "model": "./models/env_pagoda_censer.glb", "position": [27.2, -9.6, -160.2], "rotation": [0, -0.35, 0], "scale": [1.35, 1.95, 1.35] },
-    { "model": "./models/env_arch_bridge.glb", "position": [9.3, 7.21, -166.0], "rotation": [0, 1.5708, 0], "scale": [0.95, 0.72, 1.35] },
-    { "model": "./models/env_mini_bonsai.glb", "position": [-2.4, 7.95, -164.0], "rotation": [0, 0.4, 0], "scale": [0.52, 0.52, 0.52] },
+    { "model": "./models/env_desk_lantern.glb", "position": [16.2, 0.44, -71.8], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/env_desk_lantern.glb", "position": [21.0, 0.44, -71.8], "scale": [0.82, 0.82, 0.82] },
+    { "model": "./models/landmark_brush_rack.glb", "position": [18.6, 0.45, -146.4] },
+    { "model": "./models/landmark_censer.glb", "position": [18.6, 4.10, -162.8], "scale": [1.14, 1.14, 1.14] },
+    { "model": "./models/env_pagoda_censer.glb", "position": [27.2, -9.6, -162.8], "rotation": [0, -0.35, 0], "scale": [1.35, 1.95, 1.35] },
+    { "model": "./models/env_arch_bridge.glb", "position": [9.3, 7.21, -168.4], "rotation": [0, 1.5708, 0], "scale": [0.95, 0.72, 1.35] },
+    { "model": "./models/env_mini_bonsai.glb", "position": [-2.4, 7.95, -166.4], "rotation": [0, 0.4, 0], "scale": [0.52, 0.52, 0.52] },
     { "model": "./models/env_desk_lantern.glb", "position": [-2.15, 7.95, -217.2], "scale": [0.82, 0.82, 0.82] },
     { "model": "./models/env_desk_lantern.glb", "position": [2.15, 7.95, -217.2], "scale": [0.82, 0.82, 0.82] },
     { "model": "./models/env_desk_lantern.glb", "position": [-2.85, 7.95, -227.6], "scale": [0.88, 0.88, 0.88] },
@@ -290,7 +460,7 @@
     },
     {
       "id": "mag_combo_ruler",
-      "center": [18.6, 1.2, -136.2],
+      "center": [18.6, 1.2, -139.8],
       "halfSize": [1.5, 1.5, 4.8]
     },
     {
@@ -301,17 +471,9 @@
   ],
   "windZones": [
     {
-      "id": "wind_l3_ferry",
-      "kind": "crosswind",
-      "center": [18.6, 1.4, -82.4],
-      "halfSize": [3.6, 2.0, 5.8],
-      "force": [-8.5, 0, 0],
-      "gustPeriod": 4.0
-    },
-    {
       "id": "wind_l3_sky_thermal",
       "kind": "thermal",
-      "center": [18.6, 7.6, -160.2],
+      "center": [18.6, 7.6, -162.8],
       "halfSize": [3.2, 5.0, 3.8],
       "force": [0, 27.8, 0],
       "gustPeriod": 5.0
@@ -319,7 +481,7 @@
     {
       "id": "wind_l3_sky_gale",
       "kind": "crosswind",
-      "center": [9.3, 8.9, -166.0],
+      "center": [9.3, 8.9, -168.4],
       "halfSize": [5.8, 2.0, 2.6],
       "force": [0, 0, -16.5],
       "gustPeriod": 3.8
@@ -393,7 +555,7 @@
     },
     {
       "id": "piston_l3_lift",
-      "base": [23.0, 0.45, -149.9],
+      "base": [23.0, 0.45, -153.3],
       "size": [2.8, 0.40, 3.2],
       "travelY": 3.65,
       "speed": 1.05,
@@ -401,47 +563,7 @@
       "mode": "lift"
     }
   ],
-  "seesaws": [
-    {
-      "id": "ss_l3_1",
-      "pivot": [11.6, 0.32, -73.6],
-      "size": [8.0, 0.24, 2.8],
-      "maxTiltRad": 0.22,
-      "axis": "z",
-      "period": 6.2,
-      "phase": 0.0
-    }
-  ],
-  "shuttles": [
-    {
-      "id": "sh_l3_1",
-      "start": [18.6, 0.44, -78.5],
-      "end": [18.6, 0.44, -86.4],
-      "size": [3.4, 0.30, 3.6],
-      "speed": 3.0,
-      "pauseSec": 1.7,
-      "phase": 0.0
-    }
-  ],
   "sweepers": [
-    {
-      "id": "sw_l3_1",
-      "pivot": [16.5, 1.05, -122.2],
-      "armLength": 2.45,
-      "armCount": 4,
-      "speed": 1.25,
-      "phase": 0.0,
-      "axis": "y"
-    },
-    {
-      "id": "sw_l3_2",
-      "pivot": [20.7, 1.05, -127.8],
-      "armLength": 2.45,
-      "armCount": 4,
-      "speed": -1.30,
-      "phase": 0.78,
-      "axis": "y"
-    },
     {
       "id": "sw_l3_final_arch",
       "pivot": [0, 10.65, -229.2],
@@ -462,7 +584,7 @@
       "targetType": "gate",
       "targetPos": [0, 1.54, -55.55],
       "targetSize": [8.8, 2.2, 0.46],
-      "hint": "二锁已破！双锁庭院全面贯通，前方可撞转风阀冻结三连印捣中柱！"
+      "hint": "二锁已破！双锁夜庭全面贯通，前方撞转风阀即可冻结三连印捣中柱！"
     },
     {
       "id": "pp_l3_final_sprint",
@@ -488,23 +610,12 @@
       "targetPos": [0, 1.54, -54.7],
       "targetSize": [8.8, 2.2, 0.46],
       "hint": "外锁已解！再往东侧粘 2 枚铜钱踩重八卦衡盘开启内锁石门！"
-    },
-    {
-      "id": "pb_l3_sky_gate",
-      "spawn": [-2.0, 8.45, -171.8],
-      "size": 0.96,
-      "socketPos": [2.0, 7.95, -175.4],
-      "socketRadius": 0.95,
-      "targetType": "gate",
-      "targetPos": [0, 9.05, -177.2],
-      "targetSize": [6.7, 2.2, 0.5],
-      "hint": "云端终极磁轨闸门已开！先补墨粘磁石，再上八卦转盘对正凌空青铜尺！"
     }
   ],
   "turntables": [
     {
       "id": "tt_l3_gear1",
-      "center": [18.6, 0.44, -93.85],
+      "center": [18.6, 0.44, -93.75],
       "radius": 2.65,
       "height": 0.28,
       "speed": 1.02,
@@ -512,19 +623,11 @@
     },
     {
       "id": "tt_l3_gear2",
-      "center": [18.6, 0.44, -99.25],
+      "center": [18.6, 0.44, -99.10],
       "radius": 2.65,
       "height": 0.28,
       "speed": 1.06,
       "clockwise": false
-    },
-    {
-      "id": "tt_l3_sky_align",
-      "center": [0, 7.95, -183.0],
-      "radius": 2.60,
-      "height": 0.28,
-      "speed": 0.95,
-      "clockwise": true
     }
   ],
   "switches": [
@@ -539,7 +642,7 @@
     },
     {
       "id": "sw_l3_sky_wind",
-      "position": [13.8, 7.95, -164.6],
+      "position": [13.8, 7.95, -167.0],
       "triggerBy": "projectile",
       "action": "disable_wind",
       "targetId": "wind_l3_sky_gale",
@@ -549,22 +652,13 @@
   "bouncePads": [
     {
       "id": "pad_l3_ascent",
-      "center": [18.6, 0.61, -147.2],
+      "center": [18.6, 0.61, -150.6],
       "radius": 1.70,
       "boostY": 12.6,
       "boostForwardZ": -7.2
     }
   ],
   "bellBridges": [
-    {
-      "id": "bell_mid_twin",
-      "bellPivot": [14.25, 3.35, -114.0],
-      "extraBellPivots": [
-        [22.95, 3.35, -114.0]
-      ],
-      "bridgePivot": [18.6, 0.37, -118.4],
-      "bridgeSize": [3.4, 0.16, 9.2]
-    },
     {
       "id": "bell_finale",
       "bellPivot": [0, 10.78, -221.5],
@@ -575,51 +669,51 @@
   "lowGates": [
     {
       "id": "gate_l3_combo",
-      "center": [18.6, 0.45, -143.0],
+      "center": [18.6, 0.45, -146.4],
       "halfWidth": 2.10,
       "clearanceHeight": 1.35
     }
   ],
   "inkPuddles": [
     { "id": "puddle_l3_1", "center": [-1.5, 0.46, -14.2], "radius": 0.95 },
-    { "id": "puddle_l3_2", "center": [17.0, 0.47, -104.2], "radius": 0.92 },
-    { "id": "puddle_l3_3", "center": [-1.8, 7.97, -178.9], "radius": 0.92 }
+    { "id": "puddle_l3_2", "center": [16.8, 0.47, -133.2], "radius": 0.92 },
+    { "id": "puddle_l3_3", "center": [-1.8, 7.97, -183.4], "radius": 0.92 }
   ],
   "checkpoints": [
     {
       "index": 1,
       "position": [0, 1.38, -41.7],
-      "hint": "步入双锁解谜大庭院！西推玄铁块开外锁、东粘铜钱压衡盘开内锁，再撞风阀冻中柱！"
+      "hint": "步入双锁夜庭！西推玄铁块破外锁、东粘铜钱压衡盘破内锁，再撞风阀冻中柱！"
     },
     {
       "index": 2,
       "position": [18.6, 1.38, -73.6],
-      "hint": "乘侧风宣纸渡筏北渡东涧，巧借反向双八卦齿轮转盘切点换乘至双铃共鸣台！"
+      "hint": "已过夜廊横波摇桥！冲入前方朱红太极墨镜瞬移北阁，再战反向双八卦齿轮！"
     },
     {
       "index": 3,
-      "position": [18.6, 1.39, -105.4],
-      "hint": "中段双铃共鸣射击台！粘上铜钱连敲左右双青铜大铃（2/2）放下宣纸长桥！"
+      "position": [18.6, 1.38, -102.6],
+      "hint": "粘取磁石化太极磁反漩涡为斥力推渡，穿书版夹道后依「子→丑→寅」顺点三灯！"
     },
     {
       "index": 4,
-      "position": [18.6, 1.39, -130.6],
-      "hint": "开启四态连招试炼！粘磁石过窄尺 → 短按瘦身钻矮门 → 粘朱砂跃升（或走东侧电梯）→ 换纸鹤飞登 +7.95m 云顶！"
+      "position": [18.6, 1.39, -133.2],
+      "hint": "四态连招试炼！粘磁过窄尺 → 短按瘦身钻矮门 → 粘朱砂跃升（或走东侧电梯）→ 换纸鹤飞登云顶！"
     },
     {
       "index": 5,
-      "position": [18.6, 8.89, -166.0],
-      "hint": "已抵云端东台！长按 Space 射停前方龙首风阀关停狂风，再西跨凌空拱桥推块解封磁轨闸门！"
+      "position": [18.6, 8.89, -168.4],
+      "hint": "已登 +7.95m 夜案云顶！长按 Space 射停风阀关停狂飓，西渡拱桥闯焦宣脆砖！"
     },
     {
       "index": 6,
-      "position": [0, 8.89, -178.9],
-      "hint": "粘紧磁石踏上八卦罗盘对正中轴，迎战 +7.95m 双段磁吸青铜尺、裁纸刀与限时瓷珠门！"
+      "position": [0, 8.89, -183.6],
+      "hint": "粘紧磁石闯过双裁纸刀青铜尺与 5.8s 限时门，抵达绝壁击铃台！"
     },
     {
       "index": 7,
       "position": [0, 8.89, -213.4],
-      "hint": "终极绝壁击铃台！粘上开元通宝面向悬空青铜大铃长按 Space 破铃降桥，穿仪仗风车夺取白玉玉玺！"
+      "hint": "终极绝壁击铃台！粘上开元通宝面向悬空青铜大钟长按 Space 破钟降桥，穿仪仗风车夺白玉玉玺！"
     }
   ],
   "props": [
@@ -631,29 +725,25 @@
     { "id": "l3_c_yard1", "type": "coin", "position": [2.4, 0.68, -47.2] },
     { "id": "l3_c_yard2", "type": "coin", "position": [3.5, 0.68, -48.2] },
     { "id": "l3_c_yard3", "type": "coin", "position": [2.6, 0.68, -49.4] },
-    { "id": "l3_c1", "type": "coin", "position": [17.2, 0.69, -104.2] },
-    { "id": "l3_c2", "type": "coin", "position": [18.6, 0.69, -105.0] },
-    { "id": "l3_c3", "type": "coin", "position": [19.9, 0.69, -105.8] },
-    { "id": "l3_c4", "type": "coin", "position": [17.4, 0.69, -107.0] },
-    { "id": "l3_c5", "type": "coin", "position": [19.6, 0.69, -107.6] },
-    { "id": "l3_c12", "type": "coin", "position": [18.6, 0.69, -108.2] },
-    { "id": "l3_mag_combo1", "type": "magnet", "position": [17.5, 0.75, -130.0] },
-    { "id": "l3_mag_combo2", "type": "magnet", "position": [19.6, 0.75, -131.0] },
-    { "id": "l3_cin1", "type": "cinnabar", "position": [17.4, 0.71, -145.6] },
-    { "id": "l3_cin2", "type": "cinnabar", "position": [18.6, 0.71, -146.0] },
-    { "id": "l3_cin3", "type": "cinnabar", "position": [19.8, 0.71, -145.6] },
-    { "id": "l3_p1", "type": "paper", "position": [17.4, 4.44, -152.6] },
-    { "id": "l3_p2", "type": "paper", "position": [18.6, 4.44, -153.4] },
-    { "id": "l3_p3", "type": "paper", "position": [19.8, 4.44, -152.8] },
-    { "id": "l3_p4", "type": "paper", "position": [17.8, 4.44, -155.2] },
-    { "id": "l3_p5", "type": "paper", "position": [19.4, 4.44, -155.2] },
-    { "id": "l3_c_sky1", "type": "coin", "position": [17.2, 8.19, -165.0] },
-    { "id": "l3_c_sky2", "type": "coin", "position": [18.6, 8.19, -166.8] },
-    { "id": "l3_c_sky3", "type": "coin", "position": [19.8, 8.19, -165.2] },
-    { "id": "l3_c_sky4", "type": "coin", "position": [16.8, 8.19, -167.2] },
-    { "id": "l3_cel3", "type": "celadon", "position": [9.3, 8.21, -166.0] },
-    { "id": "l3_mag4", "type": "magnet", "position": [-0.95, 8.25, -178.4] },
-    { "id": "l3_mag5", "type": "magnet", "position": [0.95, 8.25, -179.4] },
+    { "id": "l3_mag_vort1", "type": "magnet", "position": [17.4, 0.72, -102.6] },
+    { "id": "l3_mag_vort2", "type": "magnet", "position": [19.8, 0.72, -102.6] },
+    { "id": "l3_mag_combo1", "type": "magnet", "position": [17.6, 0.74, -133.4] },
+    { "id": "l3_mag_combo2", "type": "magnet", "position": [19.6, 0.74, -134.2] },
+    { "id": "l3_cin1", "type": "cinnabar", "position": [17.4, 0.71, -149.0] },
+    { "id": "l3_cin2", "type": "cinnabar", "position": [18.6, 0.71, -149.4] },
+    { "id": "l3_cin3", "type": "cinnabar", "position": [19.8, 0.71, -149.0] },
+    { "id": "l3_p1", "type": "paper", "position": [17.4, 4.44, -155.8] },
+    { "id": "l3_p2", "type": "paper", "position": [18.6, 4.44, -156.6] },
+    { "id": "l3_p3", "type": "paper", "position": [19.8, 4.44, -156.0] },
+    { "id": "l3_p4", "type": "paper", "position": [17.8, 4.44, -158.4] },
+    { "id": "l3_p5", "type": "paper", "position": [19.4, 4.44, -158.4] },
+    { "id": "l3_c_sky1", "type": "coin", "position": [17.2, 8.19, -167.4] },
+    { "id": "l3_c_sky2", "type": "coin", "position": [18.6, 8.19, -169.2] },
+    { "id": "l3_c_sky3", "type": "coin", "position": [19.8, 8.19, -167.6] },
+    { "id": "l3_c_sky4", "type": "coin", "position": [16.8, 8.19, -169.6] },
+    { "id": "l3_cel3", "type": "celadon", "position": [9.3, 8.21, -168.4] },
+    { "id": "l3_mag4", "type": "magnet", "position": [-0.95, 8.25, -183.0] },
+    { "id": "l3_mag5", "type": "magnet", "position": [0.95, 8.25, -184.2] },
     { "id": "l3_cel5", "type": "celadon", "position": [0.0, 8.21, -206.8] },
     { "id": "l3_c6", "type": "coin", "position": [-1.3, 8.22, -212.6] },
     { "id": "l3_c7", "type": "coin", "position": [0.0, 8.22, -213.4] },

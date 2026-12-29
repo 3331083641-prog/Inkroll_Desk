@@ -292,6 +292,60 @@ export class SoundEngine {
     this.celadonSynth?.triggerAttackRelease(urgent ? ['A5'] : ['E5'], '32n', now);
   }
 
+  public playBumperBounce(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    // Resonant bronze-drum rebound thump + crisp pentatonic chime
+    this.cinnabarSynth?.triggerAttackRelease('A2', '16n', now);
+    this.coinSynth?.triggerAttackRelease('E5', '16n', now + 0.01);
+  }
+
+  public playPortalWarp(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    // Ethereal ink-mirror harmonic shimmer
+    this.celadonSynth?.triggerAttackRelease(['D5', 'A5', 'D6'], '8n', now);
+    this.paperNoise?.triggerAttackRelease('16n', now + 0.02);
+  }
+
+  public playCrumble(dropped: boolean): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    if (dropped) {
+      this.bambooSynth?.triggerAttackRelease('C3', '16n', now);
+      this.paperNoise?.triggerAttackRelease('8n', now + 0.015);
+    } else {
+      this.bambooSynth?.triggerAttackRelease('A4', '32n', now);
+    }
+  }
+
+  public playSequenceStep(stepIndex: number, complete: boolean): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    const scale = ['D5', 'E5', 'G5', 'A5', 'B5', 'D6'];
+    const note = scale[Math.min(scale.length - 1, Math.max(0, stepIndex))];
+    if (complete) {
+      this.celadonSynth?.triggerAttackRelease(['D5', 'A5', 'D6'], '4n', now);
+      this.bellSynth?.triggerAttackRelease(['D4'], '4n', now + 0.04);
+    } else {
+      this.celadonSynth?.triggerAttackRelease([note], '8n', now);
+    }
+  }
+
+  public playSequenceError(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.bambooSynth?.triggerAttackRelease('Eb3', '16n', now);
+    this.bambooSynth?.triggerAttackRelease('C3', '8n', now + 0.08);
+  }
+
+  public playCounterweightMove(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.bambooSynth?.triggerAttackRelease('G2', '8n', now);
+    this.coinSynth?.triggerAttackRelease('G4', '16n', now + 0.04);
+  }
+
   public playVictory(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
