@@ -13,6 +13,7 @@
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
     "n8ao": "^2.1.2",
+    "perfect-freehand": "^1.2.3",
     "postprocessing": "^6.39.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

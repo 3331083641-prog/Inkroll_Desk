@@ -17,6 +17,7 @@ export class CameraRig {
   private rightXZ = new THREE.Vector3(1, 0, 0);
   private baseFov = 45;
   private currentFovBoost = 0;
+  private inkDrawBlend = 0;
   private shakeTimer = 0;
   private shakeIntensity = 0;
 
@@ -75,14 +76,27 @@ export class CameraRig {
     return out.copy(this.rightXZ);
   }
 
-  public update(dt: number, targetPos: THREE.Vector3, isCharging: boolean, chargeRatio: number, speed = 0): void {
+  public update(
+    dt: number,
+    targetPos: THREE.Vector3,
+    isCharging: boolean,
+    chargeRatio: number,
+    speed = 0,
+    inkDrawMode = false
+  ): void {
     const smooth = 1 - Math.exp(-8.5 * Math.min(dt, 0.05));
     const yawSmooth = 1 - Math.exp(-10.0 * Math.min(dt, 0.05));
+    const inkSmooth = 1 - Math.exp(-7.5 * Math.min(dt, 0.05));
+    this.inkDrawBlend += ((inkDrawMode ? 1 : 0) - this.inkDrawBlend) * inkSmooth;
 
-    // Subtle exhilarating dynamic FOV widening at high speed (Tea Tray rush & Thermal soar!)
-    const desiredBoost = isCharging ? -1.8 * chargeRatio : THREE.MathUtils.clamp((speed - 4.5) * 0.55, 0, 4.2);
+    // Subtle exhilarating dynamic FOV widening at high speed & wider tactical FOV in「落墨」draw mode
+    const desiredBoost = inkDrawMode
+      ? 5.5
+      : isCharging
+        ? -1.8 * chargeRatio
+        : THREE.MathUtils.clamp((speed - 4.5) * 0.55, 0, 4.2);
     if (Math.abs(desiredBoost - this.currentFovBoost) > 0.02) {
-      this.currentFovBoost += (desiredBoost - this.currentFovBoost) * Math.min(1, dt * 5.0);
+      this.currentFovBoost += (desiredBoost - this.currentFovBoost) * Math.min(1, dt * 5.5);
       this.camera.fov = this.baseFov + this.currentFovBoost;
       this.camera.updateProjectionMatrix();
     }
@@ -90,10 +104,12 @@ export class CameraRig {
     this.yaw += (this.targetYaw - this.yaw) * yawSmooth;
     this.currentFocus.lerp(targetPos, smooth);
 
-    // Pull in slightly during centrifugal charge for dramatic focus
-    const zoomDist = this.distance - (isCharging ? chargeRatio * 1.15 : 0);
-    const horiz = Math.cos(this.pitch) * zoomDist;
-    const vert = Math.sin(this.pitch) * zoomDist;
+    // Pull in slightly during centrifugal charge; gently elevate & widen tactical view in「落墨」mode!
+    const zoomDist =
+      this.distance - (isCharging ? chargeRatio * 1.15 : 0) + this.inkDrawBlend * 2.1;
+    const effPitch = this.pitch + this.inkDrawBlend * 0.22;
+    const horiz = Math.cos(effPitch) * zoomDist;
+    const vert = Math.sin(effPitch) * zoomDist + this.inkDrawBlend * 2.15;
 
     this.desiredPos.set(
       this.currentFocus.x + Math.sin(this.yaw) * horiz,
@@ -109,10 +125,11 @@ export class CameraRig {
     }
 
     this.camera.position.copy(this.desiredPos);
+    const lookAhead = 1.2 + this.inkDrawBlend * 2.4;
     this.camera.lookAt(
-      this.currentFocus.x - Math.sin(this.yaw) * 1.2,
-      this.currentFocus.y + 0.35,
-      this.currentFocus.z - Math.cos(this.yaw) * 1.2
+      this.currentFocus.x - Math.sin(this.yaw) * lookAhead,
+      this.currentFocus.y + 0.35 - this.inkDrawBlend * 0.25,
+      this.currentFocus.z - Math.cos(this.yaw) * lookAhead
     );
   }
 }

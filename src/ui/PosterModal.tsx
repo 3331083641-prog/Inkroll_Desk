@@ -42,6 +42,18 @@ export const PosterModal: React.FC<PosterModalProps> = ({ engineRef, onOpenWorks
 
           <p className="poster-poem">{poster.poem}</p>
 
+          {poster.inkSummary && (
+            <div className="poster-ink-card" aria-label="一笔成案造物评定">
+              <div className="poster-ink-head">
+                <span className="poster-ink-seal">{poster.inkSummary.styleTitle}</span>
+                <span className="poster-ink-metrics tabular">
+                  落墨 {poster.inkSummary.createdCount} 笔 · 剩墨 {poster.inkSummary.inkRemaining}/100 · 耗墨 {poster.inkSummary.inkSpent}
+                </span>
+              </div>
+              <p className="poster-ink-review">{poster.inkSummary.styleReview}</p>
+            </div>
+          )}
+
           <dl className="poster-stat-grid">
             <div>
               <dt>评定品级</dt>

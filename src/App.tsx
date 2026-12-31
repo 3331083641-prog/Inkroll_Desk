@@ -4,6 +4,7 @@ import { useGameStore, type GamePhase } from './store/gameStore';
 import { CHAPTER_ENVIRONMENTS, OBSTACLE_STATS } from './levels/obstacleCatalog';
 import { ScrollHUD } from './ui/ScrollHUD';
 import { TouchControls } from './ui/TouchControls';
+import { InkDrawOverlay } from './ui/InkDrawOverlay';
 import { PosterModal } from './ui/PosterModal';
 import { AIWorkshopModal } from './ui/AIWorkshopModal';
 import { ObstacleCompendiumModal } from './ui/ObstacleCompendiumModal';
@@ -17,6 +18,7 @@ export const App: React.FC = () => {
 
   const [workshopOpen, setWorkshopOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideInitialTab, setGuideInitialTab] = useState<'ink_world' | 'compendium' | 'props' | 'controls'>('compendium');
   const [guideInitialChapter, setGuideInitialChapter] = useState<number>(0);
   const [selectedChapter, setSelectedChapter] = useState<number>(0);
 
@@ -45,7 +47,12 @@ export const App: React.FC = () => {
         handleCloseGuide();
         return;
       }
-      if (useGameStore.getState().phase === 'paused') {
+      const state = useGameStore.getState();
+      if (state.phase === 'playing' && state.inkDrawMode) {
+        // Handled cleanly by GameEngine Escape handler (exits draw mode before pause)
+        return;
+      }
+      if (state.phase === 'paused') {
         setPhase('playing');
       }
     };
@@ -54,7 +61,11 @@ export const App: React.FC = () => {
   }, [workshopOpen, guideOpen, setPhase]);
 
   const handleOpenWorkshop = () => {
-    const current = useGameStore.getState().phase;
+    const state = useGameStore.getState();
+    if (state.inkDrawMode) {
+      engineRef.current?.toggleInkDrawMode(false);
+    }
+    const current = state.phase;
     prevPhaseRef.current = current;
     if (current === 'playing') {
       setPhase('workshop');
@@ -70,13 +81,21 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleOpenGuide = (chapterFilter = 0) => {
-    const current = useGameStore.getState().phase;
+  const handleOpenGuide = (
+    chapterFilter = 0,
+    tab: 'ink_world' | 'compendium' | 'props' | 'controls' = 'compendium'
+  ) => {
+    const state = useGameStore.getState();
+    if (state.inkDrawMode) {
+      engineRef.current?.toggleInkDrawMode(false);
+    }
+    const current = state.phase;
     prevGuidePhaseRef.current = current;
     if (current === 'playing') {
       setPhase('paused');
     }
     setWorkshopOpen(false);
+    setGuideInitialTab(tab);
     setGuideInitialChapter(chapterFilter);
     setGuideOpen(true);
   };
@@ -168,6 +187,15 @@ export const App: React.FC = () => {
             </div>
             <span className="title-latin">INKROLL DESK</span>
             <p className="title-whisper">一团生墨，踏案惊鸿</p>
+            <button
+              type="button"
+              className="title-v7-badge"
+              onClick={() => handleOpenGuide(0, 'ink_world')}
+              title="查看「一笔成案」AI 手绘造物玩法介绍"
+            >
+              <span className="title-v7-dot" aria-hidden="true" />
+              <span>AI 一笔成案 × 百廿机枢</span>
+            </button>
           </header>
 
           {/* Lower-Horizon 8-Chapter Differentiated Silk Selector & Carved Song Plaque Actions */}
@@ -272,16 +300,17 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      {/* Interactive 120-Obstacle & Puzzle Compendium + Props/Mounts/Controls Modal */}
+      {/* Interactive 120-Obstacle & Puzzle Compendium + 一笔成案 + Props/Mounts/Controls Modal */}
       {guideOpen && (
         <ObstacleCompendiumModal
+          initialTab={guideInitialTab}
           initialChapter={guideInitialChapter}
           onClose={handleCloseGuide}
           onPlayChapter={handleStartChapter}
         />
       )}
 
-      {/* Active Gameplay Minimalist HUD & Mobile Touch Layer */}
+      {/* Active Gameplay Minimalist HUD, Ink-to-World Calligraphy Canvas & Mobile Touch Layer */}
       {phase === 'playing' && (
         <>
           <ScrollHUD
@@ -289,9 +318,10 @@ export const App: React.FC = () => {
             onOpenWorkshop={handleOpenWorkshop}
             onOpenGuide={() => {
               const curIdx = useGameStore.getState().currentLevelIndex;
-              handleOpenGuide(curIdx >= 0 ? curIdx + 1 : 0);
+              handleOpenGuide(curIdx >= 0 ? curIdx + 1 : 0, 'compendium');
             }}
           />
+          <InkDrawOverlay engineRef={engineRef} />
           <TouchControls engineRef={engineRef} />
         </>
       )}

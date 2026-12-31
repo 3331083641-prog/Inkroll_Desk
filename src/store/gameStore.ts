@@ -9,6 +9,38 @@ import {
 
 export type GamePhase = 'title' | 'loading' | 'playing' | 'paused' | 'victory' | 'workshop';
 
+export type InkConstructKind =
+  | 'ink_bridge'
+  | 'ink_wind'
+  | 'ink_barrier'
+  | 'ink_weight'
+  | 'ink_trampoline';
+
+export type InkEngineMode = 'local_ai' | 'cloud_llm';
+
+export interface InkLastResult {
+  kind: InkConstructKind;
+  title: string;
+  cost: number;
+  engineMode: InkEngineMode;
+  timestamp: number;
+}
+
+export interface InkRunStats {
+  createdCount: number;
+  inkSpent: number;
+  constructCounts: Record<InkConstructKind, number>;
+  strokeThumbnails: { x: number; y: number }[][];
+}
+
+export interface PosterInkSummary {
+  createdCount: number;
+  inkRemaining: number;
+  inkSpent: number;
+  styleTitle: string;
+  styleReview: string;
+}
+
 export interface AttachedPropInfo {
   id: string;
   type: PropType;
@@ -56,6 +88,7 @@ export interface PosterResult {
   falls: number;
   propCounts: Record<PropType, number>;
   eccentricityPeak: number;
+  inkSummary?: PosterInkSummary;
 }
 
 export interface AiApiConfig {
@@ -158,6 +191,17 @@ interface GameState {
   bgmEnabled: boolean;
   aiConfig: AiApiConfig;
 
+  // v7「一笔成案 · Ink to World」State
+  inkDrawMode: boolean;
+  inkResource: number;
+  inkMax: number;
+  inkConstructCount: number;
+  inkMaxConstructs: number;
+  inkForcedKind: InkConstructKind | null;
+  inkEngineMode: InkEngineMode;
+  inkLastResult: InkLastResult | null;
+  inkStats: InkRunStats;
+
   setPhase: (phase: GamePhase) => void;
   setLoading: (progress: number, text: string) => void;
   setLevelMeta: (index: number, title: string, subtitle: string) => void;
@@ -203,6 +247,19 @@ interface GameState {
   toggleMute: () => void;
   toggleBgm: () => void;
   setAiConfig: (cfg: Partial<AiApiConfig>) => void;
+  setInkDrawMode: (active: boolean) => void;
+  setInkResource: (value: number) => void;
+  setInkConstructCount: (count: number) => void;
+  setInkForcedKind: (kind: InkConstructKind | null) => void;
+  setInkLastResult: (result: InkLastResult | null) => void;
+  recordInkCreation: (
+    kind: InkConstructKind,
+    title: string,
+    cost: number,
+    engineMode: InkEngineMode,
+    strokeThumbnail?: { x: number; y: number }[]
+  ) => void;
+  resetInkStats: () => void;
   resetRunStats: () => void;
 }
 
@@ -214,6 +271,29 @@ const EMPTY_COUNTS: Record<PropType, number> = {
   celadon: 0,
   magnet: 0,
 };
+
+const EMPTY_INK_COUNTS: Record<InkConstructKind, number> = {
+  ink_bridge: 0,
+  ink_wind: 0,
+  ink_barrier: 0,
+  ink_weight: 0,
+  ink_trampoline: 0,
+};
+
+function makeEmptyInkStats(): InkRunStats {
+  return {
+    createdCount: 0,
+    inkSpent: 0,
+    constructCounts: { ...EMPTY_INK_COUNTS },
+    strokeThumbnails: [],
+  };
+}
+
+function resolveInkEngineMode(cfg: AiApiConfig): InkEngineMode {
+  return cfg.enabled && Boolean(cfg.apiKey.trim()) ? 'cloud_llm' : 'local_ai';
+}
+
+const INITIAL_AI_CONFIG = loadAiConfig();
 
 let danmakuSeq = 1;
 let skillSeq = 1;
@@ -275,7 +355,17 @@ export const useGameStore = create<GameState>((set) => ({
   poster: null,
   muted: false,
   bgmEnabled: true,
-  aiConfig: loadAiConfig(),
+  aiConfig: INITIAL_AI_CONFIG,
+
+  inkDrawMode: false,
+  inkResource: 100,
+  inkMax: 100,
+  inkConstructCount: 0,
+  inkMaxConstructs: 6,
+  inkForcedKind: null,
+  inkEngineMode: resolveInkEngineMode(INITIAL_AI_CONFIG),
+  inkLastResult: null,
+  inkStats: makeEmptyInkStats(),
 
   setPhase: (phase) => set({ phase }),
   setLoading: (loadingProgress, loadingText) => set({ loadingProgress, loadingText }),
@@ -336,7 +426,55 @@ export const useGameStore = create<GameState>((set) => ({
       } catch {
         // ignore
       }
-      return { aiConfig: merged };
+      return {
+        aiConfig: merged,
+        inkEngineMode: resolveInkEngineMode(merged),
+      };
+    }),
+  setInkDrawMode: (inkDrawMode) => set({ inkDrawMode }),
+  setInkResource: (value) =>
+    set((s) => ({
+      inkResource: Math.max(0, Math.min(s.inkMax, Math.round(value))),
+    })),
+  setInkConstructCount: (count) =>
+    set((s) => ({
+      inkConstructCount: Math.max(0, Math.min(s.inkMaxConstructs, count)),
+    })),
+  setInkForcedKind: (inkForcedKind) => set({ inkForcedKind }),
+  setInkLastResult: (inkLastResult) => set({ inkLastResult }),
+  recordInkCreation: (kind, title, cost, engineMode, strokeThumbnail) =>
+    set((s) => {
+      const nextThumbs =
+        strokeThumbnail && strokeThumbnail.length >= 2
+          ? [...s.inkStats.strokeThumbnails.slice(-5), strokeThumbnail]
+          : s.inkStats.strokeThumbnails;
+      return {
+        inkLastResult: {
+          kind,
+          title,
+          cost,
+          engineMode,
+          timestamp: performance.now(),
+        },
+        inkStats: {
+          createdCount: s.inkStats.createdCount + 1,
+          inkSpent: s.inkStats.inkSpent + Math.max(0, Math.round(cost)),
+          constructCounts: {
+            ...s.inkStats.constructCounts,
+            [kind]: (s.inkStats.constructCounts[kind] ?? 0) + 1,
+          },
+          strokeThumbnails: nextThumbs,
+        },
+      };
+    }),
+  resetInkStats: () =>
+    set({
+      inkDrawMode: false,
+      inkResource: 100,
+      inkConstructCount: 0,
+      inkForcedKind: null,
+      inkLastResult: null,
+      inkStats: makeEmptyInkStats(),
     }),
   resetRunStats: () =>
     set({
@@ -373,5 +511,11 @@ export const useGameStore = create<GameState>((set) => ({
       },
       skillPopup: null,
       poster: null,
+      inkDrawMode: false,
+      inkResource: 100,
+      inkConstructCount: 0,
+      inkForcedKind: null,
+      inkLastResult: null,
+      inkStats: makeEmptyInkStats(),
     }),
 }));

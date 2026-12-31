@@ -13,13 +13,26 @@ interface TouchControlsProps {
  * Right: Compact mount cycle pill, conditional Cinnabar hop, and circular ink-brush fling button
  */
 export const TouchControls: React.FC<TouchControlsProps> = ({ engineRef }) => {
-  const { isCharging, chargeRatio, activeEffects, activeMountId } = useGameStore();
+  const {
+    isCharging,
+    chargeRatio,
+    activeEffects,
+    activeMountId,
+    inkDrawMode,
+    inkResource,
+    inkMax,
+    inkConstructCount,
+  } = useGameStore();
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const joyOrigin = useRef<{ x: number; y: number; id: number | null }>({ x: 0, y: 0, id: null });
   const swipeX = useRef<{ x: number; id: number | null }>({ x: 0, id: null });
   const maxR = 40;
 
+  // Hide joystick/fling controls while InkDrawOverlay calligraphy canvas is active
+  if (inkDrawMode) return null;
+
   const activeMount = MOUNT_CATALOG[activeMountId];
+  const inkwellPct = Math.max(0, Math.min(100, Math.round((inkResource / Math.max(1, inkMax)) * 100)));
 
   const handleCycleMount = () => {
     const idx = MOUNT_LIST.findIndex((m) => m.id === activeMountId);
@@ -117,17 +130,29 @@ export const TouchControls: React.FC<TouchControlsProps> = ({ engineRef }) => {
         />
       </div>
 
-      {/* Right Fling Action & Compact Mount Toggle */}
+      {/* Right Fling Action, 落墨 Ink-to-World Trigger & Compact Mount Toggle */}
       <div className="touch-right-pad">
-        <button
-          type="button"
-          className="touch-mount-pill"
-          onClick={handleCycleMount}
-          aria-label="切换座驾"
-        >
-          <span className="mount-dot" style={{ backgroundColor: activeMount.crumbHex }} />
-          <span>{activeMount.shortName}</span>
-        </button>
+        <div className="touch-top-pills">
+          {inkConstructCount > 0 && (
+            <button
+              type="button"
+              className="touch-undo-pill"
+              onClick={() => engineRef.current?.undoLastInkConstruct()}
+              aria-label="洗墨撤回"
+            >
+              ↺ 撤回
+            </button>
+          )}
+          <button
+            type="button"
+            className="touch-mount-pill"
+            onClick={handleCycleMount}
+            aria-label="切换座驾"
+          >
+            <span className="mount-dot" style={{ backgroundColor: activeMount.crumbHex }} />
+            <span>{activeMount.shortName}</span>
+          </button>
+        </div>
 
         {activeEffects.bouncy && (
           <button
@@ -143,37 +168,63 @@ export const TouchControls: React.FC<TouchControlsProps> = ({ engineRef }) => {
           </button>
         )}
 
-        <button
-          type="button"
-          className={`ink-action-btn touch-big-btn ${isCharging ? 'charging' : ''}`}
-          onTouchStart={(e) => {
-            e.preventDefault();
-            engineRef.current?.startCharge();
-          }}
-          onTouchEnd={(e) => {
-            e.preventDefault();
-            engineRef.current?.releaseFling();
-          }}
-          onTouchCancel={() => engineRef.current?.releaseFling()}
-          aria-label="甩墨或蓄力发射"
-        >
-          <svg viewBox="0 0 100 100" className="charge-ring" aria-hidden="true">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.24)" strokeWidth="6" />
-            <circle
-              cx="50"
-              cy="50"
-              r="44"
-              fill="none"
-              stroke="#d94430"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={`${chargeRatio * 276} 276`}
-              transform="rotate(-90 50 50)"
-            />
-          </svg>
-          <span className="ink-btn-char">{isCharging ? (chargeRatio >= 0.35 ? '炮' : '蓄') : '甩'}</span>
-          <span className="ink-btn-sub">{isCharging ? '松手发射' : '按住甩墨'}</span>
-        </button>
+        <div className="touch-action-row">
+          <button
+            type="button"
+            className={`inkwell-draw-btn touch-ink-btn ${inkResource < 20 ? 'is-low' : ''}`}
+            onClick={() => engineRef.current?.toggleInkDrawMode(true)}
+            aria-label="进入落墨成案画布"
+          >
+            <svg viewBox="0 0 100 100" className="inkwell-ring" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.2)" strokeWidth="6" />
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke={inkResource < 20 ? '#df4935' : '#d6a34a'}
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray={`${(inkwellPct / 100) * 276} 276`}
+                transform="rotate(-90 50 50)"
+              />
+            </svg>
+            <span className="inkwell-btn-char">落墨</span>
+            <span className="inkwell-btn-sub tabular">墨 {inkResource}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`ink-action-btn touch-big-btn ${isCharging ? 'charging' : ''}`}
+            onTouchStart={(e) => {
+              e.preventDefault();
+              engineRef.current?.startCharge();
+            }}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              engineRef.current?.releaseFling();
+            }}
+            onTouchCancel={() => engineRef.current?.releaseFling()}
+            aria-label="甩墨或蓄力发射"
+          >
+            <svg viewBox="0 0 100 100" className="charge-ring" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.24)" strokeWidth="6" />
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke="#d94430"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray={`${chargeRatio * 276} 276`}
+                transform="rotate(-90 50 50)"
+              />
+            </svg>
+            <span className="ink-btn-char">{isCharging ? (chargeRatio >= 0.35 ? '炮' : '蓄') : '甩'}</span>
+            <span className="ink-btn-sub">{isCharging ? '松手发射' : '按住甩墨'}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

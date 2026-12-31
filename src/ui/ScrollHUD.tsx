@@ -50,6 +50,11 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
     physicsDebug,
     muted,
     bgmEnabled,
+    inkDrawMode,
+    inkResource,
+    inkMax,
+    inkConstructCount,
+    inkMaxConstructs,
     toggleMute,
     toggleBgm,
     togglePhysicsDebug,
@@ -142,6 +147,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
 
   const eccPct = Math.round(eccentricity * 100);
   const inkPct = Math.round(inkRadiusRatio * 100);
+  const inkwellPct = Math.max(0, Math.min(100, Math.round((inkResource / Math.max(1, inkMax)) * 100)));
   const needleDeg = -120 + eccentricity * 240;
   const speedlineOpacity = speed > 7.8 ? Math.min(0.72, (speed - 7.8) / 4.8) : 0;
   const activeMount = MOUNT_CATALOG[activeMountId];
@@ -200,8 +206,8 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
         />
       )}
 
-      {/* Brief Vermilion Stamp Callout */}
-      {skillPopup && (
+      {/* Brief Vermilion Stamp Callout (suppressed for 一笔成案 since InkDrawOverlay renders the enriched ink-seal-flash) */}
+      {skillPopup && !skillPopup.title.startsWith('一笔成案') && (
         <div key={skillPopup.id} className="skill-stamp-popup" aria-live="polite">
           <span className="skill-stamp-seal">{skillPopup.stamp}</span>
           <div className="skill-stamp-body">
@@ -212,6 +218,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
       )}
 
       {/* Top-Left: Single Ultra-Clean Silk Pill + Collapsible ☰ 案卷 Drawer + On-Demand F2 Debug */}
+      {!inkDrawMode && (
       <div className="hud-top-left">
         <div className="hud-silk-pill">
           <span className="hud-chapter-name">{currentLevelTitle}</span>
@@ -358,7 +365,8 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
                 <div className="hud-controls-sheet">
                   <div>WASD 滚动 · S 倒踩急刹</div>
                   <div>Space 短按瘦身 / 长按炮弹</div>
-                  <div>1–4 切换座驾 · Q/E/右键 旋转视角</div>
+                  <div>E 落墨成案 · Z 洗墨撤回 (+75%墨)</div>
+                  <div>1–4 切换座驾 · Q / 右键拖动 / Shift+Q/E 视角</div>
                   <div>R 复位 · Esc 暂停 · F2/Tab 调参</div>
                 </div>
               )}
@@ -404,9 +412,10 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
         {/* Physics Debug Panel: Completely hidden by default until F2/Tab or drawer toggle */}
         <PhysicsDebugPanel engineRef={engineRef} />
       </div>
+      )}
 
       {/* Top-Right: At most ONE semi-transparent vermilion marginalia note, auto-fades after 4.2s */}
-      {latestDanmaku && danmakuStage !== 'hidden' && (
+      {!inkDrawMode && latestDanmaku && danmakuStage !== 'hidden' && (
         <div
           key={latestDanmaku.id}
           className={`hud-marginalia mood-${latestDanmaku.mood} ${danmakuStage === 'fading' ? 'is-fading' : ''}`}
@@ -418,7 +427,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
       )}
 
       {/* Bottom-Center: Minimal Timed Puzzle Countdown Badge + Slim 1-line translucent whisper */}
-      {activeTimedSec !== null && activeTimedSec > 0 && (
+      {!inkDrawMode && activeTimedSec !== null && activeTimedSec > 0 && (
         <div
           className={`hud-timed-pill ${activeTimedSec <= 2.0 ? 'is-urgent' : ''}`}
           role="timer"
@@ -430,7 +439,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
         </div>
       )}
 
-      {whisperText && (
+      {!inkDrawMode && whisperText && (
         <div
           className={`hud-whisper ${whisperIsHazard ? (nearLowGate ? 'is-warn' : 'is-hazard') : ''} ${!whisperIsHazard && hintFading ? 'is-fading' : ''}`}
           role="status"
@@ -440,6 +449,7 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
       )}
 
       {/* Bottom-Left: Refined Song Compass Dial + Dynamic Attached-Only Trinket Strip */}
+      {!inkDrawMode && (
       <div className="hud-bottom-left">
         {legendOpen && (
           <div className="compass-legend-popover" role="dialog" aria-label="六大文房奇物图鉴">
@@ -511,8 +521,10 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
           </div>
         )}
       </div>
+      )}
 
-      {/* Bottom-Right (Desktop): Collapsible Mount Pill + Circular Ink-Brush 甩 Button */}
+      {/* Bottom-Right (Desktop): Collapsible Mount Pill + Inkwell/落墨 + Circular 甩 Button */}
+      {!inkDrawMode && (
       <div className="hud-bottom-right desktop-only">
         <div className="mount-cluster">
           {mountExpanded && (
@@ -537,50 +549,100 @@ export const ScrollHUD: React.FC<ScrollHUDProps> = ({ engineRef, onOpenWorkshop,
             </div>
           )}
 
-          <button
-            type="button"
-            className={`mount-pill-toggle ${mountExpanded ? 'is-open' : ''}`}
-            onClick={handleToggleMountMenu}
-            aria-expanded={mountExpanded}
-            title="点击展开或按数字键 1–4 切换座驾"
-          >
-            <span className="mount-dot" style={{ backgroundColor: activeMount.crumbHex }} />
-            <span>座驾 · {activeMount.shortName}</span>
-          </button>
+          <div className="hud-right-pill-row">
+            {inkConstructCount > 0 && !inkDrawMode && (
+              <button
+                type="button"
+                className="ink-undo-pill"
+                onClick={() => engineRef.current?.undoLastInkConstruct()}
+                title="洗墨撤回最新造物并返还 75% 墨量 (Z)"
+              >
+                <span>↺ 撤回</span>
+                <span className="ink-undo-key">Z</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={`mount-pill-toggle ${mountExpanded ? 'is-open' : ''}`}
+              onClick={handleToggleMountMenu}
+              aria-expanded={mountExpanded}
+              title="点击展开或按数字键 1–4 切换座驾"
+            >
+              <span className="mount-dot" style={{ backgroundColor: activeMount.crumbHex }} />
+              <span>座驾 · {activeMount.shortName}</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          className={`ink-action-btn ${isCharging ? 'charging' : ''}`}
-          onMouseDown={() => engineRef.current?.startCharge()}
-          onMouseUp={() => engineRef.current?.releaseFling()}
-          onMouseLeave={() => {
-            if (isCharging) engineRef.current?.releaseFling();
-          }}
-          title="短按甩外层杂物瘦身 / 长按蓄力发射炮弹 (Space)"
-        >
-          <svg viewBox="0 0 100 100" className="charge-ring" aria-hidden="true">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.22)" strokeWidth="5.5" />
-            <circle
-              cx="50"
-              cy="50"
-              r="44"
-              fill="none"
-              stroke="#d94430"
-              strokeWidth="5.5"
-              strokeLinecap="round"
-              strokeDasharray={`${chargeRatio * 276} 276`}
-              transform="rotate(-90 50 50)"
-            />
-          </svg>
-          <span className="ink-btn-char">
-            {isCharging ? (chargeRatio >= 0.38 ? '炮' : '蓄') : '甩'}
-          </span>
-          <span className="ink-btn-sub tabular">
-            {isCharging ? `${Math.round(chargeRatio * 100)}%` : 'Space'}
-          </span>
-        </button>
+        <div className="hud-action-pair">
+          {/* Iconic Inkwell Gauge + 「落墨」 Button */}
+          <button
+            type="button"
+            className={`inkwell-draw-btn ${inkDrawMode ? 'is-active' : ''} ${inkResource < 20 ? 'is-low' : ''}`}
+            onClick={() => engineRef.current?.toggleInkDrawMode()}
+            aria-pressed={inkDrawMode}
+            title={`一笔成案 · 落墨造物 (E) — 当前墨量 ${inkResource}/${inkMax}，已造 ${inkConstructCount}/${inkMaxConstructs}`}
+          >
+            <svg viewBox="0 0 100 100" className="inkwell-ring" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.18)" strokeWidth="5.5" />
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke={inkResource < 20 ? '#df4935' : '#d6a34a'}
+                strokeWidth="5.5"
+                strokeLinecap="round"
+                strokeDasharray={`${(inkwellPct / 100) * 276} 276`}
+                transform="rotate(-90 50 50)"
+              />
+            </svg>
+            <span className="inkwell-btn-char">落墨</span>
+            <span className="inkwell-btn-sub tabular">
+              墨 {inkResource} · E
+            </span>
+            {inkConstructCount > 0 && (
+              <span className="inkwell-count-dot tabular" title={`已造 ${inkConstructCount}/${inkMaxConstructs} 件墨物`}>
+                {inkConstructCount}/{inkMaxConstructs}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className={`ink-action-btn ${isCharging ? 'charging' : ''}`}
+            onMouseDown={() => engineRef.current?.startCharge()}
+            onMouseUp={() => engineRef.current?.releaseFling()}
+            onMouseLeave={() => {
+              if (isCharging) engineRef.current?.releaseFling();
+            }}
+            title="短按甩外层杂物瘦身 / 长按蓄力发射炮弹 (Space)"
+          >
+            <svg viewBox="0 0 100 100" className="charge-ring" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(245,239,226,0.22)" strokeWidth="5.5" />
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                fill="none"
+                stroke="#d94430"
+                strokeWidth="5.5"
+                strokeLinecap="round"
+                strokeDasharray={`${chargeRatio * 276} 276`}
+                transform="rotate(-90 50 50)"
+              />
+            </svg>
+            <span className="ink-btn-char">
+              {isCharging ? (chargeRatio >= 0.38 ? '炮' : '蓄') : '甩'}
+            </span>
+            <span className="ink-btn-sub tabular">
+              {isCharging ? `${Math.round(chargeRatio * 100)}%` : 'Space'}
+            </span>
+          </button>
+        </div>
       </div>
+      )}
     </div>
   );
 };

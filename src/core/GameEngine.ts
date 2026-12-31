@@ -21,8 +21,20 @@ import {
   type RenderPipelineDiagnostics,
 } from './RenderPipeline';
 import { SoundEngine } from '../audio/SoundEngine';
-import { AnlingCommentator } from '../ai/anlingCommentator';
+import { AnlingCommentator, getInkCreateCommentaryBucket } from '../ai/anlingCommentator';
 import { generateArtifactPoster } from '../ai/posterGenerator';
+import {
+  INK_CONSTRUCT_META,
+  evaluateInkCreativity,
+  recognizeInkIntentAsync,
+  recognizeInkIntentLocal,
+  type InkConstructKind,
+  type InkIntentResult,
+  type InkSceneContext,
+  type InkStrokePoint2D,
+  type InkWorldPoint3D,
+} from '../ai/inkStrokeRecognizer';
+import { InkConstructManager } from './InkConstructManager';
 import { useGameStore } from '../store/gameStore';
 import { buildProceduralMiniature } from '../ai/proceduralPropFactory';
 import {
@@ -165,6 +177,8 @@ export class GameEngine {
   private ball: CompoundInkBall | null = null;
   private cat: PaperCatController | null = null;
   private mechanisms: MechanismSystem | null = null;
+  private inkConstructs: InkConstructManager | null = null;
+  private raycaster = new THREE.Raycaster();
   private levelGroup = new THREE.Group();
   private ambientStudyGroup = new THREE.Group();
 
@@ -1418,6 +1432,15 @@ export class GameEngine {
 
   public respawnAtCheckpoint(): void {
     if (!this.ball) return;
+    const store = useGameStore.getState();
+    if (store.inkDrawMode) {
+      store.setInkDrawMode(false);
+      this.inkConstructs?.clearPreviewStroke();
+    }
+    // Zero-softlock ink guarantee: ensure at least 60 ink upon checkpoint respawn
+    if (store.inkResource < 60) {
+      store.setInkResource(60);
+    }
     this.ball.teleportTo(this.activeCheckpointPos);
     if (this.cat) {
       this.cat.snapTo(
@@ -1434,6 +1457,10 @@ export class GameEngine {
   private clearCurrentLevel(): void {
     this.resetInkSmudgePool();
     this.debugLines.visible = false;
+    if (this.inkConstructs) {
+      this.inkConstructs.dispose();
+      this.inkConstructs = null;
+    }
     if (this.ball) {
       this.ball.dispose();
       this.ball = null;
@@ -1501,6 +1528,7 @@ export class GameEngine {
     // Calibrated PhysicsWorld: fixedDt = 1/60, gravity = [0, -18, 0], numSolverIterations = 8
     this.physics = new PhysicsWorld(PHYSICS_WORLD_CONFIG.gravity[1]);
     this.mechanisms = new MechanismSystem(this.scene, this.physics);
+    this.inkConstructs = new InkConstructManager(this.scene, this.physics);
 
     // 1. Build Tracks (Smooth Capsule Brush Twin-Rails + RoundCuboid Chamfered Narrow Tracks!)
     for (const seg of level.tracks) {
@@ -2234,6 +2262,383 @@ export class GameEngine {
     this.cameraRig.rotateBy(deltaRad);
   }
 
+  // ---- v7「一笔成案 · Ink to World」Calligraphy-to-3D-Physics Runtime API ----
+
+  public toggleInkDrawMode(active?: boolean): void {
+    this.sound.unlock();
+    const store = useGameStore.getState();
+    const next = active !== undefined ? active : !store.inkDrawMode;
+    if (next && store.phase !== 'playing') return;
+    if (next === store.inkDrawMode) return;
+
+    store.setInkDrawMode(next);
+    this.inkConstructs?.clearPreviewStroke();
+    if (next) {
+      this.keys.clear();
+      if (this.ball) {
+        this.ball.isCharging = false;
+        this.ball.chargeTime = 0;
+      }
+    }
+    this.sound.playInkModeEnter(next);
+  }
+
+  public projectScreenPointsToWorld(normPoints: InkStrokePoint2D[]): InkWorldPoint3D[] {
+    if (!this.ball || !this.physics || normPoints.length === 0) return [];
+    const bp = this.ball.getPosition(new THREE.Vector3());
+    const planeY = bp.y - this.ball.coreRadius;
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -planeY);
+    const ndc = new THREE.Vector2();
+    const hitVec = new THREE.Vector3();
+    const out: InkWorldPoint3D[] = [];
+
+    for (const pt of normPoints) {
+      ndc.set(pt.x * 2 - 1, -(pt.y * 2 - 1));
+      this.raycaster.setFromCamera(ndc, this.cameraRig.camera);
+      const ray = this.raycaster.ray;
+
+      // 1. Try Rapier BVH raycast onto solid WORLD tracks within reachable elevation (±3.5m of ball floor)
+      let chosen: THREE.Vector3 | null = null;
+      const rRay = new RAPIER.Ray(
+        { x: ray.origin.x, y: ray.origin.y, z: ray.origin.z },
+        { x: ray.direction.x, y: ray.direction.y, z: ray.direction.z }
+      );
+      const hit = this.physics.world.castRay(
+        rRay,
+        42.0,
+        true,
+        RAPIER.QueryFilterFlags.EXCLUDE_SENSORS,
+        INTERACTION_GROUPS.RAY_GROUND_ONLY,
+        undefined,
+        this.ball.body
+      );
+      if (hit && hit.timeOfImpact > 0.5 && hit.timeOfImpact <= 38.0) {
+        const hx = ray.origin.x + ray.direction.x * hit.timeOfImpact;
+        const hy = ray.origin.y + ray.direction.y * hit.timeOfImpact;
+        const hz = ray.origin.z + ray.direction.z * hit.timeOfImpact;
+        if (Math.abs(hy - planeY) <= 3.5) {
+          chosen = new THREE.Vector3(hx, hy, hz);
+        }
+      }
+
+      // 2. Fallback (chasm/void): intersect camera ray with horizontal tactical floor plane y = planeY
+      if (!chosen) {
+        const intersects = ray.intersectPlane(plane, hitVec);
+        if (intersects && hitVec.distanceTo(ray.origin) <= 44.0) {
+          chosen = hitVec.clone();
+        } else {
+          chosen = ray.origin.clone().addScaledVector(ray.direction, 12.0);
+          chosen.y = planeY;
+        }
+      }
+
+      out.push([
+        THREE.MathUtils.clamp(chosen.x, -44.0, 44.0),
+        THREE.MathUtils.clamp(chosen.y, -6.5, 14.0),
+        THREE.MathUtils.clamp(chosen.z, -240.0, 16.0),
+      ]);
+    }
+    return out;
+  }
+
+  private computeInkSceneContext(worldPoints: InkWorldPoint3D[]): InkSceneContext {
+    const bp = this.ball ? this.ball.getPosition(new THREE.Vector3()) : new THREE.Vector3();
+    const store = useGameStore.getState();
+
+    const sampleCount = Math.min(12, Math.max(1, worldPoints.length));
+    const samples: InkWorldPoint3D[] = [];
+    for (let i = 0; i < sampleCount; i++) {
+      const idx =
+        sampleCount === 1
+          ? 0
+          : Math.min(worldPoints.length - 1, Math.round((i / (sampleCount - 1)) * (worldPoints.length - 1)));
+      samples.push(worldPoints[idx]);
+    }
+
+    let voidCount = 0;
+    let startSupported = false;
+    let endSupported = false;
+    let midVoidCount = 0;
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+
+    for (let i = 0; i < samples.length; i++) {
+      const p = samples[i];
+      cx += p[0];
+      cy += p[1];
+      cz += p[2];
+      const sup = this.physics?.sampleGroundSupport(p[0], p[1] + 1.4, p[2], 2.8, this.ball?.body) ?? null;
+      const supported = Boolean(sup && sup.groundY >= p[1] - 1.5);
+      if (!supported) {
+        voidCount++;
+        if (i > 0 && i < samples.length - 1) midVoidCount++;
+      } else {
+        if (i <= 1) startSupported = true;
+        if (i >= samples.length - 2) endSupported = true;
+      }
+    }
+    cx /= samples.length;
+    cy /= samples.length;
+    cz /= samples.length;
+
+    const overVoidFraction = voidCount / samples.length;
+    const spansGap =
+      (worldPoints.length >= 3 && overVoidFraction >= 0.22) ||
+      (startSupported && endSupported && midVoidCount >= 1);
+
+    const nearPoint = (tx: number, tz: number, maxDist: number): boolean => {
+      if (Math.hypot(cx - tx, cz - tz) <= maxDist) return true;
+      for (const s of samples) {
+        if (Math.hypot(s[0] - tx, s[2] - tz) <= maxDist) return true;
+      }
+      return false;
+    };
+
+    let nearIceOrMire = false;
+    let nearWindZone = false;
+    let nearPressurePlate = false;
+    let nearCounterweight = false;
+    let nearHazard = false;
+
+    if (this.mechanisms) {
+      for (const sz of this.mechanisms.surfaceZones) {
+        if ((sz.kind === 'ice' || sz.kind === 'ink_mire') && nearPoint(sz.center.x, sz.center.z, Math.max(sz.halfSize.x, sz.halfSize.z) + 3.2)) {
+          nearIceOrMire = true;
+          break;
+        }
+      }
+      for (const wz of this.mechanisms.windZones) {
+        if (nearPoint(wz.center.x, wz.center.z, Math.max(wz.halfSize.x, wz.halfSize.z) + 3.5)) {
+          nearWindZone = true;
+          break;
+        }
+      }
+      for (const pp of this.mechanisms.pressurePlates) {
+        if (!pp.latched && nearPoint(pp.position.x, pp.position.z, pp.radius + 3.0)) {
+          nearPressurePlate = true;
+          break;
+        }
+      }
+      for (const cw of this.mechanisms.counterweights) {
+        if (!cw.latched && nearPoint(cw.platformA.x, cw.platformA.z, 4.5)) {
+          nearCounterweight = true;
+          break;
+        }
+      }
+      if (!nearCounterweight) {
+        for (const ss of this.mechanisms.seesaws) {
+          if (nearPoint(ss.pivot.x, ss.pivot.z, Math.max(ss.size[0], ss.size[2]) * 0.65 + 2.0)) {
+            nearCounterweight = true;
+            break;
+          }
+        }
+      }
+      for (const sw of this.mechanisms.sweepers) {
+        if (nearPoint(sw.pivot.x, sw.pivot.z, sw.armLength + 2.4)) {
+          nearHazard = true;
+          break;
+        }
+      }
+      if (!nearHazard) {
+        for (const pend of this.mechanisms.pendulums) {
+          if (nearPoint(pend.pivot.x, pend.pivot.z, 4.8)) {
+            nearHazard = true;
+            break;
+          }
+        }
+      }
+      if (!nearHazard) {
+        for (const pt of this.mechanisms.pistons) {
+          if (pt.mode === 'crusher' && nearPoint(pt.base.x, pt.base.z, 4.2)) {
+            nearHazard = true;
+            break;
+          }
+        }
+      }
+      if (!nearHazard) {
+        for (const pw of this.mechanisms.pushWalls) {
+          if (nearPoint(pw.basePos.x, pw.basePos.z, pw.travel + 2.8)) {
+            nearHazard = true;
+            break;
+          }
+        }
+      }
+    }
+
+    return {
+      ballPos: [bp.x, bp.y, bp.z],
+      overVoidFraction,
+      spansGap,
+      nearIceOrMire,
+      nearWindZone,
+      nearPressurePlate,
+      nearCounterweight,
+      nearHazard,
+      hasPaperCrane: (this.ball?.getPropCounts().paper ?? 0) > 0,
+      chapterTitle: this.activeLevel.title,
+      obstacleName: store.currentObstacleName || this.activeLevel.title,
+    };
+  }
+
+  public previewInkStroke(
+    normPoints: InkStrokePoint2D[],
+    forcedKind?: InkConstructKind | null
+  ): InkIntentResult | null {
+    if (!this.physics || !this.ball || !this.inkConstructs || normPoints.length < 2) {
+      this.inkConstructs?.clearPreviewStroke();
+      return null;
+    }
+    const worldPoints = this.projectScreenPointsToWorld(normPoints);
+    if (worldPoints.length < 2) {
+      this.inkConstructs.clearPreviewStroke();
+      return null;
+    }
+    const ctx = this.computeInkSceneContext(worldPoints);
+    const intent = recognizeInkIntentLocal(normPoints, worldPoints, ctx, forcedKind ?? undefined);
+    const store = useGameStore.getState();
+    const outOfInk = intent.inkCost > store.inkResource;
+    const colorHex =
+      !intent.valid || outOfInk
+        ? 0xdf4935
+        : Number.parseInt(INK_CONSTRUCT_META[intent.kind].glowColor.replace('#', ''), 16) || 0xf4c45c;
+    this.inkConstructs.setPreviewStroke(worldPoints, colorHex);
+    return intent;
+  }
+
+  public clearInkStrokePreview(): void {
+    this.inkConstructs?.clearPreviewStroke();
+  }
+
+  public async commitInkStroke(
+    normPoints: InkStrokePoint2D[],
+    forcedKind?: InkConstructKind | null
+  ): Promise<InkIntentResult | null> {
+    this.inkConstructs?.clearPreviewStroke();
+    if (!this.physics || !this.ball || !this.inkConstructs || normPoints.length < 2) {
+      return null;
+    }
+
+    const worldPoints = this.projectScreenPointsToWorld(normPoints);
+    if (worldPoints.length < 2) return null;
+
+    const ctx = this.computeInkSceneContext(worldPoints);
+    const store = useGameStore.getState();
+    const intent = await recognizeInkIntentAsync(
+      normPoints,
+      worldPoints,
+      ctx,
+      store.aiConfig,
+      forcedKind ?? undefined
+    );
+
+    if (!intent.valid) {
+      this.sound.playPlateTooLight();
+      return intent;
+    }
+
+    if (store.inkResource < intent.inkCost) {
+      this.sound.playPlateTooLight();
+      this.commentator.trigger(
+        'ink_low',
+        `画墨仅余${store.inkResource}，需${intent.inkCost}方能落成${intent.title}`,
+        store.aiConfig,
+        store.pushDanmaku,
+        true
+      );
+      return {
+        ...intent,
+        valid: false,
+        invalidReason: `墨量不足（需 ${intent.inkCost} / 剩余 ${store.inkResource}），请寻墨洼补墨或按 Z 洗墨撤回！`,
+      };
+    }
+
+    const bp = this.ball.getPosition(new THREE.Vector3());
+    const spawned = this.inkConstructs.spawnConstruct(
+      worldPoints,
+      {
+        kind: intent.kind,
+        inkCost: intent.inkCost,
+        title: intent.title,
+        isUpdraft: intent.isUpdraft,
+        suggestedDirection: intent.suggestedDirection,
+      },
+      bp
+    );
+
+    if (!spawned) {
+      this.sound.playPlateTooLight();
+      return {
+        ...intent,
+        valid: false,
+        invalidReason: '落墨位置受限，请于书案范围内重绘',
+      };
+    }
+
+    // Deduct ink resource & record creative telemetry + downsampled thumbnail for victory poster!
+    store.setInkResource(store.inkResource - intent.inkCost);
+    store.setInkConstructCount(this.inkConstructs.getActiveCount());
+
+    const maxThumb = 28;
+    const thumb: { x: number; y: number }[] = [];
+    const step = Math.max(1, Math.floor(normPoints.length / maxThumb));
+    for (let i = 0; i < normPoints.length; i += step) {
+      thumb.push({ x: Number(normPoints[i].x.toFixed(4)), y: Number(normPoints[i].y.toFixed(4)) });
+    }
+    const lastPt = normPoints[normPoints.length - 1];
+    if (thumb.length > 0 && (thumb[thumb.length - 1].x !== lastPt.x || thumb[thumb.length - 1].y !== lastPt.y)) {
+      thumb.push({ x: Number(lastPt.x.toFixed(4)), y: Number(lastPt.y.toFixed(4)) });
+    }
+    store.recordInkCreation(intent.kind, intent.title, intent.inkCost, intent.engineMode, thumb);
+
+    this.sound.playInkBrushFinish();
+    this.sound.playInkCreate(intent.kind);
+    this.cameraRig.triggerShake(0.14, 0.14);
+
+    const meta = INK_CONSTRUCT_META[intent.kind];
+    store.pushSkillPopup(meta.sealGlyph, `一笔成案 · ${intent.title}`, `-${intent.inkCost}墨 · ${intent.subtitle}`);
+    if (intent.engineMode === 'cloud_llm' && intent.anlingQuote) {
+      store.pushDanmaku(intent.anlingQuote, 'hype');
+    } else {
+      this.commentator.trigger(
+        getInkCreateCommentaryBucket(intent.kind),
+        `落墨成案：${intent.title}`,
+        store.aiConfig,
+        store.pushDanmaku
+      );
+    }
+
+    return intent;
+  }
+
+  public undoLastInkConstruct(): boolean {
+    if (!this.inkConstructs) return false;
+    const res = this.inkConstructs.undoLastConstruct();
+    if (!res.undone) return false;
+    const store = useGameStore.getState();
+    store.setInkResource(store.inkResource + res.refundInk);
+    store.setInkConstructCount(this.inkConstructs.getActiveCount());
+    this.sound.playInkUndo();
+    store.pushSkillPopup('洗墨', `撤回 · ${res.title}`, `返还 +${res.refundInk} 墨量 (75%)`);
+    this.commentator.trigger(
+      'ink_undo',
+      `洗墨撤回${res.title}，返还${res.refundInk}墨`,
+      store.aiConfig,
+      store.pushDanmaku
+    );
+    return true;
+  }
+
+  public clearAllInkConstructs(): void {
+    if (!this.inkConstructs || this.inkConstructs.getActiveCount() === 0) return;
+    const refund = this.inkConstructs.clearAllConstructs(true);
+    const store = useGameStore.getState();
+    store.setInkResource(store.inkResource + refund);
+    store.setInkConstructCount(0);
+    this.sound.playInkUndo();
+    store.pushSkillPopup('涤砚', '清空案头墨迹', `回收 +${refund} 墨量`);
+  }
+
   private handleResize(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
@@ -2253,9 +2658,48 @@ export class GameEngine {
 
     this.sound.unlock();
     const code = e.code;
-    this.keys.add(code);
+    const store = useGameStore.getState();
 
-    if (useGameStore.getState().phase !== 'playing') return;
+    if (store.phase !== 'playing') {
+      this.keys.add(code);
+      return;
+    }
+
+    // Escape exits「落墨」draw mode FIRST before ever opening the pause menu!
+    if (code === 'Escape') {
+      if (store.inkDrawMode) {
+        this.toggleInkDrawMode(false);
+      } else {
+        store.setPhase('paused');
+      }
+      return;
+    }
+
+    // Unshifted E toggles「落墨成案」Zen Draw Mode (Shift+E keeps 90° camera snap!)
+    if (code === 'KeyE' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      this.toggleInkDrawMode();
+      return;
+    }
+
+    // Z undoes the most recent player-drawn ink construct (+75% ink refund)
+    if (code === 'KeyZ' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      this.undoLastInkConstruct();
+      return;
+    }
+
+    // While painting in「落墨」mode, guard rolling/mount/fling hotkeys (allow Shift+Q/E camera snap)
+    if (store.inkDrawMode) {
+      if (code === 'KeyQ' && e.shiftKey) {
+        this.cameraRig.snapRotate90(1);
+      } else if (code === 'KeyE' && e.shiftKey) {
+        this.cameraRig.snapRotate90(-1);
+      }
+      return;
+    }
+
+    this.keys.add(code);
 
     if (code === 'Digit1') {
       this.selectMount('ink');
@@ -2276,8 +2720,6 @@ export class GameEngine {
       this.cameraRig.snapRotate90(1);
     } else if (code === 'KeyE' && e.shiftKey) {
       this.cameraRig.snapRotate90(-1);
-    } else if (code === 'Escape') {
-      useGameStore.getState().setPhase('paused');
     }
   }
 
@@ -2623,7 +3065,19 @@ export class GameEngine {
     this.sound.updateContinuous(0, false, 0);
 
     const store = useGameStore.getState();
+    if (store.inkDrawMode) {
+      store.setInkDrawMode(false);
+      this.inkConstructs?.clearPreviewStroke();
+    }
     const portraitDataUrl = this.captureCompositePortrait();
+    const inkEval = evaluateInkCreativity({
+      inkCreatedCount: store.inkStats.createdCount,
+      inkSpentTotal: store.inkStats.inkSpent,
+      inkRemaining: store.inkResource,
+      constructCounts: store.inkStats.constructCounts,
+      elapsedTime: this.runTime,
+      falls: this.falls,
+    });
     const poster = await generateArtifactPoster({
       portraitDataUrl,
       levelTitle: this.activeLevel.title,
@@ -2632,6 +3086,15 @@ export class GameEngine {
       propCounts: this.ball.getPropCounts(),
       eccentricityPeak: this.ball.eccentricityPeak,
       aiConfig: store.aiConfig,
+      inkStats: {
+        createdCount: store.inkStats.createdCount,
+        inkRemaining: store.inkResource,
+        inkSpent: store.inkStats.inkSpent,
+        styleTitle: inkEval.styleTitle,
+        styleReview: inkEval.poeticReview,
+        strokeThumbnails: store.inkStats.strokeThumbnails,
+        constructCounts: store.inkStats.constructCounts,
+      },
     });
 
     store.setPoster(poster);
@@ -2715,6 +3178,9 @@ export class GameEngine {
       },
       environmentTheme: this.activeEnvTheme,
       activeStageIndex: this.activeStageIndex,
+      inkDrawMode: useGameStore.getState().inkDrawMode,
+      inkResource: useGameStore.getState().inkResource,
+      inkConstructCount: this.inkConstructs?.getActiveCount() ?? 0,
       falls: this.falls,
     };
   }
@@ -3014,8 +3480,51 @@ export class GameEngine {
     };
   }
 
+  private buildV7InkToWorldRegressionLevel(): LevelConfig {
+    return {
+      id: 'v7_ink_to_world_regression_arena',
+      title: 'v7 一笔成案 · 60Hz 实机物理验算场',
+      subtitle: '墨桥跨沟 / 御风助推 / 墨障回弹 / 重镇压板 / 跃鼓腾空 / 撤回0泄漏',
+      environmentTheme: 'morning_study',
+      spawn: [0, 1.0, 0],
+      fallY: -8.2,
+      goal: { position: [0, 0.8, -60], radius: 1.8 },
+      tracks: [
+        // 7.1 Bridge chasm arena: near deck Z in [-3, +3], far deck Z in [-17, -9] -> 6m void chasm!
+        { id: 't7_near', shape: 'box', surface: 'wood', position: [0, -0.2, 0], size: [8, 0.4, 6] },
+        { id: 't7_far', shape: 'box', surface: 'wood', position: [0, -0.2, -13], size: [8, 0.4, 8] },
+        // 7.2 Wind corridor deck
+        { id: 't7_wind_deck', shape: 'box', surface: 'paper', position: [16, -0.2, -6], size: [8, 0.4, 16] },
+        // 7.3 Barrier rebound deck
+        { id: 't7_barrier_deck', shape: 'box', surface: 'stone', position: [-16, -0.2, -6], size: [8, 0.4, 16] },
+        // 7.4 Ink Weight + Pressure Plate deck
+        { id: 't7_plate_deck', shape: 'box', surface: 'wood', position: [0, -0.2, -28], size: [10, 0.4, 12] },
+        // 7.5 Ink Trampoline launch deck
+        { id: 't7_tramp_deck', shape: 'box', surface: 'wood', position: [0, -0.2, -46], size: [10, 0.4, 12] },
+      ],
+      props: [],
+      landmarks: [],
+      pressurePlates: [
+        {
+          id: 't7_plate',
+          position: [0, 0, -28.0],
+          radius: 1.45,
+          requiredMass: 8.8,
+          latch: true,
+          targetType: 'gate',
+          targetPos: [0, 1.1, -32.5],
+          targetSize: [5.0, 2.2, 0.5],
+        },
+      ],
+    };
+  }
+
   public runTest6V6Mechanics(): Promise<string> {
     return this.runPhysicsRegressionSuite('t6');
+  }
+
+  public runTest7InkToWorld(): Promise<string> {
+    return this.runPhysicsRegressionSuite('t7');
   }
 
   public runAllRegressionTests(): Promise<string> {
@@ -3023,7 +3532,7 @@ export class GameEngine {
   }
 
   public async runPhysicsRegressionSuite(
-    mode: 'all' | 't1' | 't2' | 't3' | 't4' | 't5' | 't6' = 'all'
+    mode: 'all' | 't1' | 't2' | 't3' | 't4' | 't5' | 't6' | 't7' = 'all'
   ): Promise<string> {
     const store = useGameStore.getState();
     if (store.regressionRunning) return store.regressionReport;
@@ -3459,7 +3968,153 @@ export class GameEngine {
           `[Test 6 v6十类新机枢] ${pass6 ? 'PASS' : 'FAIL'} | 传送带=${convCarried && convReversed ? 'OK' : 'FAIL'} | 碎板=${crumbleShook && crumbleFell && crumbleRespawned ? 'OK' : 'FAIL'} | 弹鼓=${bumperKicked ? 'OK' : 'FAIL'} | 墨镜=${portalWarped ? 'OK' : 'FAIL'} | 顺解=${wrongReset && seqSolved ? 'OK' : 'FAIL'} | 特表=${accelBoosted && lowGravSlowFall ? 'OK' : 'FAIL'} | 波桥/推墙=${tiltMoved && pushMoved ? 'OK' : 'FAIL'} | 太极涡=${lightAttracted && magnetRepelled ? 'OK' : 'FAIL'} | 滑轮=${cwShifted ? 'OK' : 'FAIL'} | Colliders=${t6Cols}/${t6BaseCols}`
         );
 
-        // Restore Level 1 cleanly after Test 6
+        // Restore Level 1 cleanly after Test 6 (unless continuing straight into Test 7)
+        if (mode === 't6') {
+          this.startBuiltinLevel(0);
+        }
+      }
+
+      // ---------------- TEST 7: v7 一笔成案 · Ink-to-World 60Hz 实机全检 ----------------
+      if (mode === 'all' || mode === 't7') {
+        const v7Arena = this.buildV7InkToWorldRegressionLevel();
+        this.loadLevel(v7Arena, -1, true);
+        this.setCameraYaw(0);
+        await this.waitSimSeconds(0.12);
+        const t7BaseCols = this.baselineColliderCount;
+
+        // 7.1 Drawn ink_bridge spanning 6m chasm + AI recognition check + ball safely crosses to far deck
+        this.ball?.teleportTo([0, 0.65, 0.8]);
+        await this.waitSimSeconds(0.10);
+        const bridgePts3D: InkWorldPoint3D[] = [
+          [0, 0, -2.5],
+          [0, 0, -4.5],
+          [0, 0, -6.8],
+          [0, 0, -9.6],
+        ];
+        const bridgePts2D: InkStrokePoint2D[] = [
+          { x: 0.5, y: 0.72 },
+          { x: 0.5, y: 0.58 },
+          { x: 0.5, y: 0.44 },
+          { x: 0.5, y: 0.30 },
+        ];
+        const bridgeCtx = this.computeInkSceneContext(bridgePts3D);
+        const bridgeIntent = recognizeInkIntentLocal(bridgePts2D, bridgePts3D, bridgeCtx);
+        const aiDetectedBridge = bridgeIntent.valid && bridgeIntent.kind === 'ink_bridge';
+        this.inkConstructs!.spawnConstruct(
+          bridgePts3D,
+          { kind: 'ink_bridge', inkCost: 26, title: '墨竹飞桥' },
+          this.ball!.getPosition(new THREE.Vector3())
+        );
+        let bridgeMinY = 999;
+        this.setSyntheticInput(0, -1);
+        await this.waitSimSeconds(2.8, () => {
+          if (!this.ball) return true;
+          const p = this.ball.getPosition(new THREE.Vector3());
+          bridgeMinY = Math.min(bridgeMinY, p.y);
+          if (p.z <= -10.5) return true;
+        });
+        this.clearSyntheticInput();
+        const pAfterBridge = this.ball!.getPosition(new THREE.Vector3());
+        const bridgeCrossed = pAfterBridge.z < -10.0 && bridgeMinY > -0.15;
+
+        // 7.2 Drawn ink_wind pushes ball along drawn vector with ZERO player input
+        this.ball?.teleportTo([16, 0.65, -2.0]);
+        await this.waitSimSeconds(0.10);
+        this.inkConstructs!.spawnConstruct(
+          [
+            [16, 0, -1.0],
+            [16, 0, -4.5],
+            [16, 0, -8.5],
+          ],
+          { kind: 'ink_wind', inkCost: 20, title: '落墨御风', suggestedDirection: [0, 0, -1] },
+          this.ball!.getPosition(new THREE.Vector3())
+        );
+        await this.waitSimSeconds(0.75);
+        const pAfterWind = this.ball!.getPosition(new THREE.Vector3());
+        const vAfterWind = this.ball!.getLinearVelocity(new THREE.Vector3());
+        const windPushed = pAfterWind.z < -3.0 && vAfterWind.z < -1.0;
+
+        // 7.3 Drawn ink_barrier rebounds rolling ball with reversed normal velocity
+        this.ball?.teleportTo([-16, 0.65, -1.8]);
+        await this.waitSimSeconds(0.08);
+        this.inkConstructs!.spawnConstruct(
+          [
+            [-19.2, 0, -5.5],
+            [-16.0, 0, -5.5],
+            [-12.8, 0, -5.5],
+          ],
+          { kind: 'ink_barrier', inkCost: 15, title: '画墨为障' },
+          this.ball!.getPosition(new THREE.Vector3())
+        );
+        this.ball!.body.setLinvel({ x: 0, y: 0, z: -8.5 }, true);
+        let maxReboundVz = -99;
+        await this.waitSimSeconds(0.78, () => {
+          if (!this.ball) return true;
+          const v = this.ball.getLinearVelocity(new THREE.Vector3());
+          maxReboundVz = Math.max(maxReboundVz, v.z);
+          if (maxReboundVz > 2.8) return true;
+        });
+        const barrierRebounded = maxReboundVz > 2.2;
+
+        // 7.4 Drawn ink_weight drops onto heavy pressurePlate (requiredMass=8.8) and opens linked gate!
+        const plate7 = this.mechanisms!.pressurePlates.find((p) => p.id === 't7_plate')!;
+        this.ball?.teleportTo([0, 0.65, -23.5]); // Safely off plate while ink_weight alone presses it!
+        await this.waitSimSeconds(0.08);
+        this.inkConstructs!.spawnConstruct(
+          [
+            [0.0, 0, -28.0],
+            [0.35, 0, -27.65],
+            [0.0, 0, -27.3],
+            [-0.35, 0, -27.65],
+          ],
+          { kind: 'ink_weight', inkCost: 18, title: '点墨成镇' },
+          this.ball!.getPosition(new THREE.Vector3())
+        );
+        await this.waitSimSeconds(0.95);
+        const weightOpenedGate = plate7.latched && plate7.actuator.progress > 0.7;
+
+        // 7.5 Drawn ink_trampoline launches ball clearly upward (peakY >= 2.2m)
+        this.inkConstructs!.spawnConstruct(
+          [
+            [0, 0, -46.0],
+            [0, 0, -47.4],
+          ],
+          { kind: 'ink_trampoline', inkCost: 22, title: '丹墨跃鼓', suggestedDirection: [0, 0, -1] },
+          new THREE.Vector3(0, 0.65, -43.0)
+        );
+        this.ball?.teleportTo([0, 0.85, -46.0]);
+        let trampPeakY = 0;
+        await this.waitSimSeconds(0.55, () => {
+          if (!this.ball) return true;
+          trampPeakY = Math.max(trampPeakY, this.ball.getPosition(new THREE.Vector3()).y);
+        });
+        const trampLaunched = trampPeakY >= 2.4;
+
+        // 7.6 Undo returns 75% ink refund & clearAllConstructs leaves 0 collider leaks!
+        useGameStore.getState().setInkResource(40);
+        const undoOk = this.undoLastInkConstruct();
+        const inkAfterUndo = useGameStore.getState().inkResource;
+        const refundExact = undoOk && inkAfterUndo === 40 + Math.round(22 * 0.75);
+        this.clearAllInkConstructs();
+        await this.waitSimSeconds(0.08);
+        const t7Cols = this.physics?.getActiveColliderCount() ?? -1;
+        const t7NoLeak = t7Cols === t7BaseCols && (this.inkConstructs?.getActiveCount() ?? -1) === 0;
+
+        const pass7 =
+          aiDetectedBridge &&
+          bridgeCrossed &&
+          windPushed &&
+          barrierRebounded &&
+          weightOpenedGate &&
+          trampLaunched &&
+          refundExact &&
+          t7NoLeak;
+
+        lines.push(
+          `[Test 7 v7一笔成案] ${pass7 ? 'PASS' : 'FAIL'} | 墨桥跨沟=${aiDetectedBridge && bridgeCrossed ? 'OK' : 'FAIL'} | 御风=${windPushed ? 'OK' : 'FAIL'} | 墨障弹=${barrierRebounded ? `OK(Vz=${maxReboundVz.toFixed(1)})` : 'FAIL'} | 重镇压板=${weightOpenedGate ? 'OK' : 'FAIL'} | 跃鼓=${trampLaunched ? `OK(Y=${trampPeakY.toFixed(1)}m)` : 'FAIL'} | 撤回返墨=${refundExact ? 'OK' : 'FAIL'} | Colliders=${t7Cols}/${t7BaseCols}`
+        );
+
+        // Restore Level 1 cleanly after Test 7
         this.startBuiltinLevel(0);
       }
     } finally {
@@ -3532,12 +4187,15 @@ export class GameEngine {
     }
 
     let timeScale = 1.0;
-    if (this.slowMoTimer > 0) {
+    if (store.inkDrawMode) {
+      // Zen 0.06× bullet-time while painting in「落墨成案」mode!
+      timeScale = 0.06;
+    } else if (this.slowMoTimer > 0) {
       this.slowMoTimer -= rawDt;
       timeScale = 0.28;
     }
     const dt = rawDt * timeScale;
-    this.runTime += rawDt;
+    this.runTime += store.inkDrawMode ? dt : rawDt;
 
     if (this.bladeHitRespawnTimer > 0) {
       this.bladeHitRespawnTimer -= rawDt;
@@ -3546,12 +4204,13 @@ export class GameEngine {
       }
     }
 
-    if (this.keys.has('KeyQ') && !this.keys.has('ShiftLeft')) this.cameraRig.rotateBy(1.85 * rawDt);
-    if (this.keys.has('KeyE') && !this.keys.has('ShiftLeft')) this.cameraRig.rotateBy(-1.85 * rawDt);
+    if (this.keys.has('KeyQ') && !this.keys.has('ShiftLeft') && !store.inkDrawMode) {
+      this.cameraRig.rotateBy(1.85 * rawDt);
+    }
 
-    let inputX = this.syntheticInput ? this.syntheticInput.x : this.touchMove.x;
-    let inputZ = this.syntheticInput ? this.syntheticInput.z : this.touchMove.z;
-    if (!this.syntheticInput) {
+    let inputX = store.inkDrawMode ? 0 : this.syntheticInput ? this.syntheticInput.x : this.touchMove.x;
+    let inputZ = store.inkDrawMode ? 0 : this.syntheticInput ? this.syntheticInput.z : this.touchMove.z;
+    if (!store.inkDrawMode && !this.syntheticInput) {
       if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) inputX -= 1;
       if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) inputX += 1;
       if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) inputZ -= 1;
@@ -3560,12 +4219,30 @@ export class GameEngine {
 
     const camFwd = this.cameraRig.getForwardXZ();
     const camRight = this.cameraRig.getRightXZ();
+    const externalWeights = this.inkConstructs?.getDynamicWeightBodies() ?? [];
 
-    const mechState = this.mechanisms.update(dt, this.ball, {
-      onPuddleHeal: () => {
-        this.sound.playPuddleHeal();
-        this.commentator.trigger('ink_heal', '滚过墨洼吸墨恢复核心半径', store.aiConfig, store.pushDanmaku);
-      },
+    const mechState = this.mechanisms.update(
+      dt,
+      this.ball,
+      {
+        onPuddleHeal: () => {
+          this.sound.playPuddleHeal();
+          this.commentator.trigger('ink_heal', '滚过墨洼吸墨恢复核心半径', store.aiConfig, store.pushDanmaku);
+        },
+        onPuddleInkRefill: (_puddleId, amount) => {
+          const curSt = useGameStore.getState();
+          if (curSt.inkResource < curSt.inkMax) {
+            curSt.setInkResource(curSt.inkResource + amount);
+            this.sound.playInkRefill();
+            curSt.pushSkillPopup('研墨', '墨洼补墨', `+${amount} 墨量充盈`);
+            this.commentator.trigger(
+              'ink_refill',
+              `滚过墨洼吸墨补足+${amount}画墨`,
+              curSt.aiConfig,
+              curSt.pushDanmaku
+            );
+          }
+        },
       onBouncePad: () => {
         this.sound.playBounce();
       },
@@ -3666,6 +4343,22 @@ export class GameEngine {
           if (hint) store.updateTelemetry({ hintBanner: hint });
         }
       },
+      },
+      externalWeights
+    );
+
+    this.inkConstructs?.update(dt, rawDt, this.ball, this.activeLevel.fallY, {
+      onTrampolineBounce: () => {
+        this.sound.playBounce();
+        this.cameraRig.triggerShake(0.18, 0.14);
+      },
+      onBarrierBounce: () => {
+        this.sound.playBumperBounce();
+        this.cameraRig.triggerShake(0.10, 0.10);
+      },
+      onWeightAutoDissolved: () => {
+        useGameStore.getState().setInkConstructCount(this.inkConstructs?.getActiveCount() ?? 0);
+      },
     });
 
     const counts = this.ball.getPropCounts();
@@ -3719,6 +4412,11 @@ export class GameEngine {
         this.activeCheckpointPos = [cp.pos.x, cp.pos.y, cp.pos.z];
         (cp.mesh.material as THREE.MeshBasicMaterial).color.setHex(0xf7c965);
         this.sound.playCheckpoint();
+        const curSt = useGameStore.getState();
+        if (curSt.inkResource < curSt.inkMax) {
+          curSt.setInkResource(curSt.inkResource + 25);
+          this.sound.playInkRefill();
+        }
         store.updateTelemetry({
           checkpointIndex: cp.index,
           hintBanner: cp.hint ?? store.hintBanner,
@@ -3790,7 +4488,8 @@ export class GameEngine {
       ballPos,
       this.ball.isCharging,
       this.ball.chargeTime / this.ball.maxChargeTime,
-      speed
+      speed,
+      store.inkDrawMode
     );
     this.dirLight.position.set(ballPos.x + 16, ballPos.y + 24, ballPos.z + 11);
     this.dirLight.target.position.copy(ballPos);

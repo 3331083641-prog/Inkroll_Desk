@@ -132,6 +132,7 @@ export interface InkPuddleRuntime {
   group: THREE.Group;
   rippleRing: THREE.Mesh;
   cooldown: number;
+  inkRefillCooldown: number;
 }
 
 export interface LowGateRuntime {
@@ -506,8 +507,16 @@ export interface SwitchRuntime {
   actuator?: LinkedActuatorRuntime;
 }
 
+export interface ExternalWeightBody {
+  pos: THREE.Vector3;
+  mass: number;
+  size: number;
+  body?: RAPIER.RigidBody;
+}
+
 export interface MechanismUpdateCallbacks {
   onPuddleHeal: () => void;
+  onPuddleInkRefill?: (puddleId: string, amount: number) => void;
   onBouncePad: () => void;
   onSweeperHit?: (impactSpeed: number) => void;
   onSeesawCreak?: () => void;
@@ -1073,6 +1082,7 @@ export class MechanismSystem {
       group,
       rippleRing,
       cooldown: 0,
+      inkRefillCooldown: 0,
     });
   }
 
@@ -3931,7 +3941,8 @@ export class MechanismSystem {
   public update(
     dt: number,
     ball: CompoundInkBall,
-    callbacks: MechanismUpdateCallbacks
+    callbacks: MechanismUpdateCallbacks,
+    externalWeights: ExternalWeightBody[] = []
   ): {
     inWind: boolean;
     inMagnetic: boolean;
@@ -4122,18 +4133,23 @@ export class MechanismSystem {
       }
     }
 
-    // 5. Ink Puddles
+    // 5. Ink Puddles (core radius heal + v7 +35 Ink Economy refill on 8s per-puddle cooldown!)
     for (const ip of this.inkPuddles) {
       if (ip.cooldown > 0) ip.cooldown -= dt;
+      if (ip.inkRefillCooldown > 0) ip.inkRefillCooldown = Math.max(0, ip.inkRefillCooldown - dt);
       const pulse = 0.85 + 0.35 * ((Math.sin(this.time * 2.8) + 1) * 0.5);
       ip.rippleRing.scale.set(pulse, pulse, 1);
       (ip.rippleRing.material as THREE.MeshBasicMaterial).opacity = 0.38 - (pulse - 0.85) * 0.55;
 
       const distXZ = Math.hypot(ballPos.x - ip.center.x, ballPos.z - ip.center.z);
-      if (ip.cooldown <= 0 && distXZ <= ip.radius + 0.25 && Math.abs(ballPos.y - ip.center.y) < 0.95) {
-        if (ball.absorbInk()) {
+      if (distXZ <= ip.radius + 0.25 && Math.abs(ballPos.y - ip.center.y) < 0.95) {
+        if (ip.cooldown <= 0 && ball.absorbInk()) {
           ip.cooldown = 3.5;
           callbacks.onPuddleHeal();
+        }
+        if (ip.inkRefillCooldown <= 0) {
+          ip.inkRefillCooldown = 8.0;
+          callbacks.onPuddleInkRefill?.(ip.id, 35);
         }
       }
     }
@@ -4267,16 +4283,33 @@ export class MechanismSystem {
         relY >= -0.45 &&
         relY <= ball.coreRadius + 0.95;
 
-      // Subtle living breeze baseline oscillation (±0.025 rad) + real gravitational lever torque from ball's offset!
+      // Subtle living breeze baseline oscillation (±0.025 rad) + real gravitational lever torque from ball AND player-drawn ink_weight blocks!
       const breezeTarget = Math.sin((this.time * Math.PI * 2) / ss.period + ss.phase) * 0.028;
       let leverTorque = 0;
+      const dirSign = ss.axis === 'x' ? 1 : -1;
       if (onPlank) {
         const normLever = THREE.MathUtils.clamp(leverCoord / halfSpan, -1, 1);
         // For axis='x': +Z end drops when rotation.x > 0 (since y' = -z*sin(rx)), so +leverZ -> +angAcc!
         // For axis='z': +X end drops when rotation.z < 0 (since y' = +x*sin(rz)), so +leverX -> -angAcc!
-        const dirSign = ss.axis === 'x' ? 1 : -1;
         const weightGain = THREE.MathUtils.clamp(massFactor / 4.2, 0.85, 2.2);
-        leverTorque = dirSign * normLever * weightGain * 1.95;
+        leverTorque += dirSign * normLever * weightGain * 1.95;
+      }
+      for (const ew of externalWeights) {
+        const ewRelX = ew.pos.x - ss.pivot.x;
+        const ewRelZ = ew.pos.z - ss.pivot.z;
+        const ewRelY = ew.pos.y - ss.pivot.y;
+        const ewLever = ss.axis === 'x' ? ewRelZ : ewRelX;
+        const ewCross = ss.axis === 'x' ? ewRelX : ewRelZ;
+        if (
+          Math.abs(ewLever) <= halfSpan + 0.35 &&
+          Math.abs(ewCross) <= halfCross + 0.35 &&
+          ewRelY >= -0.45 &&
+          ewRelY <= ew.size + 0.95
+        ) {
+          const normLever = THREE.MathUtils.clamp(ewLever / halfSpan, -1, 1);
+          const weightGain = THREE.MathUtils.clamp(ew.mass / 4.2, 1.0, 2.6);
+          leverTorque += dirSign * normLever * weightGain * 1.95;
+        }
       }
 
       const kSpring = 4.2;
@@ -4479,6 +4512,12 @@ export class MechanismSystem {
         const bDistXZ = Math.hypot(btr.x - pp.position.x, btr.z - pp.position.z);
         if (bDistXZ <= pp.radius + blk.size * 0.45 && Math.abs(btr.y - (pp.position.y + blk.size * 0.5)) < 0.85) {
           blockWeightOnPlate += 12.0;
+        }
+      }
+      for (const ew of externalWeights) {
+        const eDistXZ = Math.hypot(ew.pos.x - pp.position.x, ew.pos.z - pp.position.z);
+        if (eDistXZ <= pp.radius + ew.size * 0.45 && Math.abs(ew.pos.y - (pp.position.y + ew.size * 0.5)) < 1.05) {
+          blockWeightOnPlate += ew.mass;
         }
       }
 
@@ -5111,6 +5150,16 @@ export class MechanismSystem {
           blockMass += 12.0;
         }
       }
+      for (const ew of externalWeights) {
+        if (
+          Math.abs(ew.pos.x - cw.platformA.x) <= cw.sizeA[0] * 0.5 + ew.size * 0.35 &&
+          Math.abs(ew.pos.z - cw.platformA.z) <= cw.sizeA[2] * 0.5 + ew.size * 0.35 &&
+          Math.abs(ew.pos.y - (cw.currentTopA + ew.size * 0.5)) < 1.05
+        ) {
+          blockOnA = true;
+          blockMass += ew.mass;
+        }
+      }
 
       const loadMass = (onA ? massFactor : 0) + blockMass;
       const enoughLoad = loadMass >= cw.requiredDeltaMass;
@@ -5155,7 +5204,7 @@ export class MechanismSystem {
           true
         );
       }
-          // Also carry any puzzle block riding on Platform A cleanly (even if block already snapped to a socket on Platform A!)
+      // Also carry any puzzle block or player-drawn ink_weight riding on Platform A cleanly
       if (blockOnA && Math.abs(dyA) > 1e-4) {
         for (const blk of this.puzzleBlocks) {
           const btr = blk.body.translation();
@@ -5173,6 +5222,19 @@ export class MechanismSystem {
                 true
               );
             }
+          }
+        }
+        for (const ew of externalWeights) {
+          if (!ew.body) continue;
+          if (
+            Math.abs(ew.pos.x - cw.platformA.x) <= cw.sizeA[0] * 0.5 + ew.size * 0.35 &&
+            Math.abs(ew.pos.z - cw.platformA.z) <= cw.sizeA[2] * 0.5 + ew.size * 0.35 &&
+            Math.abs(ew.pos.y - (prevTopA + ew.size * 0.5)) < 1.05
+          ) {
+            ew.body.setTranslation(
+              { x: ew.pos.x, y: Math.max(ew.pos.y + dyA, cw.currentTopA + ew.size * 0.5), z: ew.pos.z },
+              true
+            );
           }
         }
       }

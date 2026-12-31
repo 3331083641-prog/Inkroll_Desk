@@ -10,6 +10,7 @@ export class SoundEngine {
   private unlocked = false;
   private muted = false;
   private bgmEnabled = true;
+  private lastTriggerTime = new Map<string, number>();
 
   private masterGain: Tone.Gain | null = null;
   private coinSynth: Tone.MetalSynth | null = null;
@@ -157,27 +158,88 @@ export class SoundEngine {
     }
   }
 
+  private nextSafeTime(key: string, requestedTime: number, minGapSec = 0.018): number {
+    const prev = this.lastTriggerTime.get(key) ?? -1;
+    const t = Math.max(requestedTime, prev + minGapSec);
+    this.lastTriggerTime.set(key, t);
+    return t;
+  }
+
+  private triggerCoin(note: string, dur: string, requestedTime: number): void {
+    if (!this.coinSynth) return;
+    try {
+      this.coinSynth.triggerAttackRelease(note, dur, this.nextSafeTime('coin', requestedTime, 0.018));
+    } catch {
+      // Never allow Tone.js audio scheduling to interrupt gameplay
+    }
+  }
+
+  private triggerBamboo(note: string, dur: string, requestedTime: number): void {
+    if (!this.bambooSynth) return;
+    try {
+      this.bambooSynth.triggerAttackRelease(note, dur, this.nextSafeTime('bamboo', requestedTime, 0.022));
+    } catch {
+      // ignore scheduling edge cases
+    }
+  }
+
+  private triggerCinnabar(note: string, dur: string, requestedTime: number): void {
+    if (!this.cinnabarSynth) return;
+    try {
+      this.cinnabarSynth.triggerAttackRelease(note, dur, this.nextSafeTime('cinnabar', requestedTime, 0.022));
+    } catch {
+      // ignore scheduling edge cases
+    }
+  }
+
+  private triggerPaper(dur: string, requestedTime: number): void {
+    if (!this.paperNoise) return;
+    try {
+      this.paperNoise.triggerAttackRelease(dur, this.nextSafeTime('paper', requestedTime, 0.024));
+    } catch {
+      // ignore scheduling edge cases
+    }
+  }
+
+  private triggerCeladon(notes: string[], dur: string, requestedTime: number): void {
+    if (!this.celadonSynth) return;
+    try {
+      this.celadonSynth.triggerAttackRelease(notes, dur, this.nextSafeTime('celadon', requestedTime, 0.008));
+    } catch {
+      // ignore scheduling edge cases
+    }
+  }
+
+  private triggerBell(notes: string[], dur: string, requestedTime: number): void {
+    if (!this.bellSynth) return;
+    try {
+      this.bellSynth.triggerAttackRelease(notes, dur, this.nextSafeTime('bell', requestedTime, 0.012));
+    } catch {
+      // ignore scheduling edge cases
+    }
+  }
+
   public playAttach(type: PropType): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     switch (type) {
       case 'coin':
-        this.coinSynth?.triggerAttackRelease('C6', '16n', now);
+        this.triggerCoin('C6', '16n', now);
         break;
       case 'celadon':
-        this.celadonSynth?.triggerAttackRelease(['E6', 'B6'], '8n', now);
+        this.triggerCeladon(['E6', 'B6'], '8n', now);
         break;
       case 'bamboo':
-        this.bambooSynth?.triggerAttackRelease('G4', '32n', now);
+        this.triggerBamboo('G4', '32n', now);
         break;
       case 'cinnabar':
-        this.cinnabarSynth?.triggerAttackRelease('D3', '16n', now);
+        this.triggerCinnabar('D3', '16n', now);
         break;
       case 'paper':
-        this.paperNoise?.triggerAttackRelease('16n', now);
+        this.triggerPaper('16n', now);
         break;
       case 'magnet':
-        this.celadonSynth?.triggerAttackRelease(['A3', 'E4'], '16n', now);
+        this.triggerCeladon(['A3', 'E4'], '16n', now);
         break;
     }
   }
@@ -187,56 +249,56 @@ export class SoundEngine {
     const now = Tone.now();
     if (mode === 'cannon') {
       // Crisp metallic wind-slice + heavy bronze launch thump
-      this.cinnabarSynth?.triggerAttackRelease('A2', '8n', now);
-      this.paperNoise?.triggerAttackRelease('8n', now);
-      this.coinSynth?.triggerAttackRelease('G5', '16n', now + 0.015);
+      this.triggerCinnabar('A2', '8n', now);
+      this.triggerPaper('8n', now);
+      this.triggerCoin('G5', '16n', now + 0.015);
     } else {
-      this.bambooSynth?.triggerAttackRelease('D5', '32n', now);
-      this.paperNoise?.triggerAttackRelease('32n', now);
+      this.triggerBamboo('D5', '32n', now);
+      this.triggerPaper('32n', now);
     }
   }
 
   public playBounce(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.cinnabarSynth?.triggerAttackRelease('G3', '8n', now);
-    this.celadonSynth?.triggerAttackRelease(['D5'], '16n', now + 0.04);
+    this.triggerCinnabar('G3', '8n', now);
+    this.triggerCeladon(['D5'], '16n', now + 0.04);
   }
 
   public playGateBonk(): void {
     if (!this.unlocked || this.muted) return;
-    this.bambooSynth?.triggerAttackRelease('C3', '16n', Tone.now());
+    this.triggerBamboo('C3', '16n', Tone.now());
   }
 
   public playShatter(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.coinSynth?.triggerAttackRelease('G4', '8n', now);
-    this.bambooSynth?.triggerAttackRelease('E2', '8n', now);
-    this.paperNoise?.triggerAttackRelease('8n', now + 0.03);
+    this.triggerCoin('G4', '8n', now);
+    this.triggerBamboo('E2', '8n', now);
+    this.triggerPaper('8n', now + 0.03);
   }
 
   public playPuddleHeal(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.celadonSynth?.triggerAttackRelease(['G4'], '16n', now);
-    this.celadonSynth?.triggerAttackRelease(['C5'], '16n', now + 0.08);
-    this.celadonSynth?.triggerAttackRelease(['E5'], '8n', now + 0.16);
+    this.triggerCeladon(['G4'], '16n', now);
+    this.triggerCeladon(['C5'], '16n', now + 0.08);
+    this.triggerCeladon(['E5'], '8n', now + 0.16);
   }
 
   public playBronzeBell(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     // Classic Song bronze bell pentatonic chord + harmonic tail
-    this.bellSynth?.triggerAttackRelease(['D4', 'A4', 'E5'], '2n', now);
-    this.coinSynth?.triggerAttackRelease('D5', '4n', now);
+    this.triggerBell(['D4', 'A4', 'E5'], '2n', now);
+    this.triggerCoin('D5', '4n', now);
   }
 
   public playCheckpoint(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.celadonSynth?.triggerAttackRelease(['D5'], '16n', now);
-    this.celadonSynth?.triggerAttackRelease(['A5'], '8n', now + 0.09);
+    this.triggerCeladon(['D5'], '16n', now);
+    this.triggerCeladon(['A5'], '8n', now + 0.09);
   }
 
   public playPressurePlate(activated: boolean): void {
@@ -244,78 +306,78 @@ export class SoundEngine {
     const now = Tone.now();
     if (activated) {
       // Heavy bronze-stone scale latch + warm jade chord
-      this.bambooSynth?.triggerAttackRelease('A2', '8n', now);
-      this.coinSynth?.triggerAttackRelease('A4', '16n', now + 0.02);
-      this.celadonSynth?.triggerAttackRelease(['D5', 'A5'], '4n', now + 0.06);
+      this.triggerBamboo('A2', '8n', now);
+      this.triggerCoin('A4', '16n', now + 0.02);
+      this.triggerCeladon(['D5', 'A5'], '4n', now + 0.06);
     } else {
-      this.bambooSynth?.triggerAttackRelease('E3', '16n', now);
+      this.triggerBamboo('E3', '16n', now);
     }
   }
 
   public playPlateTooLight(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.bambooSynth?.triggerAttackRelease('F3', '32n', now);
-    this.bambooSynth?.triggerAttackRelease('D3', '32n', now + 0.09);
+    this.triggerBamboo('F3', '32n', now);
+    this.triggerBamboo('D3', '32n', now + 0.09);
   }
 
   public playSocketLock(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     // Heavy stone-into-mortise thud + ascending Song pentatonic chime!
-    this.bambooSynth?.triggerAttackRelease('G2', '8n', now);
-    this.coinSynth?.triggerAttackRelease('E5', '16n', now + 0.03);
-    this.celadonSynth?.triggerAttackRelease(['D5', 'G5', 'A5'], '4n', now + 0.08);
-    this.bellSynth?.triggerAttackRelease(['D4'], '4n', now + 0.12);
+    this.triggerBamboo('G2', '8n', now);
+    this.triggerCoin('E5', '16n', now + 0.03);
+    this.triggerCeladon(['D5', 'G5', 'A5'], '4n', now + 0.08);
+    this.triggerBell(['D4'], '4n', now + 0.12);
   }
 
   public playValveSwitch(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     // Crisp bronze dragon-head gear clang + gust whoosh
-    this.coinSynth?.triggerAttackRelease('B5', '16n', now);
-    this.paperNoise?.triggerAttackRelease('8n', now + 0.02);
-    this.celadonSynth?.triggerAttackRelease(['E5', 'B5'], '8n', now + 0.07);
+    this.triggerCoin('B5', '16n', now);
+    this.triggerPaper('8n', now + 0.02);
+    this.triggerCeladon(['E5', 'B5'], '8n', now + 0.07);
   }
 
   public playGateSlide(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.cinnabarSynth?.triggerAttackRelease('C2', '4n', now);
-    this.paperNoise?.triggerAttackRelease('4n', now + 0.03);
+    this.triggerCinnabar('C2', '4n', now);
+    this.triggerPaper('4n', now + 0.03);
   }
 
   public playCountdownTick(urgent = false): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     // Crisp Song guzheng wooden-pluck countdown tick (higher pitch in final second)
-    this.celadonSynth?.triggerAttackRelease(urgent ? ['A5'] : ['E5'], '32n', now);
+    this.triggerCeladon(urgent ? ['A5'] : ['E5'], '32n', now);
   }
 
   public playBumperBounce(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     // Resonant bronze-drum rebound thump + crisp pentatonic chime
-    this.cinnabarSynth?.triggerAttackRelease('A2', '16n', now);
-    this.coinSynth?.triggerAttackRelease('E5', '16n', now + 0.01);
+    this.triggerCinnabar('A2', '16n', now);
+    this.triggerCoin('E5', '16n', now + 0.01);
   }
 
   public playPortalWarp(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     // Ethereal ink-mirror harmonic shimmer
-    this.celadonSynth?.triggerAttackRelease(['D5', 'A5', 'D6'], '8n', now);
-    this.paperNoise?.triggerAttackRelease('16n', now + 0.02);
+    this.triggerCeladon(['D5', 'A5', 'D6'], '8n', now);
+    this.triggerPaper('16n', now + 0.02);
   }
 
   public playCrumble(dropped: boolean): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
     if (dropped) {
-      this.bambooSynth?.triggerAttackRelease('C3', '16n', now);
-      this.paperNoise?.triggerAttackRelease('8n', now + 0.015);
+      this.triggerBamboo('C3', '16n', now);
+      this.triggerPaper('8n', now + 0.015);
     } else {
-      this.bambooSynth?.triggerAttackRelease('A4', '32n', now);
+      this.triggerBamboo('A4', '32n', now);
     }
   }
 
@@ -325,25 +387,95 @@ export class SoundEngine {
     const scale = ['D5', 'E5', 'G5', 'A5', 'B5', 'D6'];
     const note = scale[Math.min(scale.length - 1, Math.max(0, stepIndex))];
     if (complete) {
-      this.celadonSynth?.triggerAttackRelease(['D5', 'A5', 'D6'], '4n', now);
-      this.bellSynth?.triggerAttackRelease(['D4'], '4n', now + 0.04);
+      this.triggerCeladon(['D5', 'A5', 'D6'], '4n', now);
+      this.triggerBell(['D4'], '4n', now + 0.04);
     } else {
-      this.celadonSynth?.triggerAttackRelease([note], '8n', now);
+      this.triggerCeladon([note], '8n', now);
     }
   }
 
   public playSequenceError(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.bambooSynth?.triggerAttackRelease('Eb3', '16n', now);
-    this.bambooSynth?.triggerAttackRelease('C3', '8n', now + 0.08);
+    this.triggerBamboo('Eb3', '16n', now);
+    this.triggerBamboo('C3', '8n', now + 0.08);
   }
 
   public playCounterweightMove(): void {
     if (!this.unlocked || this.muted) return;
     const now = Tone.now();
-    this.bambooSynth?.triggerAttackRelease('G2', '8n', now);
-    this.coinSynth?.triggerAttackRelease('G4', '16n', now + 0.04);
+    this.triggerBamboo('G2', '8n', now);
+    this.triggerCoin('G4', '16n', now + 0.04);
+  }
+
+  public playInkModeEnter(entering = true): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    if (entering) {
+      // Zen Song guzheng harmonic swell entering slow-mo 「落墨」mode
+      this.triggerCeladon(['D5', 'A5'], '8n', now);
+      this.triggerPaper('16n', now + 0.02);
+    } else {
+      this.triggerCeladon(['A4', 'D5'], '16n', now);
+    }
+  }
+
+  public playInkBrushFinish(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.triggerPaper('16n', now);
+    this.triggerBamboo('E4', '32n', now + 0.02);
+  }
+
+  public playInkCreate(
+    kind: 'ink_bridge' | 'ink_wind' | 'ink_barrier' | 'ink_weight' | 'ink_trampoline'
+  ): void {
+    if (!this.unlocked || this.muted) return;
+    // Offset cleanly after playInkBrushFinish() so brush swish + construct chime sequence naturally
+    const onset = Tone.now() + 0.05;
+    switch (kind) {
+      case 'ink_bridge':
+        // Resonant bamboo-timber arch growing across the chasm
+        this.triggerBamboo('A3', '16n', onset);
+        this.triggerCeladon(['D5', 'G5', 'A5'], '8n', onset + 0.04);
+        break;
+      case 'ink_wind':
+        // Sweeping wind calligraphy whistle + airy shimmer
+        this.triggerPaper('4n', onset);
+        this.triggerCeladon(['E5', 'B5'], '8n', onset + 0.05);
+        break;
+      case 'ink_barrier':
+        // Crisp Song celadon porcelain wall chime
+        this.triggerCeladon(['G5', 'D6'], '8n', onset);
+        this.triggerCoin('E5', '16n', onset + 0.02);
+        break;
+      case 'ink_weight':
+        // Heavy carved inkstone seal thud + bronze resonance
+        this.triggerCinnabar('F2', '8n', onset);
+        this.triggerCoin('A4', '16n', onset + 0.03);
+        break;
+      case 'ink_trampoline':
+        // Elastic cinnabar spring drum boom + bright chime
+        this.triggerCinnabar('A2', '8n', onset);
+        this.triggerCeladon(['E5', 'A5'], '8n', onset + 0.04);
+        break;
+    }
+  }
+
+  public playInkUndo(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.triggerPaper('16n', now);
+    this.triggerCeladon(['A5'], '16n', now);
+    this.triggerCeladon(['E5'], '16n', now + 0.07);
+  }
+
+  public playInkRefill(): void {
+    if (!this.unlocked || this.muted) return;
+    const now = Tone.now();
+    this.triggerCeladon(['D5'], '16n', now);
+    this.triggerCeladon(['G5'], '16n', now + 0.07);
+    this.triggerCeladon(['D6'], '8n', now + 0.14);
   }
 
   public playVictory(): void {
@@ -351,9 +483,9 @@ export class SoundEngine {
     const now = Tone.now();
     const notes = ['D5', 'E5', 'G5', 'A5', 'D6'];
     notes.forEach((n, idx) => {
-      this.celadonSynth?.triggerAttackRelease([n], '4n', now + idx * 0.11);
+      this.triggerCeladon([n], '4n', now + idx * 0.11);
     });
-    this.bellSynth?.triggerAttackRelease(['D4', 'A4'], '1n', now + 0.25);
+    this.triggerBell(['D4', 'A4'], '1n', now + 0.25);
   }
 
   public dispose(): void {

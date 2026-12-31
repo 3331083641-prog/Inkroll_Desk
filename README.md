@@ -1,7 +1,7 @@
 # 《滚墨惊案》（Inkroll Desk）
 
 > **第 21 届中国好创意大赛 · 百度 S5 AI 互动内容专项赛 参赛作品**  
-> 东方宋明文房微缩 3D 物理平衡互动 H5 游戏 — 融合《平衡球》精密轨道手感 × 《Rolly》踩球喜感动态损耗 × 《块魂》复合刚体粘附畸变。
+> 东方宋明文房微缩 3D 物理平衡 × **AI「一笔成案 · Ink to World」手绘水墨实时生成 3D 物理世界** H5 游戏 — 融合《平衡球》精密轨道手感 × 《块魂》复合刚体粘附畸变 × 《大神 Ōkami》禅意慢镜挥毫造物。
 
 <p align="center">
   <img src="assets/submission/s5_icon_1x1.png" width="180" alt="滚墨惊案 1:1 图标" />
@@ -38,30 +38,36 @@
 | **天青瓷珠（佛珠）** | 极低摩擦（`0.18`）、反向修圆（`-0.22`） | 自动填补凹坑显著降低偏心率，修复滚圆度丝滑提速 |
 | **磁石镇纸碎块** | 靠近青铜尺触发法向磁吸与居中稳轨 | 贴紧青铜镇尺窄桥防侧滑，从容躲避摆锤裁纸刀 |
 
-### 三大 AI 互动模块（API 可配置 + 强本地离线兜底，无网评审 0 报错）
+### 四大 AI 互动模块（双轨透明 AI：默认毫秒级本地水墨/语义引擎离线零报错 + 可选云端大模型增强）
 
-- **AI 案灵实时毒舌评书官（朱批弹幕）**：内置 `72` 条按 13 种实时遥测状态（偏心爆表、竹签拄拐、卡门嘲讽、百步打铃、案边救球等）精准分桶的宋代话本 × 现代幽默朱批词库，并支持一键开启 OpenAI 兼容大模型 API 增强。
-- **通关《文房奇物志》AI 藏品海报**：冲入白玉玉玺瞬间，对玩家滚出的独一无二复合墨团执行 Three.js 离屏 3D 定妆拍摄，自动赐名、撰写宋风打油诗、加盖定制朱砂篆印并合成 720×1280 竖版 PNG 海报，支持一键下载分享。
-- **AI“一句话造案”迷你工坊（32 种实时程序化 3D 微缩造物 + 6 大光影氛围）**：输入任意自然语言灵感（如“月夜红灯笼古桥，满桌青铜剑与风车跷跷板”或“雪落寒梅御书房，桂花糕太湖石配移动纸筏与热风”），边打字边实时预览氛围/定制小物/沿途微缩景致与机关配比；支持大模型 API 与零报错本地语义空间引擎双轨输出，实时雕琢 32 种可粘附 3D 定制小物与 12+ 重多层盘旋 3D 机关书案。
-- **v6 百廿机枢（120 种不重复障碍与益智机关）× 8 大迥异宋明意境章节 × 开源微缩电影级 PBR 渲染**：深度借鉴 GitHub 开源滚球与物理解谜项目（`OpenBallance` / `Ballanced` / `BallanceModLoader` / `OpenMBU` / `MarbleItUp` / `Neverball` / `dimforge/rapier` / `SebLague/Portals` 等，详见 [docs/07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md)），在原有 14 类机关基础上新增 **10 大全新互动物理机制**（**织锦/竹滚/青铜链/星河传送带、脆宣/裂瓷/寒冰/脆竹塌落板、弹性青铜鼓/玉莲/星珠弹珠器、太极墨镜双面传送门、五行多节点顺序解谜锁、玄冰/滞墨/疾墨/失重特种地表、电动周期凸轮波浪桥、水平书压/青铜撞锤推墙、太极磁极反斥漩涡、双台滑轮配重升降机**，全引擎共 **24+ 类机制**），拓展为 **8 大完全差异化宋明意境章节 × 每回 15 道不重复机枢 = 120 种独立障碍 (`OBS_001`–`OBS_120`，其中 74 种核心益智解谜)**，内置交互式 **《百廿机枢 · 120 种障碍与益智全图鉴》** 与局内 **`机枢 X/15`** 实时追踪；同时沿用开源 **`pmndrs/postprocessing` + `N8python/n8ao` + `AGX` + `Bloom` + `SMAA` + `MeshPhysicalMaterial`** 渲染管线与 44 件高精 Draco GLB，通过 **`audit_levels_v6.mjs`（120/120 OBS · 8/8 意境 · 0 错误 0 警告）** 与 **6/6 60Hz Rapier 回归全检（20 轮 0 泄漏）**。
+- **【v7 招牌核心玩法】AI「一笔成案 · Ink to World」（手绘水墨实时生长为 3D Rapier 物理实体）**：
+  - 闯关途中随时按 **`E`**（或点击右下角 / 移动端 **`落墨`** 触控键）进入 **`0.06×` 禅意子弹时间**，在透明全屏宣纸画布上用鼠标或手指直接挥毫（基于开源 `perfect-freehand` 渲染毛笔粗细提按与湿墨晕边），**本地水墨几何 + 3D 地形意图引擎**（`<5ms` 零 API Key 离线可用，或开启 `aiConfig` 切换**云端大模型识墨**）即时将笔势生长为 **5 大真实 Rapier 3D 物理造物**：
+    1. **墨竹飞桥（`ink_bridge`，耗墨 22–38）**：跨沟画线生长为宋韵曲面竹木长桥（6–14 段切向重叠碰撞体 + 弧拱微抬防卡缝），滚墨直渡天堑；
+    2. **落墨御风（`ink_wind`，耗墨 20）**：画箭头/S 纹/螺旋生成定向强风道或升空热风柱，与宣纸鹤触发 **`1.45×`** 乘风协同；
+    3. **画墨为障（`ink_barrier`，耗墨 15）**：冰面/弯道边画 C 弧筑起高弹青瓷玉屏（弹性系数 `0.84`），反弹折锋护猫周全；
+    4. **点墨成镇（`ink_weight`，耗墨 18）**：画闭合圆圈坠落 `12.0` 重真刚体端砚镇石，直接压开八卦衡重压板、撬动跷跷板与双台滑轮配重；
+    5. **丹墨跃鼓（`ink_trampoline`，耗墨 20）**：画 V 角/锯齿化作朱砂丝面弹跳鼓，高抛跃过高墙与断沟！
+  - **有限墨量策略经济（`0–100`）**：开局 `100` 墨、同屏上限 `6` 件造物、按 **`Z`** 洗墨撤回返还 **`75%`** 墨量、滚经墨洼补墨 **`+35`**、新检查点 **`+25`**、跌落重生保底 **`≥60`** 永不卡死；通关自动评定 **`素手宗师 / 神笔造化 / 墨桥飞渡 / 借风御墨 / 点石成金 / 丹墨惊鸿`** 等创意称号，并将玩家亲手绘制的真实笔迹以水墨暗纹印入《文房奇物志》竖版海报！
+- **AI 案灵实时毒舌评书官（朱批弹幕）**：内置 `80+` 条按 21 种实时遥测与落墨造物状态（含五大造物、补墨、撤回、偏心爆表、竹签拄拐、卡门嘲讽、百步打铃等）精准分桶的宋代话本 × 现代幽默朱批词库，支持一键开启 OpenAI 兼容大模型 API 增强。
+- **通关《文房奇物志》AI 创意藏品海报**：冲入白玉玉玺瞬间，对玩家滚出的复合墨团执行 Three.js 离屏 3D 定妆拍摄，自动赐名、撰写宋风打油诗、评定「一笔成案」造物风格印章、叠加手绘笔迹水墨暗纹并合成 720×1280 竖版 PNG 海报，支持一键下载分享。
+- **AI“一句话造案”迷你工坊（32 种程序化 3D 微缩造物 × 全 v6/v7 机枢 × 8 大光影意境）**：输入任意自然语言灵感，边打字边实时预览氛围/定制小物/机关配比；支持大模型 API 与零报错本地语义空间引擎双轨输出。
+- **百廿机枢（120 种不重复障碍与益智机关）× 8 大迥异宋明意境章节 × 开源微缩电影级 PBR 渲染**：深度借鉴 GitHub 开源滚球与物理解谜项目（`perfect-freehand` / `$Q` / `OpenBallance` / `OpenMBU` / `Neverball` / `dimforge/rapier` / `SebLague/Portals` 等，详见 [docs/07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md) 与 [docs/08_v7_ink_to_world_design.md](docs/08_v7_ink_to_world_design.md)），全引擎汇聚 **24+ 类互动机枢 + 5 类玩家手绘 3D 墨物**，覆盖 **8 大完全差异化宋明意境章节 × 每回 15 道不重复机枢 = 120 种独立障碍 (`OBS_001`–`OBS_120`，其中 74 种核心益智解谜)**；采用开源 **`pmndrs/postprocessing` + `N8python/n8ao` + `AGX` + `Bloom` + `SMAA` + `MeshPhysicalMaterial`** 渲染管线与 44 件高精 Draco GLB，通过 **`audit_levels_v6.mjs`（120/120 OBS · 8/8 意境 · 0 错误 0 警告）** 与 **7/7 60Hz Rapier 回归全检（20 轮 0 泄漏）**。
 
 ---
 
-## 二、v6 实机运行截图展示（8 大迥异宋明意境 × 120 种独立机枢 × 6/6 物理全检）
+## 二、v7「一笔成案 · Ink to World」实机运行截图展示
 
-| v6 八回极简全屏主界面（实时意境切换） | 《百廿机枢 · 120 种障碍与益智全图鉴》 |
+| v7 极简全屏主界面（AI 一笔成案 × 八回百廿机枢） | 《玩法图鉴》「一笔成案 · 五大水墨造物」专页 |
 | :---: | :---: |
-| ![v6 Title 8 Chapters](docs/screenshots/v6_01_title_8chapters.png) | ![v6 Compendium 120](docs/screenshots/v6_02_compendium_120.png) |
-| **第一回 · 初出砚池（晨曦宋明书房）** | **第二回 · 博山熏风（烟雨熏香博山阁）** |
-| ![v6 Ch1 Morning Study](docs/screenshots/v6_03_ch1_morning_study.png) | ![v6 Ch2 Incense Pavilion](docs/screenshots/v6_04_ch2_incense_pavilion.png) |
-| **第三回 · 惊案大逃亡（烛影夜案藏书廊）** | **第四回 · 汝窑水榭（天青窑火水庭榭）** |
-| ![v6 Ch3 Midnight Lantern](docs/screenshots/v6_05_ch3_midnight_lantern.png) | ![v6 Ch4 Celadon Water Court](docs/screenshots/v6_06_ch4_celadon_water_court.png) |
-| **第五回 · 霜枫竹涧（秋林丹枫悬竹崖）** | **第六回 · 踏雪寻梅（寒梅冰砚凌雪楼）** |
-| ![v6 Ch5 Autumn Bamboo](docs/screenshots/v6_07_ch5_autumn_bamboo_canyon.png) | ![v6 Ch6 Snow Plum Loft](docs/screenshots/v6_08_ch6_snow_plum_loft.png) |
-| **第七回 · 典籍机枢（御府金匮榫卯库）** | **第八回 · 九霄观星（天枢星轨九霄台）** |
-| ![v6 Ch7 Imperial Clockwork](docs/screenshots/v6_09_ch7_imperial_clockwork.png) | ![v6 Ch8 Celestial Observatory](docs/screenshots/v6_10_ch8_celestial_observatory.png) |
-| **60Hz Rapier 6/6 全套回归 PASS（0 泄漏）** | **移动端竖屏 8 回选择与九霄观星适配（`390×844`）** |
-| ![v6 Physics 6 of 6 PASS](docs/screenshots/v6_11_physics_6of6_pass.png) | <img src="docs/screenshots/v6_13_mobile_title_8ch.png" width="240" alt="v6 Mobile 8 Chapters" /> |
+| ![v7 Title Ink to World](docs/screenshots/v7_01_title_ink_to_world.png) | ![v7 Compendium Ink Tab](docs/screenshots/v7_02_compendium_ink_tab.png) |
+| **禅意慢镜「落墨」挥毫：AI 实时预测《墨竹飞桥》耗墨 26** | **松手成案：真实 3D 曲面墨竹飞桥破空生长（`墨 70 · 1/6`）** |
+| ![v7 Drawing Bridge Live](docs/screenshots/v7_03_ink_drawing_bridge_live.png) | ![v7 3D Ink Bridge Grown](docs/screenshots/v7_04_ink_bridge_3d_grown.png) |
+| **画圆《点墨成镇》：真刚体端砚重镇压开八卦衡重石门** | **第四回《汝窑水榭》冰面手绘《落墨御风》+《画墨为障》玉屏** |
+| ![v7 Ink Weight on Plate](docs/screenshots/v7_05_ink_weight_on_plate.png) | ![v7 Ch4 Ink Wind Barrier](docs/screenshots/v7_06_ch4_ink_wind_barrier.png) |
+| **60Hz Rapier 7/7 全套回归 PASS（含⑦一笔成案 · 0 泄漏）** | **第八回《九霄观星》星河双极漩涡 × 墨池 HUD** |
+| ![v7 Physics 7 of 7 PASS](docs/screenshots/v7_07_physics_7of7_pass.png) | ![v7 Ch8 Celestial Ink HUD](docs/screenshots/v7_08_ch8_celestial_ink_hud.png) |
+| **移动端 `390×844` 触控 HUD（`落墨` + `甩` 零重叠）** | **移动端 `390×844` 单指手绘「落墨成案」宣纸画布** |
+| <img src="docs/screenshots/v7_09_mobile_gameplay_hud.png" width="240" alt="v7 Mobile HUD" /> | <img src="docs/screenshots/v7_09b_mobile_ink_overlay.png" width="240" alt="v7 Mobile Ink Overlay" /> |
 
 ---
 
@@ -78,18 +84,21 @@ flowchart LR
 
   subgraph Runtime["H5 前端运行时 (Vite 6 + React 19 + TS)"]
     THREE["Three.js r175 + N8AO + Postprocessing (AGX/Bloom/SMAA) + 8大动态意境厅"]
-    RAPIER["@dimforge/rapier3d-compat (60Hz 复合刚体 · 6/6回归)"]
+    RAPIER["@dimforge/rapier3d-compat (60Hz 复合刚体 · 7/7回归)"]
+    INK["InkConstructManager (一笔成案：5类手绘3D物理墨物 + 0-100有限墨池)"]
     CAT["PaperCatController (二阶弹簧阻尼)"]
     MECH["Mechanisms (24+物理机枢：传送带/碎板/弹鼓/墨镜/顺解/特种地表/波桥/推墙/太极涡/滑轮等)"]
-    TONE["Tone.js 程序化材质音效 + 古风BGM"]
-    ZUSTAND["Zustand 节流状态桥 (12Hz HUD遥测 + 机枢X/15进度)"]
-    AI["三大AI系统 (案灵评书 / 文物海报 / v6全机制一句话造案)"]
-    UI["八回极简宋韵 UI + 百廿机枢全图鉴(120) + 移动端触控"]
+    TONE["Tone.js 单调防冲突材质音效 + 古风BGM"]
+    ZUSTAND["Zustand 节流状态桥 (12Hz HUD遥测 + 机枢X/15 + 墨量进度)"]
+    AI["四大AI系统 (一笔成案识墨 / 案灵评书 / 手绘暗纹海报 / 一句话造案)"]
+    UI["perfect-freehand 宣纸挥毫画布 + 八回极简宋韵UI + 百廿机枢全图鉴"]
   end
 
   DRACO --> THREE
   TEX --> THREE
   RAPIER <--> THREE
+  RAPIER <--> INK
+  INK <--> MECH
   RAPIER --> CAT
   MECH <--> RAPIER
   RAPIER --> TONE
@@ -126,7 +135,8 @@ $BLENDER = "D:\Codex\blender-5.2.2\blender-5.2.2-windows-x64\blender.exe"
 ```
 
 - **面数与体积审计报告**：详见 [docs/blender_asset_audit.json](docs/blender_asset_audit.json)（**44 个 Draco Level-6 GLB** 100% 通过单件面数预算，涵盖 5 件 v5 新增益智机关与明式官帽椅书案组，总计 **`6.032 MB`**）。
-- **v6 GitHub 开源调研与百廿机枢（120 障碍 × 8 迥异环境）总设计蓝图**：详见 [docs/07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md) 与 [src/levels/obstacleCatalog.ts](src/levels/obstacleCatalog.ts)（8 大意境章节 × 每回 15 道不重复机枢 = `120/120` 唯一 `OBS_001`–`OBS_120`，`node scripts/audit_levels_v6.mjs` **0 错误 0 警告**，60Hz 实机回归 **6/6 PASS**，20 轮循环 `0` 碰撞体泄漏）。
+- **v7「一笔成案 · Ink to World」架构与双轨 AI 识墨规格书**：详见 [docs/08_v7_ink_to_world_design.md](docs/08_v7_ink_to_world_design.md)（`perfect-freehand` 宣纸笔势渲染、本地 `<5ms` + 云端可选识墨、5 类 3D Rapier 造物、0–100 有限墨量经济与 **7/7 60Hz Rapier 回归全检**）。
+- **v6 GitHub 开源调研与百廿机枢（120 障碍 × 8 迥异环境）总设计蓝图**：详见 [docs/07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md) 与 [src/levels/obstacleCatalog.ts](src/levels/obstacleCatalog.ts)（8 大意境章节 × 每回 15 道不重复机枢 = `120/120` 唯一 `OBS_001`–`OBS_120`，`node scripts/audit_levels_v6.mjs` **0 错误 0 警告**）。
 - **v5 渲染引擎升级与高工艺 PBR 规格书**：详见 [docs/06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)。
 - **物理审计与回归测试报告**：详见 [docs/04_physics_audit_and_fix.md](docs/04_physics_audit_and_fix.md)。
 
@@ -154,23 +164,23 @@ npm run preview
 ```
 
 ### 操控指南
-- **PC 端**：`WASD` / 方向键相对视角滚动（高速按 `S` 触发小狸奴 180° 翻身倒踩急刹） · `1 / 2 / 3 / 4` 实时换乘四款文房座驾 · `Q / E` 或鼠标右键拖拽旋转视角（`Shift + Q/E` 90° 快速切视角） · `Space` 短按甩外层杂物瘦身 / 长按蓄力发射重物炮弹 · `F` 印泥弹跳 · `R` 秒回检查点 · `F2 / Tab` 物理线框调试与实时手感调参面板 · `Esc` 暂停
-- **移动端**：左手半透明宣纸虚拟摇杆控球 · 滑屏平滑转视角 · 右手大按钮按住蓄力/松手甩墨
+- **PC 端**：`WASD` / 方向键相对视角滚动（高速按 `S` 触发小狸奴 180° 翻身倒踩急刹） · **`E` 进入/退出「落墨成案」禅意慢镜画布（左键拖曳手绘水墨生成 3D 物理造物）** · **`Z` 洗墨撤回最新造物（返还 75% 墨量）** · `1 / 2 / 3 / 4` 实时换乘四款文房座驾 · `Q` 或鼠标右键拖拽旋转视角（`Shift + Q/E` 90° 快速切视角） · `Space` 短按甩外层杂物瘦身 / 长按蓄力发射重物炮弹 · `F` 印泥弹跳 · `R` 秒回检查点 · `F2 / Tab` 物理线框调试与 7 项回归面板 · `Esc` 退出落墨或暂停
+- **移动端**：左手半透明宣纸虚拟摇杆控球 · 滑屏平滑转视角 · 右手 **`落墨`** 键单指手绘 3D 物理墨物 + **`甩`** 按钮按住蓄力/松手甩墨
 
 ### 百度 S5 H5 合规交付包
 - 成品压缩包路径：`dist_submission/Inkroll_Desk_BaiduS5_H5.zip`
-- 最终压缩体积：**`8.348 MB`**（共 79 个文件，含全部 **8 回 120 道独立障碍与益智机关**、44 件 Draco Level-6 高精 3D 模型、23 张 1024px 宋明 PBR 贴图/法线/粗糙度、开源 `N8AO + Postprocessing` 渲染管线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
+- 最终压缩体积：**`8.378 MB`**（共 79 个文件，含 **v7「一笔成案」AI 挥毫造物系统**、**8 回 120 道独立障碍与益智机关**、44 件 Draco Level-6 高精 3D 模型、23 张 1024px 宋明 PBR 贴图/法线/粗糙度、开源 `N8AO + Postprocessing + perfect-freehand` 渲染管线、古风 BGM 与本地离线 Draco 解码器，远低于 50 MB 赛事红线与 18 MB 冲刺目标），零外网 CDN 依赖，全相对路径即解压即运行。
 
 ---
 
 ## 六、目录索引
 
-- `docs/`：技术与引擎选型报告（[01_tech_engine_research.md](docs/01_tech_engine_research.md)）、美术与数值圣经（[02_art_bible_and_specs.md](docs/02_art_bible_and_specs.md)）、关卡与物理规格（[03_level_and_physics_spec.md](docs/03_level_and_physics_spec.md)）、参赛核验清单（[04_submission_checklist.md](docs/04_submission_checklist.md)）、v4 *Ballance* 关卡与美术定稿（[05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)）、v5 渲染与 PBR 规格（[06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)）、v6 GitHub 开源调研与百廿机枢设计蓝图（[07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md)）及 v6 八回实机截图
-- `scripts/`：v6 八回 120 障碍零穿模/零死锁几何审计脚本（[audit_levels_v6.mjs](scripts/audit_levels_v6.mjs)）与无头浏览器自动化验收脚本（[verify_v6_browser.py](scripts/verify_v6_browser.py)）
+- `docs/`：技术与引擎选型报告（[01_tech_engine_research.md](docs/01_tech_engine_research.md)）、美术与数值圣经（[02_art_bible_and_specs.md](docs/02_art_bible_and_specs.md)）、关卡与物理规格（[03_level_and_physics_spec.md](docs/03_level_and_physics_spec.md)）、参赛核验清单（[04_submission_checklist.md](docs/04_submission_checklist.md)）、v4 *Ballance* 关卡与美术定稿（[05_ballance_level_and_art_plan.md](docs/05_ballance_level_and_art_plan.md)）、v5 渲染与 PBR 规格（[06_v5_engine_and_puzzle_plan.md](docs/06_v5_engine_and_puzzle_plan.md)）、v6 GitHub 开源调研与百廿机枢设计蓝图（[07_v6_120_obstacles_research_and_design.md](docs/07_v6_120_obstacles_research_and_design.md)）、v7「一笔成案 · Ink to World」核心架构设计（[08_v7_ink_to_world_design.md](docs/08_v7_ink_to_world_design.md)）及 v7 实机截图
+- `scripts/`：八回 120 障碍零穿模/零死锁几何审计脚本（[audit_levels_v6.mjs](scripts/audit_levels_v6.mjs)）与 v7 端到端手绘挥毫 + 7/7 回归自动化验收脚本（[verify_v7_browser.py](scripts/verify_v7_browser.py)）
 - `assets/concept_art/`：17 张概念图、正交三视图、无缝 PBR 材质板、UI 稿与高精参考图
 - `assets/submission/`：百度 S5 1:1 图标与 9:16 竖版封面
 - `assets/blender_source/`：共享材质库 `materials_library.blend`（37 套 PBR 材质）与 44 个高精模型 `.blend` 源文件
 - `blender_pipeline/`：Blender 5.2.2 自动化 1024px 纹理、建模、导出与 BGM 合成脚本
-- `src/`：`core/`（含 `RenderPipeline.ts`）、`entities/`（24+ 物理机制）、`levels/`（8 回 `level_01..08.json` + 120 机枢目录 `obstacleCatalog.ts`）、`ai/`、`audio/`、`ui/`（含 `ObstacleCompendiumModal.tsx`）、`store/`
+- `src/`：`core/`（含 `RenderPipeline.ts` 与 `InkConstructManager.ts`）、`entities/`（24+ 物理机制）、`levels/`（8 回 `level_01..08.json` + 120 机枢目录 `obstacleCatalog.ts`）、`ai/`（含 `inkStrokeRecognizer.ts`）、`audio/`、`ui/`（含 `InkDrawOverlay.tsx` 与 `ObstacleCompendiumModal.tsx`）、`store/`
 - `public/`：`models/`（44 件 Draco GLB）、`textures/`（23 张 1024px 贴图/法线/粗糙度）、`audio/`（循环古风 MP3）、`draco/`（离线解码器）
-- `dist_submission/`：`Inkroll_Desk_BaiduS5_H5.zip`（8.348 MB）
+- `dist_submission/`：`Inkroll_Desk_BaiduS5_H5.zip`（8.378 MB）

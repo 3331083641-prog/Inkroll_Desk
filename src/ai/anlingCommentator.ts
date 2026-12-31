@@ -1,4 +1,5 @@
 import type { AiApiConfig, DanmakuItem } from '../store/gameStore';
+import type { InkConstructKind } from './inkStrokeRecognizer';
 
 export type CommentaryBucket =
   | 'start'
@@ -13,11 +14,34 @@ export type CommentaryBucket =
   | 'bell_hit'
   | 'shatter_fall'
   | 'ink_heal'
-  | 'close_save';
+  | 'close_save'
+  | 'ink_create_bridge'
+  | 'ink_create_wind'
+  | 'ink_create_barrier'
+  | 'ink_create_weight'
+  | 'ink_create_trampoline'
+  | 'ink_refill'
+  | 'ink_undo'
+  | 'ink_low';
+
+export function getInkCreateCommentaryBucket(kind: InkConstructKind): CommentaryBucket {
+  switch (kind) {
+    case 'ink_bridge':
+      return 'ink_create_bridge';
+    case 'ink_wind':
+      return 'ink_create_wind';
+    case 'ink_barrier':
+      return 'ink_create_barrier';
+    case 'ink_weight':
+      return 'ink_create_weight';
+    case 'ink_trampoline':
+      return 'ink_create_trampoline';
+  }
+}
 
 /**
- * 72 curated Song-storyteller × modern deadpan humorous cinnabar marginalia quotes ("朱批评书")
- * Bucketed accurately by live gameplay telemetry for instant zero-latency offline commentary.
+ * 100+ curated Song-storyteller × modern deadpan humorous cinnabar marginalia quotes ("朱批评书")
+ * Bucketed accurately by live gameplay & Ink-to-World telemetry for instant zero-latency offline commentary.
  */
 const LOCAL_BUCKETS: Record<CommentaryBucket, { mood: DanmakuItem['mood']; lines: string[] }> = {
   start: {
@@ -153,6 +177,78 @@ const LOCAL_BUCKETS: Record<CommentaryBucket, { mood: DanmakuItem['mood']; lines
       '小狸奴：刚刚只是战略性俯瞰案底风景，绝非失误！',
     ],
   },
+  ink_create_bridge: {
+    mood: 'hype',
+    lines: [
+      '好一笔墨竹飞桥！书案沟壑秒变康庄大道，工部尚书直呼内行！',
+      '松烟挥毫架虹桥，莫说宋徽宗，连鲁班见了都要借支毛笔！',
+      '断崖无路？一笔横架墨竹桥，小狸奴迈着猫步悠哉渡壑！',
+      '墨痕落处竹桥生，这手「一笔成案」端的是神仙造化！',
+    ],
+  },
+  ink_create_wind: {
+    mood: 'hype',
+    lines: [
+      '笔锋一转松烟起风！风伯雨师今日暂且下班，全听阁下号令！',
+      '落墨生风好自在，若是怀揣宣纸鹤，直接平地飞升！',
+      '墨卷清风顺势推，小狸奴红巾猎猎，颇有御风飞行之姿！',
+      '一笔勾动书案疾风，吹得前方险关都要退避三舍！',
+    ],
+  },
+  ink_create_barrier: {
+    mood: 'wisdom',
+    lines: [
+      '一弧青瓷墨障立定乾坤！冰面漂移借力折返，妙到毫巅！',
+      '画墨为障弹力十足，专治手滑越界与各路不讲理的推墙！',
+      '青瓷曲障迎面一弹，小狸奴：本喵这是精准台球走位！',
+      '寥寥弧笔筑玉屏，进可反弹借力，退可护猫周全！',
+    ],
+  },
+  ink_create_weight: {
+    mood: 'hype',
+    lines: [
+      '圆墨落处化端砚镇纸，千钧实压机关踏板，咔哒一声好解压！',
+      '点墨成镇！这十二斤老坑端石下去，跷跷板都得乖乖低头！',
+      '画个圈圈压机关——古有画地为牢，今有画圆镇案！',
+      '沉稳端砚从天而降，压枢启关一气呵成，案灵拍案叫绝！',
+    ],
+  },
+  ink_create_trampoline: {
+    mood: 'hype',
+    lines: [
+      '丹墨跃鼓咚然一震！小狸奴腾云驾雾，险些撞上书房房梁！',
+      '一折朱砂化春鼓，踩上去直接起飞，高墙深壑皆成浮云！',
+      '好个弹跳红鼓！这一跃颇有飞猫过江的架势，落点看准咯！',
+      '丹墨成鼓惊四座，咚一声送猫上青云，谁还走寻常路呀！',
+    ],
+  },
+  ink_refill: {
+    mood: 'wisdom',
+    lines: [
+      '遇砚补墨！墨量骤增，又有底气挥毫泼墨大干一场啦！',
+      '松烟新续，墨池盈盈——快瞧准前方机枢，再落神来一笔！',
+      '咕嘟喝饱松烟墨汁，笔锋润泽饱满，造物灵感直线飙升！',
+      '书案墨洼真是及时雨，补墨完毕，且看阁下如何再写奇谋！',
+    ],
+  },
+  ink_undo: {
+    mood: 'tease',
+    lines: [
+      '哗啦洗墨撤回！七成半墨汁原路退回砚台，这买卖不亏！',
+      '落笔悔棋乃文人常事，洗去旧墨返还墨量，咱换一笔更妙的！',
+      '清风散墨不留痕，退回大半松烟汁，小狸奴假装刚才没画歪！',
+      '墨迹化雾归砚池，勤俭持家正是宋代名士风范！',
+    ],
+  },
+  ink_low: {
+    mood: 'warn',
+    lines: [
+      '哎呀砚台见底啦！快寻路边墨洼补墨，或按 Z 洗墨回血！',
+      '余墨不多，切莫肆意挥霍！过驿站或滚过墨洼即可续墨！',
+      '松烟告急！省着点落笔，或者撤回旧造物回收七成半墨汁！',
+      '毛笔快干成枯笔飞白喽，快去前方墨洼蘸两口墨汁罢！',
+    ],
+  },
 };
 
 export class AnlingCommentator {
@@ -219,7 +315,7 @@ export class AnlingCommentator {
             {
               role: 'system',
               content:
-                '你是宋明文房3D滚球游戏《滚墨惊案》的AI案灵毒舌评书官。请用融合宋代话本与现代幽默的一句话朱批（不超过24个汉字）吐槽或喝彩玩家当前表现，不要加引号。',
+                '你是宋明文房3D滚球游戏《滚墨惊案》的AI案灵毒舌评书官。请用融合宋代话本与现代幽默的一句话朱批（不超过24个汉字）吐槽或喝彩玩家当前表现（包括「一笔成案」造物与滚球状态），不要加引号。',
             },
             {
               role: 'user',

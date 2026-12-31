@@ -34,12 +34,16 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
     void engineRef.current?.runPhysicsRegressionSuite(mode);
   };
 
-  const runAll6 = () => {
+  const runAll7 = () => {
     void engineRef.current?.runAllRegressionTests();
   };
 
   const runTest6 = () => {
     void engineRef.current?.runTest6V6Mechanics();
+  };
+
+  const runTest7 = () => {
+    void engineRef.current?.runTest7InkToWorld();
   };
 
   return (
@@ -182,9 +186,9 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
               type="button"
               className="phys-reg-btn primary"
               disabled={regressionRunning}
-              onClick={runAll6}
+              onClick={runAll7}
             >
-              {regressionRunning ? '正在实测…' : '▶ 全套6项回归'}
+              {regressionRunning ? '正在实测…' : '▶ 全套7项回归'}
             </button>
             <button type="button" className="phys-reg-btn" disabled={regressionRunning} onClick={() => runSuite('t1')}>
               ①猛粘
@@ -203,6 +207,9 @@ export const PhysicsDebugPanel: React.FC<PhysicsDebugPanelProps> = ({ engineRef 
             </button>
             <button type="button" className="phys-reg-btn v6" disabled={regressionRunning} onClick={runTest6}>
               ⑥百廿机枢
+            </button>
+            <button type="button" className="phys-reg-btn v7" disabled={regressionRunning} onClick={runTest7}>
+              ⑦一笔成案
             </button>
           </div>
           {regressionReport && (
